@@ -9,3 +9,4 @@ content/exports/
 content/backup-*/
 .playwright-cli/
 test-results/
+.preview-logs/
