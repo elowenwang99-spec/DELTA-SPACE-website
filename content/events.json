@@ -1,0 +1,28 @@
+[
+  {
+    "id": "demo-roundtable",
+    "publicationStatus": "published",
+    "isDemo": true,
+    "title": "示例圆桌：从想法走向实践",
+    "status": "upcoming",
+    "startAt": "2026-12-20T19:00:00+08:00",
+    "location": "杭州 · 示例场地",
+    "deltaRole": "主办",
+    "summary": "演示活动列表、详情与时间显示；不是真实活动预告。",
+    "recapUrl": null,
+    "registerUrl": null
+  },
+  {
+    "id": "demo-offsite",
+    "publicationStatus": "published",
+    "isDemo": true,
+    "title": "示例异地交流：青年项目共创",
+    "status": "past",
+    "startAt": "2026-12-01T14:00:00+08:00",
+    "location": "上海 · 示例场地",
+    "deltaRole": "联合举办",
+    "summary": "演示异地活动和往期活动；不是真实活动记录，暂无回顾链接。",
+    "recapUrl": null,
+    "registerUrl": null
+  }
+]

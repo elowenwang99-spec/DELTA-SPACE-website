@@ -1,0 +1,152 @@
+:root {
+  --bg: #f5f4ef;
+  --ink: #222c29;
+  --muted: #59655e;
+  --accent: #285444;
+  --line: #cbd3ca;
+  --surface: #fff;
+  --radius: 14px;
+  --space: 24px;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.7 system-ui,
+    sans-serif;
+}
+a {
+  color: inherit;
+  text-underline-offset: 5px;
+}
+header,
+main,
+footer {
+  max-width: 1120px;
+  margin: auto;
+  padding: var(--space);
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 1px solid var(--line);
+}
+nav,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+nav a,
+.brand {
+  text-decoration: none;
+}
+.brand {
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+main {
+  min-height: 65vh;
+  padding-top: 44px;
+}
+h1 {
+  font-size: clamp(32px, 6vw, 66px);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+h2 {
+  line-height: 1.4;
+}
+.lead {
+  font-size: clamp(18px, 2.4vw, 24px);
+  max-width: 760px;
+}
+section {
+  margin: 38px 0;
+}
+.hero {
+  padding: 24px 0 44px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space);
+}
+.card {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: var(--space);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+.card h2 {
+  font-size: 24px;
+}
+.badge {
+  display: inline-block;
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  background: #fff2cc;
+  color: #694e00;
+}
+.eyebrow {
+  color: var(--accent);
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+.muted {
+  color: var(--muted);
+}
+.action,
+button {
+  display: inline-block;
+  border: 1px solid var(--accent);
+  padding: 10px 18px;
+  border-radius: 30px;
+  color: var(--accent);
+  text-decoration: none;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+footer {
+  border-top: 1px solid var(--line);
+}
+:focus-visible {
+  outline: 3px solid #d96531;
+  outline-offset: 4px;
+}
+.skip {
+  position: fixed;
+  top: -100px;
+  left: 12px;
+  background: white;
+  z-index: 20;
+  padding: 10px;
+}
+.skip:focus {
+  top: 10px;
+}
+@media (max-width: 650px) {
+  header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  nav {
+    gap: 14px;
+    font-size: 14px;
+  }
+  main {
+    padding-top: 24px;
+  }
+}

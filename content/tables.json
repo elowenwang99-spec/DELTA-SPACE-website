@@ -1,0 +1,178 @@
+{
+  "baseToken": "JUnSbTFUZa6HqvswozRceTkDnkc",
+  "tables": {
+    "site": {
+      "id": "tblnfUe9fkiOaiGD",
+      "name": "官网内容｜站点配置",
+      "columns": [
+        {
+          "key": "id",
+          "label": "配置ID",
+          "type": "text"
+        },
+        {
+          "key": "brandName",
+          "label": "品牌名称",
+          "type": "text"
+        },
+        {
+          "key": "oneLiner",
+          "label": "一句话定位",
+          "type": "text"
+        },
+        {
+          "key": "mission",
+          "label": "使命愿景",
+          "type": "text"
+        },
+        {
+          "key": "about",
+          "label": "空间介绍",
+          "type": "text"
+        },
+        {
+          "key": "address",
+          "label": "地址",
+          "type": "text"
+        },
+        {
+          "key": "contactText",
+          "label": "公开联系说明",
+          "type": "text"
+        },
+        {
+          "key": "contactUrl",
+          "label": "公开联系链接",
+          "type": "text"
+        },
+        {
+          "key": "publicationStatus",
+          "label": "发布状态",
+          "type": "select"
+        },
+        {
+          "key": "isDemo",
+          "label": "示例数据",
+          "type": "checkbox"
+        }
+      ]
+    },
+    "events": {
+      "id": "tblDx8tZFW7QzTsH",
+      "name": "官网内容｜活动",
+      "columns": [
+        {
+          "key": "id",
+          "label": "活动ID",
+          "type": "text"
+        },
+        {
+          "key": "title",
+          "label": "活动标题",
+          "type": "text"
+        },
+        {
+          "key": "status",
+          "label": "活动状态",
+          "type": "select"
+        },
+        {
+          "key": "startAt",
+          "label": "开始时间ISO",
+          "type": "text"
+        },
+        {
+          "key": "location",
+          "label": "城市与场地",
+          "type": "text"
+        },
+        {
+          "key": "deltaRole",
+          "label": "空间参与角色",
+          "type": "text"
+        },
+        {
+          "key": "summary",
+          "label": "活动简介",
+          "type": "text"
+        },
+        {
+          "key": "recapUrl",
+          "label": "回顾原文链接",
+          "type": "text"
+        },
+        {
+          "key": "registerUrl",
+          "label": "外部报名链接",
+          "type": "text"
+        },
+        {
+          "key": "publicationStatus",
+          "label": "发布状态",
+          "type": "select"
+        },
+        {
+          "key": "isDemo",
+          "label": "示例数据",
+          "type": "checkbox"
+        }
+      ]
+    },
+    "projects": {
+      "id": "tblEcheum5xKDtUn",
+      "name": "官网内容｜公开项目",
+      "columns": [
+        {
+          "key": "id",
+          "label": "项目ID",
+          "type": "text"
+        },
+        {
+          "key": "name",
+          "label": "项目名称",
+          "type": "text"
+        },
+        {
+          "key": "tagline",
+          "label": "一句话简介",
+          "type": "text"
+        },
+        {
+          "key": "team",
+          "label": "团队公开介绍",
+          "type": "text"
+        },
+        {
+          "key": "stage",
+          "label": "项目阶段",
+          "type": "text"
+        },
+        {
+          "key": "needs",
+          "label": "资源与合作方向",
+          "type": "text"
+        },
+        {
+          "key": "contactText",
+          "label": "公开联系说明",
+          "type": "text"
+        },
+        {
+          "key": "websiteUrl",
+          "label": "公开项目链接",
+          "type": "text"
+        },
+        {
+          "key": "publicationStatus",
+          "label": "发布状态",
+          "type": "select"
+        },
+        {
+          "key": "isDemo",
+          "label": "示例数据",
+          "type": "checkbox"
+        }
+      ]
+    }
+  }
+}

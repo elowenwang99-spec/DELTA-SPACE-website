@@ -1,0 +1,14 @@
+[
+  {
+    "id": "demo-project",
+    "publicationStatus": "published",
+    "isDemo": true,
+    "name": "示例青年项目",
+    "tagline": "用于验证项目列表与详情的数据结构",
+    "team": "示例团队，不代表真实入驻关系",
+    "stage": "原型演示",
+    "needs": "演示合作方向的展示位置",
+    "contactText": "请通过空间公开渠道联系",
+    "websiteUrl": null
+  }
+]

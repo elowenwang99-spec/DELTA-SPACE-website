@@ -1,0 +1,35 @@
+import { notFound } from 'next/navigation';
+import Link from 'next/link';
+import { contentRepository } from '@/lib/content/repository';
+import { formatEventTime, eventStatusLabels } from '@/lib/content/format';
+import { DemoBadge } from '@/components/common/DemoBadge';
+import { ActionLink } from '@/components/common/ActionLink';
+export default async function EventDetail({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const e = await contentRepository.getEventById(id);
+  if (!e) notFound();
+  return (
+    <>
+      <Link href="/events">← 所有活动</Link>
+      <p>
+        <DemoBadge isDemo={e.isDemo} />
+      </p>
+      <h1>{e.title}</h1>
+      <p>
+        {eventStatusLabels[e.status]} ·{' '}
+        <time dateTime={e.startAt}>{formatEventTime(e.startAt)}</time>
+      </p>
+      <p>
+        {e.location} · DELTA SPACE {e.deltaRole}
+      </p>
+      <section>
+        <h2>活动介绍</h2>
+        <p>{e.summary}</p>
+        <div className="actions">
+          {e.status === 'upcoming' && <ActionLink href={e.registerUrl}>外部报名</ActionLink>}
+          <ActionLink href={e.recapUrl}>查看回顾原文</ActionLink>
+        </div>
+      </section>
+    </>
+  );
+}

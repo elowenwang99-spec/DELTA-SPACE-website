@@ -1,0 +1,73 @@
+import { z } from 'zod';
+const text = z.string().trim().min(1);
+const id = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+const webUrl = z
+  .url()
+  .refine(
+    (s) => ['https:', 'http:'].includes(new URL(s).protocol),
+    'Only HTTP(S) URLs are allowed',
+  );
+const contactUrl = z
+  .url()
+  .refine(
+    (s) => ['https:', 'http:', 'mailto:'].includes(new URL(s).protocol),
+    'Unsafe contact URL',
+  );
+const common = { id, publicationStatus: z.enum(['draft', 'published']), isDemo: z.boolean() };
+export const siteSchema = z.object({
+  ...common,
+  brandName: text,
+  oneLiner: text,
+  mission: text,
+  about: text,
+  address: text,
+  contactText: text,
+  contactUrl: contactUrl.nullable().default(null),
+});
+export const eventSchema = z.object({
+  ...common,
+  title: text,
+  status: z.enum(['upcoming', 'past', 'cancelled']),
+  startAt: z.iso.datetime({ offset: true }),
+  location: text,
+  deltaRole: text,
+  summary: text,
+  recapUrl: webUrl.nullable().default(null),
+  registerUrl: webUrl.nullable().default(null),
+});
+export const projectSchema = z.object({
+  ...common,
+  name: text,
+  tagline: text,
+  team: text,
+  stage: text,
+  needs: text,
+  contactText: text,
+  websiteUrl: webUrl.nullable().default(null),
+});
+export const bundleSchema = z
+  .object({ site: siteSchema, events: z.array(eventSchema), projects: z.array(projectSchema) })
+  .superRefine((bundle, ctx) => {
+    for (const key of ['events', 'projects'] as const) {
+      const seen = new Set<string>();
+      bundle[key].forEach((r, index) => {
+        if (seen.has(r.id))
+          ctx.addIssue({
+            code: 'custom',
+            path: [key, index, 'id'],
+            message: `duplicate ${key} ID: ${r.id}`,
+          });
+        seen.add(r.id);
+      });
+    }
+    if (bundle.site.publicationStatus !== 'published')
+      ctx.addIssue({
+        code: 'custom',
+        path: ['site', 'publicationStatus'],
+        message: 'Site configuration must be published',
+      });
+  });
+export type SiteConfig = z.infer<typeof siteSchema>;
+export type EventItem = z.infer<typeof eventSchema>;
+export type ProjectItem = z.infer<typeof projectSchema>;
+export type ContentBundle = z.infer<typeof bundleSchema>;
