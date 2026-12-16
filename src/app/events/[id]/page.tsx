@@ -4,13 +4,22 @@ import { contentRepository } from '@/lib/content/repository';
 import { formatEventTime, eventStatusLabels } from '@/lib/content/format';
 import { DemoBadge } from '@/components/common/DemoBadge';
 import { ActionLink } from '@/components/common/ActionLink';
-export default async function EventDetail({ params }: { params: Promise<{ id: string }> }) {
+export default async function EventDetail({
+  params,
+  searchParams,
+}: {
+  searchParams: Promise<{ back?: string }>;
+  params: Promise<{ id: string }>;
+}) {
+  const { back } = await searchParams;
   const { id } = await params;
   const e = await contentRepository.getEventById(id);
   if (!e) notFound();
   return (
     <>
-      <Link href="/events">← 所有活动</Link>
+      <Link href={typeof back === 'string' && back.startsWith('/events?') ? back : '/events'}>
+        ← 所有活动
+      </Link>
       <p>
         <DemoBadge isDemo={e.isDemo} />
       </p>
