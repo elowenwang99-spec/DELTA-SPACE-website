@@ -1,0 +1,151 @@
+body:has(.game) > :is(header, footer),
+body:has(.game) .skip {
+  display: none;
+}
+main:has(.game) {
+  padding: 0;
+}
+.game {
+  --paper: #fff8e9;
+  --sun: #ffac54;
+  background: #212336;
+  color: #222439;
+  min-height: 100dvh;
+}
+.game button,
+.game a,
+.pixel {
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+.game button,
+.pixel,
+.game dialog a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--paper, #fff8e9);
+  border: 2px solid #242539;
+  border-radius: 8px;
+  padding: 10px 14px;
+  box-shadow: 0 4px #242539;
+  transition: transform 0.15s;
+}
+.game button:hover,
+.game dialog a:hover,
+.pixel:hover {
+  transform: translateY(-3px);
+  background: #ffe4af;
+}
+.game button:active,
+.pixel:active {
+  transform: translateY(2px);
+}
+.entry {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  min-height: 100dvh;
+  background: var(--paper);
+}
+.poster {
+  background:
+    linear-gradient(#1a1e3859, transparent 44%, #131731e6),
+    url(/world/lobby.webp) 42% center/cover;
+  color: white;
+  padding: 5vw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.poster strong {
+  letter-spacing: 4px;
+  font: 900 23px monospace;
+}
+.poster h1 {
+  margin: 18px 0;
+  font-weight: 950;
+  font-size: clamp(44px, 5vw, 98px);
+  text-shadow: 4px 5px #232338;
+}
+.poster span {
+  color: var(--sun);
+}
+.picker {
+  align-self: center;
+  margin: auto;
+  width: min(420px, 85%);
+  padding: 30px 0;
+  text-align: center;
+}
+.picker small {
+  font: bold 13px monospace;
+  letter-spacing: 2px;
+  color: #9c4918;
+}
+.picker h2 {
+  font-size: clamp(26px, 3vw, 42px);
+  margin: 8px 0 24px;
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.choices button {
+  flex-direction: column;
+  background: white;
+  font-size: 14px;
+  padding: 12px 0;
+}
+.choices i {
+  height: clamp(72px, 12dvh, 130px);
+  width: 100%;
+  background: center/contain no-repeat;
+}
+.choices [aria-pressed='true'] {
+  background: #ffda95;
+  box-shadow:
+    0 4px #242539,
+    inset 0 0 0 4px #ffad43;
+}
+.row {
+  display: flex;
+  gap: 12px;
+  margin: 28px 0 20px;
+}
+.game .primary {
+  background: var(--sun);
+  flex: 1;
+}
+.picker a {
+  font-size: 14px;
+  color: #645e60;
+}
+@media (max-width: 800px) {
+  .entry {
+    display: block;
+  }
+  .poster {
+    min-height: 26dvh;
+    background-position: center 62%;
+  }
+  .poster h1 {
+    font-size: 30px;
+    margin: 0;
+  }
+  .poster br,
+  .poster p,
+  .poster small {
+    display: none;
+  }
+  .poster strong {
+    font-size: 16px;
+  }
+  .choices i {
+    height: min(11dvh, 100px);
+  }
+}
