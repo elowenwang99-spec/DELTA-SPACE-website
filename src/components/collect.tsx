@@ -95,7 +95,9 @@ export function Machine({ visit }: { visit: (n: number) => void }) {
     } catch {
       status('重试');
     } finally {
-      lock.current = false;
+      setTimeout(() => {
+        lock.current = false;
+      }, 500);
     }
   }
   return (

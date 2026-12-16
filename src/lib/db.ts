@@ -22,6 +22,7 @@ export function valid(req: Request) {
   const origin = req.headers.get('origin');
   return (
     origin &&
+    URL.canParse(origin) &&
     new URL(origin).host === req.headers.get('host') &&
     req.headers.get('content-type') === 'application/json' &&
     Number(req.headers.get('content-length') || 0) < 64000

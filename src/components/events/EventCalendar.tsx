@@ -17,7 +17,12 @@ export function EventCalendar({
     new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + i, 1));
   const url = (m = month, d = '', series = q.series || '', view = '') =>
     '/events?' + new URLSearchParams({ month: m, day: d, series, view });
-  const items = events.filter((e) => !q.series || e.category === q.series);
+  const seriesNames = ['DELTA MARTINI', 'DELTA BITES', 'DELTA BUILD', 'DELTA DRIVE'];
+  const items = events.filter(
+    (e) =>
+      !q.series ||
+      (q.series === '其他' ? !seriesNames.includes(e.category || '') : e.category === q.series),
+  );
   const shown = items.filter((e) =>
     q.view === 'past'
       ? e.status === 'past'
@@ -33,7 +38,7 @@ export function EventCalendar({
         <Link href="/about#host">我想办活动 ↗</Link>
       </p>
       <div className="filters">
-        {['', 'DELTA MARTINI', 'DELTA BITES', 'DELTA BUILD', 'DELTA DRIVE'].map((s) => (
+        {['', ...seriesNames, '其他'].map((s) => (
           <Link key={s} aria-current={(q.series || '') === s} href={url(month, '', s, 'all')}>
             {s || '全部系列'}
           </Link>

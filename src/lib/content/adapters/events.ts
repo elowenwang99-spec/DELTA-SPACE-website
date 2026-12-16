@@ -31,7 +31,7 @@ export function mapEvents(calendar: unknown[], master: unknown[], hide = false) 
     if (!(Date.parse(e.endAt) > Date.parse(e.startAt))) throw Error('无效活动时段');
     const hits = rows.filter((m) => m.id === e.masterId);
     const m = hits.length === 1 && hits[0].calendarId === e.id ? hits[0] : null;
-    if (hide && m?.internal !== false) return [];
+    if (hide && (!m || m.internal === true)) return [];
     return [
       eventSchema.parse({
         ...m,

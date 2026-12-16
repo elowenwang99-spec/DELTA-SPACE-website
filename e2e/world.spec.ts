@@ -34,3 +34,29 @@ test('兴趣与取消、限定隔离、分享图', async ({ page }) => {
   const card = await page.request.get('/api/card?path=/letters/begin');
   expect(card.headers()['content-type']).toBe('image/png');
 });
+test('同回合只抽一次，未领取的限定内容不下发', async ({ request, baseURL }) => {
+  const headers = { origin: baseURL! };
+  const post = async (data: object) =>
+    (await request.post('/api/collection', { headers, data })).json();
+  const list = await post({ owned: [], claims: { '信封:room': 'invalid' } });
+  expect(list.some((p: { body?: string }) => p.body)).toBe(false);
+  const data = { owned: list.map((p: { key: string }) => p.key), round: crypto.randomUUID() };
+  const first = await post(data);
+  expect(first.proof).toBeTruthy();
+  expect(await post({ ...data, owned: [] })).toEqual(first);
+});
+test('快速二次点击只发起一次抽取', async ({ page }) => {
+  let calls = 0;
+  await page.route('**/api/collection', (route) => {
+    calls++;
+    return route.fulfill({ json: { key: '建筑:lobby', title: '主大厅', url: '#0' } });
+  });
+  await page.goto('/?room=lobby&focus=gacha');
+  await page.getByText('进入空间').click();
+  const button = page.locator('.capsule');
+  await button.click();
+  await expect(page.getByText('再抽一次')).toBeVisible();
+  await button.evaluate((el) => (el as HTMLButtonElement).click());
+  await page.waitForTimeout(180);
+  expect(calls).toBe(1);
+});

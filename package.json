@@ -16,7 +16,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:e2e": "playwright test",
-    "stats": "tsx scripts/summary.ts"
+    "stats": "tsx scripts/summary.ts",
+    "content:rollback": "tsx scripts/rollback.ts"
   },
   "engines": {
     "node": ">=22.12.0"
