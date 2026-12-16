@@ -9,6 +9,12 @@ export interface ContentRepository {
 // Parse once at the boundary: Zod strips unknown/private fields.
 export function createRepository(raw: unknown): ContentRepository {
   const data = bundleSchema.parse(raw);
+  function currentEvent(e: EventItem): EventItem {
+    const item = structuredClone(e);
+    if (item.status === 'upcoming' && item.endAt && Date.parse(item.endAt) < Date.now())
+      item.status = 'past';
+    return item;
+  }
   const events = data.events
     .filter((r) => r.publicationStatus === 'published')
     .sort((a, b) => Date.parse(b.startAt) - Date.parse(a.startAt));
@@ -18,10 +24,11 @@ export function createRepository(raw: unknown): ContentRepository {
       return structuredClone(data.site);
     },
     async getEvents() {
-      return structuredClone(events);
+      return events.map(currentEvent);
     },
     async getEventById(id) {
-      return structuredClone(events.find((r) => r.id === id));
+      const event = events.find((r) => r.id === id);
+      return event && currentEvent(event);
     },
     async getProjects() {
       return structuredClone(projects);

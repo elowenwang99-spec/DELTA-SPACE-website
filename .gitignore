@@ -10,3 +10,6 @@ content/backup-*/
 .playwright-cli/
 test-results/
 .preview-logs/
+
+feishu.json
+cloud.json

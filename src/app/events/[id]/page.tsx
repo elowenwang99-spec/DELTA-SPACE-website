@@ -25,6 +25,11 @@ export default async function EventDetail({ params }: { params: Promise<{ id: st
       <section>
         <h2>活动介绍</h2>
         <p>{e.summary}</p>
+        {e.category && <p>系列 · {e.category}</p>}
+        {e.endAt && <p>结束时间 · {formatEventTime(e.endAt)}</p>}
+        {e.guest && <p>嘉宾 · {e.guest}</p>}
+        {e.partner && <p>合作方 · {e.partner}</p>}
+        {e.agenda && <p style={{ whiteSpace: 'pre-line' }}>{e.agenda}</p>}
         <div className="actions">
           {e.status === 'upcoming' && <ActionLink href={e.registerUrl}>外部报名</ActionLink>}
           <ActionLink href={e.recapUrl}>查看回顾原文</ActionLink>

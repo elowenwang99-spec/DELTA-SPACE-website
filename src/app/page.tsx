@@ -3,6 +3,7 @@ import { contentRepository } from '@/lib/content/repository';
 import { DemoBadge } from '@/components/common/DemoBadge';
 import { EventCard } from '@/components/events/EventCard';
 import { ProjectCard } from '@/components/projects/ProjectCard';
+export const dynamic = 'force-dynamic';
 export default async function Home() {
   const [site, events, projects] = await Promise.all([
     contentRepository.getSite(),
@@ -29,7 +30,12 @@ export default async function Home() {
         <h2>活动动态</h2>
         <div className="grid">
           {events.length ? (
-            events.slice(0, 2).map((event) => <EventCard key={event.id} event={event} />)
+            [
+              ...events.filter((e) => e.status === 'upcoming').reverse(),
+              ...events.filter((e) => e.status === 'past'),
+            ]
+              .slice(0, 2)
+              .map((event) => <EventCard key={event.id} event={event} />)
           ) : (
             <p>暂无已发布活动。</p>
           )}
