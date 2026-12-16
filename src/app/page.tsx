@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { sprite, scene } from '@/lib/rooms';
 import { read, save } from '@/lib/storage';
@@ -94,7 +95,7 @@ export default function Home() {
                 </div>
               </>
             )}
-            <a href="/about">直接浏览官网 ↗</a>
+            <Link href="/about">直接浏览官网 ↗</Link>
           </div>
         </div>
       )}

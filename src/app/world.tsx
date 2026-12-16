@@ -1,3 +1,5 @@
+import Link from 'next/link';
+import { loop, playCue } from '@/lib/audio';
 import { useState, useRef, useEffect } from 'react';
 import { DoorOpen, Map, Backpack, Settings, BookOpen } from 'lucide-react';
 import { rooms, scene, sprite, type Spot } from '@/lib/rooms';
@@ -14,6 +16,8 @@ export default function World({ avatar, change }: { avatar: number; change: () =
     [panel, open] = useState(''),
     [frame, step] = useState(0),
     [flip, turn] = useState(false);
+  const [prefs, setPrefs] = useState(() => ['音乐', '音效'].filter((k) => read(k) === '1'));
+  useEffect(loop, []);
   const r = rooms[i],
     dialog = useRef<HTMLDialogElement>(null),
     timer = useRef(0),
@@ -34,6 +38,7 @@ export default function World({ avatar, change }: { avatar: number; change: () =
   }
   function show(name: string) {
     stop();
+    playCue('tap');
     open(name);
   }
   function walk(to: number, target = '') {
@@ -145,6 +150,20 @@ export default function World({ avatar, change }: { avatar: number; change: () =
           ×
         </button>
         <h2>{panel}</h2>
+        {panel === '设置' &&
+          ['音乐', '音效'].map((k) => (
+            <button
+              key={k}
+              aria-pressed={prefs.includes(k)}
+              onClick={() => {
+                save(k, prefs.includes(k) ? '0' : '1');
+                setPrefs(prefs.includes(k) ? prefs.filter((t) => t !== k) : [...prefs, k]);
+                playCue('tap');
+              }}
+            >
+              {k} · {prefs.includes(k) ? '开' : '关'}
+            </button>
+          ))}
         {panel === '地图' &&
           rooms.map((room, j) => (
             <button className="destination" key={j} onClick={() => visit(j)}>
@@ -160,7 +179,7 @@ export default function World({ avatar, change }: { avatar: number; change: () =
           <>
             <h3>今天想找到什么？</h3>
             <p>这里是 DELTA SPACE。随便逛逛，或者我带你去。</p>
-            <a href="/about">了解空间</a>
+            <Link href="/about">了解空间</Link>
             <button onClick={() => visit(1)}>参加活动</button>
             <button onClick={() => visit(2)}>寻找伙伴</button>
             <button onClick={() => visit(4)}>认识团队</button>
