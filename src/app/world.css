@@ -149,3 +149,98 @@ main:has(.game) {
     height: min(11dvh, 100px);
   }
 }
+.viewport {
+  height: 100dvh;
+  overflow: hidden;
+  position: relative;
+  background: #202134;
+}
+.room {
+  position: absolute;
+  width: min(100vw, 177.78dvh);
+  aspect-ratio: 16/9;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: center/100% 100%;
+  cursor: crosshair;
+}
+.player {
+  position: absolute;
+  bottom: 4%;
+  height: 27%;
+  width: 15%;
+  background: center bottom/contain no-repeat;
+  pointer-events: none;
+  filter: drop-shadow(0 5px 2px #30193255);
+}
+.hot {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  z-index: 1;
+}
+.hot button {
+  font-size: clamp(12px, 1.15vw, 18px);
+  padding: 5px 12px;
+  white-space: nowrap;
+}
+.hot:after {
+  content: '';
+  display: block;
+  margin: 5px auto;
+  width: 0;
+  border: 7px solid transparent;
+  border-top-color: #242539;
+}
+.hud,
+.dock,
+.hint {
+  position: absolute;
+  display: flex;
+  gap: 10px;
+  left: 3%;
+  right: 3%;
+  top: max(14px, env(safe-area-inset-top));
+}
+.hud b {
+  flex: 1;
+}
+.hint,
+.dock {
+  top: auto;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  justify-content: center;
+}
+.hint {
+  color: white;
+  font-size: 13px;
+  text-shadow: 0 1px 3px #141427;
+  pointer-events: none;
+}
+.dock {
+  display: none;
+}
+.game dialog {
+  width: min(520px, 94vw);
+  border: 3px solid;
+  border-radius: 12px;
+  color: inherit;
+  padding: 26px;
+  background: var(--paper);
+  box-shadow: 0 7px #202134;
+  max-height: 82dvh;
+}
+.game dialog::backdrop {
+  background: #15183299;
+}
+.game dialog h2 {
+  margin: 4px 0 22px;
+}
+.game dialog :is(button, a) {
+  margin: 4px 8px 8px 0;
+}
+.game .close {
+  float: right;
+  padding: 1px 12px;
+  font-size: 22px;
+}
