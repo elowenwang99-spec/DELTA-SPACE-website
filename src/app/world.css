@@ -261,3 +261,44 @@ main:has(.game) {
   display: block;
   font-weight: 400;
 }
+@media (max-aspect-ratio: 6/5) {
+  .room {
+    width: 138dvh;
+    left: var(--focus);
+    transform: translate(calc(-1 * var(--focus)), -50%);
+  }
+  .hint {
+    display: none;
+  }
+  .dock {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .dock button,
+  .hud button {
+    padding: 8px;
+    font-size: 13px;
+    min-height: 42px;
+  }
+  .hud {
+    gap: 6px;
+  }
+  .player {
+    height: 24%;
+  }
+}
+@media (max-height: 520px) {
+  .hud button {
+    padding: 6px;
+  }
+  .hint {
+    display: none;
+  }
+  .hot button {
+    padding: 3px 6px;
+  }
+  .hud {
+    top: 6px;
+  }
+}
