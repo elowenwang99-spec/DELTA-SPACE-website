@@ -59,6 +59,11 @@ export const siteSchema = z.object({
   contactUrl: contactUrl.nullable().default(null),
 });
 export const eventSchema = z.object({
+  photos: z.array(asset).default([]),
+  poster: asset.optional(),
+  liveUrl: webUrl.optional(),
+  registration: z.enum(['invite', 'article', 'external', 'notice']).optional(),
+  deadline: z.iso.datetime({ offset: true }).optional(),
   ...common,
   title: text,
   status: z.enum(['upcoming', 'past', 'cancelled']),
