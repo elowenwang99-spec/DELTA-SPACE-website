@@ -7,11 +7,15 @@
   --surface: #fff;
   --radius: 14px;
   --space: 24px;
+  --gutter: max(16px, 5vw);
 }
 * {
   box-sizing: border-box;
 }
 body {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   margin: 0;
   background: var(--bg);
   color: var(--ink);
@@ -26,9 +30,7 @@ a {
 header,
 main,
 footer {
-  max-width: 1120px;
-  margin: auto;
-  padding: var(--space);
+  padding: var(--space) var(--gutter);
 }
 header {
   display: flex;
@@ -52,7 +54,7 @@ nav a,
   letter-spacing: 1px;
 }
 main {
-  min-height: 65vh;
+  flex: 1;
   padding-top: 44px;
 }
 h1 {
@@ -152,19 +154,51 @@ footer {
 }
 
 main:has(.event-calendar) {
-  max-width: 1560px;
   padding-top: 0;
 }
 .event-calendar {
   display: block;
-  width: 100%;
+  width: calc(100% + 2 * var(--gutter));
+  margin-inline: calc(-1 * var(--gutter));
   height: 90dvh;
   border: 0;
   background: #060505;
 }
-@media (max-width: 650px) {
-  .event-calendar {
-    width: calc(100% + 2 * var(--space));
-    margin-inline: calc(-1 * var(--space));
+
+main > section > p,
+.about-info p,
+.card p {
+  max-inline-size: 44em;
+  overflow-wrap: anywhere;
+}
+.about-info {
+  margin-block: clamp(36px, 6vw, 120px);
+  display: grid;
+  gap: 32px;
+}
+.about-info section {
+  margin: 0;
+}
+@media (min-width: 900px) {
+  .about-info {
+    grid-template-columns: 3fr 2fr;
+    gap: 6vw;
+  }
+  footer {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+  }
+  footer p {
+    margin: 0;
+  }
+  footer .muted {
+    margin-inline-start: auto;
+  }
+}
+@media (min-width: 1600px) {
+  #list ~ .grid {
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
   }
 }

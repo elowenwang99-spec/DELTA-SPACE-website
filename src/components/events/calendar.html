@@ -35,7 +35,7 @@
   --script:"Delta Script","Segoe Script","Brush Script MT","Snell Roundhand","Bradley Hand","Lucida Handwriting",cursive;
   --fs:16px;
   --fs-min:15px;
-  --pad:44px;
+  --pad:max(16px, 5vw);
 }
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{margin:0;padding:0}
@@ -82,7 +82,7 @@ input{font-family:inherit;font-size:var(--fs)}
 .atmos .grain{position:absolute;inset:0;opacity:.03;mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 
-.shell{position:relative;z-index:2;max-width:1680px;margin:0 auto;padding:0 var(--pad)}
+.shell{position:relative;z-index:2;padding:0 var(--pad)}
 
 /* ================= 页眉品牌：沿用原「DELTA 活动日历」的字体与字号 ================= */
 .mast{position:relative;padding:30px 0 0}
@@ -535,7 +535,6 @@ body.view-all .mlabel{min-width:0}
 
 /* ================= 响应式 ================= */
 @media (max-width:1440px){
-  :root{--pad:32px}
   .foot-in{padding:22px 32px 30px}
   .cell{min-height:196px}
   .search input{width:186px}
@@ -554,7 +553,6 @@ body.view-all .mlabel{min-width:0}
 
 /* 平板 / 手机：日历转日期分组列表 */
 @media (max-width:1179px){
-  :root{--pad:16px}
   .foot-in{padding:20px 16px 26px}
   .mast{padding-top:20px}
   .mast-top{padding-bottom:14px;gap:14px}
