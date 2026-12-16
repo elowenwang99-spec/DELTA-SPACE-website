@@ -84,11 +84,8 @@ export const projectSchema = z.object({
   ...common,
   name: text,
   tagline: text,
-  team: text,
-  stage: text,
-  needs: text,
-  contactText: text,
-  websiteUrl: webUrl.nullable().default(null),
+  logo: asset,
+  track: text,
 });
 export const bundleSchema = z
   .object({
