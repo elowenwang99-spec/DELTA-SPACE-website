@@ -145,6 +145,47 @@ export default function World({ avatar, change }: { avatar: number; change: () =
           ×
         </button>
         <h2>{panel}</h2>
+        {panel === '地图' &&
+          rooms.map((room, j) => (
+            <button className="destination" key={j} onClick={() => visit(j)}>
+              <span style={{ backgroundImage: 'url(/world/photo' + j + '.webp)' }} />
+              <div>
+                {room.name}
+                {j === i ? ' · 当前位置' : ''}
+                <small>{room.use}</small>
+              </div>
+            </button>
+          ))}
+        {panel === '前台' && (
+          <>
+            <h3>今天想找到什么？</h3>
+            <p>这里是 DELTA SPACE。随便逛逛，或者我带你去。</p>
+            <a href="/about">了解空间</a>
+            <button onClick={() => visit(1)}>参加活动</button>
+            <button onClick={() => visit(2)}>寻找伙伴</button>
+            <button onClick={() => visit(4)}>认识团队</button>
+            <button onClick={() => open('')}>自己逛逛</button>
+          </>
+        )}
+        {panel === '目录' && (
+          <>
+            {Object.entries({
+              about: '关于空间',
+              events: '活动日历',
+              team: '运营团队',
+              partners: '合作伙伴',
+              projects: '创业项目',
+              ideas: '新企划',
+              albums: '空间胶卷',
+              letters: '空间来信',
+            }).map(([url, title]) => (
+              <a href={'/' + url} key={url}>
+                {title}
+              </a>
+            ))}
+            <button onClick={() => show('扭蛋')}>扭蛋机</button>
+          </>
+        )}
         {panel === '设置' && <button onClick={change}>更换角色</button>}
       </dialog>
     </div>

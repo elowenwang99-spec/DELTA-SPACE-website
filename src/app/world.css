@@ -244,3 +244,20 @@ main:has(.game) {
   padding: 1px 12px;
   font-size: 22px;
 }
+.game .destination {
+  width: 100%;
+  justify-content: start;
+  text-align: left;
+  padding: 6px;
+  font-size: 16px;
+}
+.destination span {
+  background: center/cover;
+  width: 32%;
+  height: 70px;
+  border-radius: 4px;
+}
+.destination small {
+  display: block;
+  font-weight: 400;
+}
