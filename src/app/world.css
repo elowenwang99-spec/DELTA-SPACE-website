@@ -336,3 +336,367 @@ main:has(.game) {
     opacity: 0.1;
   }
 }
+
+/* The visitor pauses between short walks, and stops for conversation. */
+.game .guest,
+.game .guest:hover,
+.game .guest:active {
+  position: absolute;
+  bottom: 14%;
+  width: 10%;
+  height: 22%;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  animation: stroll 13s linear infinite;
+}
+.guest i {
+  position: absolute;
+  inset: 0;
+  background: var(--idle) center bottom/contain no-repeat;
+  animation: gait 13s steps(1) infinite;
+  filter: drop-shadow(0 4px 2px #311d3744);
+}
+.guest span,
+.typing {
+  position: absolute;
+  bottom: 102%;
+  background: var(--paper);
+  color: #242539;
+  border: 2px solid;
+  border-radius: 9px 9px 9px 0;
+  padding: 0 8px;
+  line-height: 20px;
+  letter-spacing: 2px;
+}
+.guest:is(:hover, :focus-visible) span {
+  background: var(--sun);
+}
+.game .guest:is(:hover, :focus-visible),
+.guest:is(:hover, :focus-visible) i,
+.room[data-paused='true'] * {
+  animation-play-state: paused;
+}
+@keyframes stroll {
+  0%,
+  18%,
+  83%,
+  100% {
+    transform: translateX(0);
+  }
+  40%,
+  61% {
+    transform: translateX(var(--route));
+  }
+}
+@keyframes gait {
+  0%,
+  40%,
+  83% {
+    background-image: var(--idle);
+    transform: none;
+  }
+  18%,
+  20%,
+  22%,
+  24%,
+  26%,
+  28%,
+  30%,
+  32%,
+  34%,
+  36%,
+  38% {
+    background-image: var(--one);
+    transform: scaleX(-1);
+  }
+  19%,
+  21%,
+  23%,
+  25%,
+  27%,
+  29%,
+  31%,
+  33%,
+  35%,
+  37%,
+  39% {
+    background-image: var(--two);
+    transform: scaleX(-1);
+  }
+  61%,
+  63%,
+  65%,
+  67%,
+  69%,
+  71%,
+  73%,
+  75%,
+  77%,
+  79%,
+  81% {
+    background-image: var(--one);
+  }
+  62%,
+  64%,
+  66%,
+  68%,
+  70%,
+  72%,
+  74%,
+  76%,
+  78%,
+  80%,
+  82% {
+    background-image: var(--two);
+  }
+}
+.chat span {
+  display: block;
+  float: left;
+  width: 75px;
+  height: 91px;
+  background: center/contain no-repeat;
+  margin-right: 16px;
+}
+.chat p {
+  min-height: 100px;
+  font-size: 18px;
+  line-height: 1.7;
+}
+.room {
+  container-type: inline-size;
+}
+.object,
+.effects,
+.effects > * {
+  position: absolute;
+}
+.object {
+  cursor: pointer;
+}
+.object:hover {
+  outline: 2px dashed #fff8df;
+  outline-offset: 2px;
+  border-radius: 5px;
+  background: #ffd67721;
+}
+.effects {
+  inset: 0;
+  pointer-events: none;
+}
+.signLight {
+  left: 26%;
+  top: 70%;
+  width: 49%;
+  height: 7%;
+  background: linear-gradient(105deg, transparent 40%, #caffff7d, transparent 60%) 100% 0/300% 100%;
+  animation: shine 7s infinite;
+}
+@keyframes shine {
+  0%,
+  60% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+.prize,
+.stars {
+  color: #fff5aa;
+  font: 900 3cqw monospace;
+  text-shadow: 2px 2px #a15016;
+  left: 90%;
+  top: 54%;
+  animation: twinkle 2s steps(4) infinite;
+}
+.stars {
+  left: 6%;
+  top: 34%;
+  font-size: 1.6cqw;
+}
+@keyframes twinkle {
+  50% {
+    opacity: 0.15;
+    scale: 0.65;
+  }
+}
+.projector {
+  left: 62.4%;
+  top: 31%;
+  width: 20.5%;
+  height: 18%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  background: #212943;
+  color: #fff3d5;
+  font: 700 1.6cqw monospace;
+  animation: screen 6s steps(4) infinite;
+}
+.projector b {
+  color: var(--sun);
+  font-size: 4cqw;
+}
+@keyframes screen {
+  0%,
+  95%,
+  100% {
+    opacity: 0.1;
+  }
+  10%,
+  83% {
+    opacity: 1;
+  }
+}
+.steam {
+  left: 67%;
+  top: 62%;
+  display: flex;
+  gap: 0.4cqw;
+}
+.steam b {
+  width: 0.44cqw;
+  height: 1.8cqw;
+  background: #fff9e8;
+  animation: rise 2s steps(7) infinite;
+}
+.steam b:nth-child(2) {
+  animation-delay: -1s;
+}
+.steam b:last-child {
+  animation-delay: -0.5s;
+}
+@keyframes rise {
+  to {
+    translate: 0.8cqw -4cqw;
+    opacity: 0;
+  }
+}
+.typing {
+  left: 21%;
+  bottom: 52%;
+  animation: twinkle 3s steps(4) infinite;
+}
+.waypoint {
+  position: absolute;
+  bottom: 3%;
+  width: 6%;
+  height: 3%;
+  translate: -50%;
+  border: 3px solid white;
+  box-shadow: 0 2px #28243a;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.player[data-walking='false'],
+.choices [aria-pressed='true'] i {
+  animation: breathe 3s steps(3) infinite;
+  transform-origin: bottom;
+}
+@keyframes breathe {
+  50% {
+    scale: 1 0.977;
+  }
+}
+.game dialog[open] {
+  animation: popin 0.22s ease-out;
+}
+@keyframes popin {
+  from {
+    translate: 0 12px;
+    opacity: 0.4;
+  }
+}
+.hot[data-active='true'] button,
+.hot button:focus-visible {
+  background: var(--sun);
+}
+@media (max-aspect-ratio: 6/5) {
+  .hot {
+    display: none;
+  }
+  .dock button {
+    padding: 6px;
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.ceiling {
+  position: absolute;
+  inset: 0 0 80%;
+  cursor: pointer;
+}
+.room::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #12163d;
+  opacity: 0;
+  transition: opacity 0.42s;
+  pointer-events: none;
+}
+.room[data-dim='true']::before {
+  opacity: 0.56;
+}
+.room[data-dim='true'] .effects {
+  filter: drop-shadow(0 0 7px #ffcc74);
+}
+.game .hud [aria-pressed='true'] {
+  background: var(--sun);
+}
+@media (max-aspect-ratio: 6/5) {
+  .room {
+    left: 50%;
+    transform: translate(clamp(calc(50vw - 100%), calc(-1 * var(--focus)), -50vw), -50%);
+  }
+  .hud button {
+    padding: 6px;
+    min-width: 40px;
+  }
+  .hud {
+    gap: 4px;
+  }
+  .dock {
+    gap: 4px;
+  }
+  .dock button {
+    padding: 4px 6px;
+  }
+}
+@media (max-width: 359px) {
+  .hud button:first-child svg {
+    display: none;
+  }
+  .hud button {
+    min-width: 36px;
+  }
+  .dock button {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room::before {
+    transition: none;
+  }
+}
+.hint {
+  inset-inline: auto 2%;
+  background: #212336e8;
+  padding: 5px 10px;
+  border-radius: 5px;
+}
+.room[data-dim='true'] :is(.player, .guest i) {
+  filter: brightness(0.78) drop-shadow(0 5px 2px #30193255);
+}
+.room .player,
+.room .guest i {
+  transition: filter 0.42s;
+}

@@ -1,9 +1,10 @@
+import { Encounter, conversations, objects } from './encounter';
 import { collect } from '@/lib/storage';
 import { Bag, Machine, Camera } from '@/components/collect';
 import Link from 'next/link';
 import { loop, playCue } from '@/lib/audio';
 import { useState, useRef, useEffect } from 'react';
-import { DoorOpen, Map, Backpack, Settings, BookOpen } from 'lucide-react';
+import { Lightbulb, DoorOpen, Map, Backpack, Settings, BookOpen } from 'lucide-react';
 import { rooms, scene, sprite, type Spot } from '@/lib/rooms';
 import { save, read } from '@/lib/storage';
 function clamp(i: number, x: number) {
@@ -21,6 +22,8 @@ export default function World({ avatar, change }: { avatar: number; change: () =
     ),
     [frame, step] = useState(0),
     [flip, turn] = useState(false);
+  const [dim, dimLights] = useState(false);
+  const [goal, aim] = useState<number | null>(null);
   const [prefs, setPrefs] = useState(() => ['音乐', '音效'].filter((k) => read(k) === '1'));
   useEffect(loop, []);
   useEffect(() => collect('建筑:' + rooms[i].key), [i]);
@@ -28,9 +31,14 @@ export default function World({ avatar, change }: { avatar: number; change: () =
     dialog = useRef<HTMLDialogElement>(null),
     timer = useRef(0),
     at = useRef(x);
+  function lights() {
+    playCue('tap');
+    dimLights((v) => !v);
+  }
   function stop() {
     window.clearInterval(timer.current);
     step(0);
+    aim(null);
   }
   function place(room: number, p: number) {
     at.current = p;
@@ -50,11 +58,12 @@ export default function World({ avatar, change }: { avatar: number; change: () =
   function walk(to: number, target = '') {
     stop();
     const end = clamp(i, to);
+    aim(end);
     turn(end > at.current);
     let t = 0;
     timer.current = window.setInterval(() => {
       const d = end - at.current;
-      if (Math.abs(d) < 1.5) {
+      if (Math.abs(d) < 1.5 || matchMedia('(prefers-reduced-motion: reduce)').matches) {
         stop();
         place(i, end);
         if (target.startsWith('/')) location.assign(target);
@@ -94,6 +103,8 @@ export default function World({ avatar, change }: { avatar: number; change: () =
     <div className="viewport">
       <div
         className="room"
+        data-dim={dim}
+        data-paused={!!panel}
         style={
           { backgroundImage: 'url(' + scene(i) + ')', '--focus': x + '%' } as React.CSSProperties
         }
@@ -102,8 +113,35 @@ export default function World({ avatar, change }: { avatar: number; change: () =
           walk((100 * (e.clientX - b.left)) / b.width);
         }}
       >
+        <div
+          aria-hidden
+          className="ceiling"
+          onClick={(e) => {
+            e.stopPropagation();
+            lights();
+          }}
+        />
+        <Encounter key={i} room={i} avatar={avatar} talk={() => show('偶遇')} />
+        {objects[i].map(([l, t, w, h], j) => (
+          <div
+            key={j}
+            aria-hidden
+            className="object"
+            style={{ left: l + '%', top: t + '%', width: w + '%', height: h + '%' }}
+            onClick={(e) => {
+              e.stopPropagation();
+              interact(r.spots[j]);
+            }}
+          />
+        ))}
+        {goal !== null && <i className="waypoint" style={{ left: goal + '%' }} />}
         {r.spots.map((s) => (
-          <div className="hot" key={s[2]} style={{ left: s[0] + '%', top: s[1] + '%' }}>
+          <div
+            className="hot"
+            data-active={goal === clamp(i, s[0]) && goal !== null}
+            key={s[2]}
+            style={{ left: s[0] + '%', top: s[1] + '%' }}
+          >
             <button
               onClick={(e) => {
                 e.stopPropagation();
@@ -116,6 +154,7 @@ export default function World({ avatar, change }: { avatar: number; change: () =
         ))}
         <div
           className="player"
+          data-walking={frame !== 0}
           style={{
             left: x + '%',
             transform: 'translateX(-50%) scaleX(' + (flip && frame ? -1 : 1) + ')',
@@ -130,6 +169,14 @@ export default function World({ avatar, change }: { avatar: number; change: () =
           {i ? ' ↩' : ''}
         </button>
         <b />
+        <button
+          aria-pressed={dim}
+          aria-label="调暗灯光"
+          title={dim ? '恢复灯光' : '调暗灯光'}
+          onClick={lights}
+        >
+          <Lightbulb size={20} />
+        </button>
         {(
           [
             ['地图', Map],
@@ -144,18 +191,35 @@ export default function World({ avatar, change }: { avatar: number; change: () =
         ))}
       </div>
       <div className="dock">
+        <button onClick={() => show('偶遇')}>偶遇</button>
         {r.spots.map((s) => (
           <button key={s[2]} onClick={() => interact(s)}>
             {s[2]}
           </button>
         ))}
       </div>
-      <div className="hint">点击地面移动　·　点击标签互动　·　A / D 行走</div>
+      <div className="hint">点地面走动　·　点人物聊天　·　A / D 行走　E 互动</div>
       <dialog ref={dialog} onCancel={() => open('')}>
         <button className="close" aria-label="关闭" onClick={() => open('')}>
           ×
         </button>
         <h2>{panel}</h2>
+        {panel === '偶遇' && (
+          <div className="chat">
+            <span style={{ backgroundImage: 'url(' + sprite((avatar + i + 1) % 6) + ')' }} />
+            <p>{conversations[i][0]}</p>
+            <button
+              className="primary"
+              onClick={() => {
+                open('');
+                interact(r.spots[i === 0 ? 3 : 0]);
+              }}
+            >
+              {conversations[i][1]}
+            </button>
+            <button onClick={() => open('')}>再逛逛</button>
+          </div>
+        )}
         {panel === '相机' && <Camera />}
         {panel === '扭蛋' && <Machine visit={visit} />}
         {panel === '背包' && <Bag visit={visit} />}

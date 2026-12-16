@@ -60,3 +60,21 @@ test('快速二次点击只发起一次抽取', async ({ page }) => {
   await page.waitForTimeout(180);
   expect(calls).toBe(1);
 });
+test('偶遇、灯光、点击实物与减少动态效果', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.getByText('进入空间').click();
+  const guest = page.getByLabel('和路过的访客聊天');
+  await expect(guest).toHaveCSS('animation-name', 'none');
+  await guest.click();
+  await page.getByText('去扭蛋机').click();
+  await expect(page.getByText('转一下')).toBeVisible();
+  await page.getByLabel('关闭').click();
+  await page.getByLabel('调暗灯光').click();
+  await expect(page.locator('.room')).toHaveAttribute('data-dim', 'true');
+  await page.locator('.object').nth(1).click();
+  await expect(page.getByText('今天想找到什么？')).toBeVisible();
+  await page.getByText('参加活动').click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('.player')).toBeInViewport({ ratio: 0.95 });
+});
