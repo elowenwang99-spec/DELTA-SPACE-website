@@ -15,7 +15,8 @@
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "stats": "tsx scripts/summary.ts"
   },
   "engines": {
     "node": ">=22.12.0"

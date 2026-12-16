@@ -160,3 +160,46 @@ export function Camera() {
     </>
   );
 }
+async function vote(id: string, interested?: boolean) {
+  const visitor = read('anonymous') || crypto.randomUUID();
+  save('anonymous', visitor);
+  const res = await fetch('/api/interest', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, visitor, interested }),
+  });
+  if (!res.ok) throw Error();
+  return Boolean((await res.json()).interested);
+}
+export function Interest({ id }: { id: string }) {
+  const [value, set] = useState<boolean>(),
+    [error, fail] = useState(false);
+  useEffect(() => {
+    let active = true;
+    vote(id)
+      .then((v) => {
+        if (active) set(v);
+      })
+      .catch(() => fail(true));
+    return () => {
+      active = false;
+    };
+  }, [id]);
+  return (
+    <p>
+      <button
+        className="pixel"
+        disabled={value === undefined && !error}
+        onClick={() => {
+          fail(false);
+          set(undefined);
+          vote(id, error ? undefined : !value)
+            .then(set)
+            .catch(() => fail(true));
+        }}
+      >
+        {error ? '连接失败，重试' : value ? '已感兴趣 · 取消' : '我感兴趣'}
+      </button>
+    </p>
+  );
+}

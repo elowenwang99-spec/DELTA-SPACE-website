@@ -1,4 +1,4 @@
-import { Stamp } from '@/components/collect';
+import { Stamp, Interest } from '@/components/collect';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { contentRepository as repo } from '@/lib/content/repository';
@@ -25,6 +25,7 @@ export default async function Detail({
       <Link href={'/' + s}>← 返回列表</Link>
       <DemoBadge isDemo={item.isDemo} />
       <h1>{'title' in item ? item.title : item.nickname}</h1>
+      {s === 'ideas' && <Interest id={id} />}
       <Stamp code={(s === 'ideas' ? '灯泡' : s === 'team' ? '名片' : '信封') + ':' + id} />
       <div className="lead">
         {'body' in item ? (
