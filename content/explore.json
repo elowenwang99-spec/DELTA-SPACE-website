@@ -26,5 +26,359 @@
       "isDemo": true,
       "publicationStatus": "published"
     }
+  ],
+  "members": [
+    {
+      "id": "member-0",
+      "portrait": "/media/team0.webp",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "member-1",
+      "portrait": "/media/team1.webp",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "member-2",
+      "portrait": "/media/team2.webp",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "member-3",
+      "portrait": "/media/team3.webp",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "member-4",
+      "portrait": "/media/team4.webp",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "member-5",
+      "portrait": "/media/team5.webp",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "member-6",
+      "portrait": "/media/team6.webp",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "member-7",
+      "portrait": "/media/team7.webp",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "member-8",
+      "portrait": "/media/team8.webp",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "member-9",
+      "portrait": "/media/team9.webp",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "member-10",
+      "portrait": "/media/team10.webp",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "member-11",
+      "portrait": "/media/team11.webp",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "member-12",
+      "portrait": "/media/team12.webp",
+      "isDemo": false,
+      "publicationStatus": "published"
+    }
+  ],
+  "partners": [
+    {
+      "name": "天册律师事务所",
+      "logo": "/media/p1.webp",
+      "id": "p1",
+      "group": "专业服务",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "name": "Datawhale",
+      "logo": "/media/p2.webp",
+      "id": "p2",
+      "group": "社群",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "name": "KAB俱乐部",
+      "logo": "/media/p5.webp",
+      "id": "p5",
+      "group": "浙大生态",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "name": "浙大投资协会",
+      "logo": "/media/p6.webp",
+      "id": "p6",
+      "group": "浙大生态",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "name": "浙大未企",
+      "logo": "/media/p7.webp",
+      "id": "p7",
+      "group": "浙大生态",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "name": "国科",
+      "logo": "/media/p9.webp",
+      "id": "p9",
+      "group": "发起方",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "name": "delta x",
+      "logo": "/media/p10.webp",
+      "id": "p10",
+      "group": "发起方",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "name": "ITP",
+      "logo": "/media/p12.webp",
+      "id": "p12",
+      "group": "浙大生态",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "name": "浙江大学学生会",
+      "logo": "/media/p14.webp",
+      "id": "p14",
+      "group": "浙大生态",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "name": "浙江大学创业联盟",
+      "logo": "/media/p15.webp",
+      "id": "p15",
+      "group": "浙大生态",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "name": "浙江大学学生社团指导中心",
+      "logo": "/media/p16.webp",
+      "id": "p16",
+      "group": "浙大生态",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "name": "帆软",
+      "logo": "/media/p17.webp",
+      "id": "p17",
+      "group": "产业企业",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "name": "emerge",
+      "logo": "/media/p18.webp",
+      "id": "p18",
+      "group": "社群",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "name": "华为",
+      "logo": "/media/p19.webp",
+      "id": "p19",
+      "group": "产业企业",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "name": "求是ai联盟",
+      "logo": "/media/p20.webp",
+      "id": "p20",
+      "group": "浙大生态",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "name": "Bonjour!",
+      "logo": "/media/p23.webp",
+      "id": "p23",
+      "group": "社群",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "name": "魔搭社区",
+      "logo": "/media/p24.webp",
+      "id": "p24",
+      "group": "社群",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "name": "数宗科技",
+      "logo": "/media/p26.webp",
+      "id": "p26",
+      "group": "入驻项目",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "name": "Poco-AI",
+      "logo": "/media/p27.webp",
+      "id": "p27",
+      "group": "入驻项目",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "name": "抖音",
+      "logo": "/media/p29.webp",
+      "id": "p29",
+      "group": "产业企业",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "name": "X-Lab",
+      "logo": "/media/p30.webp",
+      "id": "p30",
+      "group": "发起方",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "name": "ASES",
+      "logo": "/media/p31.webp",
+      "id": "p31",
+      "group": "浙大生态",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "name": "AI创研会",
+      "logo": "/media/p33.webp",
+      "id": "p33",
+      "group": "浙大生态",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "name": "UPA",
+      "logo": "/media/p34.webp",
+      "id": "p34",
+      "group": "浙大生态",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "name": "浙大职协",
+      "logo": "/media/p37.webp",
+      "id": "p37",
+      "group": "浙大生态",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "name": "拓维信息",
+      "logo": "/media/p39.webp",
+      "id": "p39",
+      "group": "产业企业",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "name": "waytoagi",
+      "logo": "/media/p40.webp",
+      "id": "p40",
+      "group": "社群",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "name": "数智史学实验室",
+      "logo": "/media/p42.webp",
+      "id": "p42",
+      "group": "浙大生态",
+      "isDemo": false,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "p13",
+      "name": "ZJUAI",
+      "logo": "/media/p13.png",
+      "group": "浙大生态",
+      "publicationStatus": "published",
+      "isDemo": false
+    },
+    {
+      "id": "p21",
+      "name": "百度云",
+      "logo": "/media/p21.png",
+      "group": "产业企业",
+      "publicationStatus": "published",
+      "isDemo": false
+    },
+    {
+      "id": "p32",
+      "name": "36氪",
+      "logo": "/media/p32.png",
+      "group": "媒体",
+      "publicationStatus": "published",
+      "isDemo": false
+    },
+    {
+      "id": "p38",
+      "name": "ACEE",
+      "logo": "/media/p38.png",
+      "group": "浙大生态",
+      "publicationStatus": "published",
+      "isDemo": false
+    },
+    {
+      "id": "p41",
+      "name": "柯桥",
+      "logo": "/media/p41.png",
+      "group": "发起方",
+      "publicationStatus": "published",
+      "isDemo": false
+    },
+    {
+      "id": "p43",
+      "name": "王坛青创小镇",
+      "logo": "/media/p43.png",
+      "group": "发起方",
+      "publicationStatus": "published",
+      "isDemo": false
+    }
   ]
 }

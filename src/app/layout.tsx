@@ -4,8 +4,8 @@ import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import '@/styles/globals.css';
 export const metadata: Metadata = {
-  title: { default: 'DELTA SPACE · 结构预览', template: '%s | DELTA SPACE' },
-  description: 'DELTA SPACE 官网基础架构与内容模型预览',
+  title: { default: 'DELTA SPACE · 迭代空间', template: '%s | DELTA SPACE' },
+  description: '走进迭代空间，探索活动、项目和伙伴',
   robots: { index: false, follow: false },
 };
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

@@ -253,3 +253,35 @@ main > section > p,
   background: #213759;
   color: white;
 }
+:root {
+  --ink: #232841;
+  --accent: #354989;
+  --bg: #fff8ec;
+  --radius: 6px;
+}
+.mark {
+  display: block;
+  width: 88px;
+  height: 88px;
+  background: center/contain no-repeat;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: 16px;
+}
+.tiles article {
+  text-align: center;
+}
+.tiles img {
+  object-fit: contain;
+  display: block;
+  margin: auto;
+  max-width: 100%;
+}
+.card {
+  box-shadow: 3px 4px #d9c7b1;
+}
+.brand {
+  white-space: nowrap;
+}
