@@ -1,3 +1,5 @@
+import { collect } from '@/lib/storage';
+import { Bag } from '@/components/collect';
 import Link from 'next/link';
 import { loop, playCue } from '@/lib/audio';
 import { useState, useRef, useEffect } from 'react';
@@ -18,6 +20,7 @@ export default function World({ avatar, change }: { avatar: number; change: () =
     [flip, turn] = useState(false);
   const [prefs, setPrefs] = useState(() => ['音乐', '音效'].filter((k) => read(k) === '1'));
   useEffect(loop, []);
+  useEffect(() => collect('建筑:' + rooms[i].key), [i]);
   const r = rooms[i],
     dialog = useRef<HTMLDialogElement>(null),
     timer = useRef(0),
@@ -150,6 +153,7 @@ export default function World({ avatar, change }: { avatar: number; change: () =
           ×
         </button>
         <h2>{panel}</h2>
+        {panel === '背包' && <Bag visit={visit} />}
         {panel === '设置' &&
           ['音乐', '音效'].map((k) => (
             <button

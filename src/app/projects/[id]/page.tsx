@@ -1,3 +1,4 @@
+import { Stamp } from '@/components/collect';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { contentRepository } from '@/lib/content/repository';
@@ -13,6 +14,7 @@ export default async function ProjectDetail({ params }: { params: Promise<{ id: 
         <DemoBadge isDemo={p.isDemo} />
       </p>
       <h1>{p.name}</h1>
+      <Stamp code={'拼图:' + id} />
       <p className="lead">{p.tagline}</p>
       <span className="mark" style={{ backgroundImage: 'url(' + p.logo + ')' }} />
       <p>{p.track}</p>

@@ -1,3 +1,4 @@
+import { Stamp } from '@/components/collect';
 import { action } from '@/lib/content/action';
 export const dynamic = 'force-dynamic';
 import { notFound } from 'next/navigation';
@@ -27,6 +28,7 @@ export default async function EventDetail({
         <DemoBadge isDemo={e.isDemo} />
       </p>
       <h1>{e.title}</h1>
+      <Stamp code={'票根:' + id} />
       <p>
         {eventStatusLabels[e.status]} ·{' '}
         <time dateTime={e.startAt}>{formatEventTime(e.startAt)}</time>

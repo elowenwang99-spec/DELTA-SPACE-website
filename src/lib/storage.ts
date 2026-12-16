@@ -12,3 +12,14 @@ export function save(k: string, v: string) {
     localStorage.setItem('ds:' + k, v);
   } catch {}
 }
+export function bag(): string[] {
+  try {
+    const b = JSON.parse(read('bag') || '[]');
+    return Array.isArray(b) ? b.filter((x) => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+export function collect(key: string) {
+  save('bag', JSON.stringify([...new Set([...bag(), key])]));
+}
