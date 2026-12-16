@@ -2,8 +2,6 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { bundleSchema } from '../src/lib/content/schema';
-import config from '../content/tables.json';
-import { decodeRow } from '../src/lib/content/adapters/feishu-row';
 function cli(args: string[]) {
   const env = {
     ...process.env,
@@ -28,68 +26,84 @@ function cli(args: string[]) {
   if (!result.ok) throw new Error('飞书返回失败；本地内容未更新。');
   return result.data as { fields: string[]; data: unknown[][]; has_more: boolean };
 }
-function pull() {
-  const bundle: Record<string, unknown> = {};
-  for (const key of ['site', 'events', 'projects'] as const) {
-    const table = config.tables[key];
-    const records: Record<string, unknown>[] = [];
-    let offset = 0;
-    while (true) {
-      if (offset >= 10000) throw new Error('内容超过本轮同步上限，停止而不发布部分数据。');
-      const page = cli([
-        'base',
-        '+record-list',
-        '--base-token',
-        config.baseToken,
-        '--table-id',
-        table.id,
-        '--as',
-        'user',
-        '--format',
-        'json',
-        '--limit',
-        '200',
-        '--offset',
-        String(offset),
-      ]);
-      for (const col of table.columns)
-        if (!page.fields.includes(col.label))
-          throw new Error(`缺少字段：${table.name}/${col.label}`);
-      for (const row of page.data) {
-        records.push(decodeRow(page.fields, row, table.columns));
-      }
-      if (!page.has_more) break;
-      if (!page.data.length) throw new Error('分页未返回记录，停止同步。');
-      offset += page.data.length;
-    }
-    if (key === 'site' && records.length !== 1)
-      throw new Error('站点配置必须恰好1条；未更新本地内容。');
-    bundle[key] = key === 'site' ? records[0] : records;
+import { showcase } from '../src/lib/content/adapters/showcase';
+import { mapEvents } from '../src/lib/content/adapters/events';
+import { existsSync } from 'node:fs';
+import site from '../content/site.json';
+import explore from '../content/explore.json';
+function rows(key: string, fields: string[]) {
+  const token = process.env[key + '_BASE'],
+    table = process.env[key + '_TABLE'];
+  if (!token || !table) throw Error('缺少 ' + key + ' 配置');
+  const all: Record<string, unknown>[] = [];
+  for (;;) {
+    const page = cli([
+      'base',
+      '+record-list',
+      '--as',
+      'user',
+      '--base-token',
+      token,
+      '--table-id',
+      table,
+      '--offset',
+      String(all.length),
+      '--limit',
+      '200',
+      ...fields.flatMap((f) => ['--field-id', f]),
+    ]);
+    if (fields.some((f) => !page.fields.includes(f))) throw Error('缺少发布列');
+    for (const row of page.data)
+      all.push(
+        Object.fromEntries(
+          fields.map((f) => [f, row[page.fields.indexOf(f)]]).filter(([, v]) => v != null),
+        ),
+      );
+    if (!page.has_more) return all;
+    if (!page.data.length || all.length > 10000) throw Error('分页异常');
   }
-  // Validate all tables and remove unknown fields BEFORE touching the local snapshot.
-  const data = bundleSchema.parse(bundle);
-  const keys = ['site', 'events', 'projects'] as const;
-  const originals = new Map(keys.map((key) => [key, readFileSync(`content/${key}.json`, 'utf8')]));
-  const backup = join('content', `backup-${new Date().toISOString().replaceAll(/[:.]/g, '-')}`);
-  mkdirSync(backup, { recursive: true });
-  for (const key of keys) writeFileSync(join(backup, `${key}.json`), originals.get(key)!);
-  try {
-    for (const key of keys) {
-      const path = `content/${key}.json`;
-      writeFileSync(path + '.tmp', JSON.stringify(data[key], null, 2) + '\n');
-      renameSync(path + '.tmp', path);
-    }
-  } catch (error) {
-    for (const key of keys) writeFileSync(`content/${key}.json`, originals.get(key)!);
-    throw error;
-  }
-  console.log(
-    `3张内容表已校验并同步；备份：${backup}。生产站点需重新构建发布，本命令不会自动部署。`,
-  );
 }
-try {
-  pull();
-} catch (error) {
-  console.error(error instanceof Error ? error.message : '同步失败');
-  process.exitCode = 1;
-}
+const feed = process.argv[2]
+  ? JSON.parse(readFileSync(process.argv[2], 'utf8'))
+  : {
+      calendar: rows('CALENDAR', [
+        'id',
+        'masterId',
+        'title',
+        'startAt',
+        'endAt',
+        'category',
+        'location',
+        'deltaRole',
+        'summary',
+        'cancelled',
+      ]),
+      master: rows('MASTER', [
+        'id',
+        'calendarId',
+        'internal',
+        'photos',
+        'poster',
+        'registration',
+        'deadline',
+        'recapUrl',
+        'registerUrl',
+        'liveUrl',
+      ]),
+      projects: rows('PROJECT', ['id', 'approved', 'relation', 'name', 'tagline', 'track', 'logo']),
+    };
+const bundle = bundleSchema.parse({
+  site,
+  explore: feed.explore ?? explore,
+  events: mapEvents(feed.calendar, feed.master, process.env.HIDE_INTERNAL === '1'),
+  projects: showcase(feed.projects),
+});
+const payload = JSON.stringify(bundle);
+for (const path of payload.match(/\/(media|world)\/[\w./-]+/g) || [])
+  if (!existsSync('public' + path)) throw Error('媒体缺失');
+mkdirSync('.data', { recursive: true });
+const version = join('.data', Date.now() + '.json');
+writeFileSync(version, payload, { flag: 'wx' });
+writeFileSync(version + '.tmp', payload);
+renameSync(version + '.tmp', '.data/current.json');
+console.log('发布快照', version);
