@@ -125,3 +125,38 @@ export function Take({ code }: { code: string }) {
     </button>
   );
 }
+export function Camera() {
+  const [pic, set] = useState<{ src: string; title: string; id: string }>(),
+    [text, msg] = useState('拍一张');
+  async function shoot() {
+    playCue('camera');
+    set(undefined);
+    try {
+      const photos = await (await fetch('/api/photos')).json();
+      if (!photos.length) return msg('精选照片整理中');
+      set(photos[Math.floor(Math.random() * photos.length)]);
+      msg('再拍一张');
+    } catch {
+      msg('重新拍摄');
+    }
+  }
+  return (
+    <>
+      <button onClick={shoot}>{text}</button>
+      <a href="/albums">浏览胶卷</a>
+      {pic && (
+        <a className="print" href={'/events/' + pic.id}>
+          <span
+            style={{
+              display: 'block',
+              width: '100%',
+              aspectRatio: '4/3',
+              background: 'url(' + pic.src + ') center/cover',
+            }}
+          />
+          {pic.title}
+        </a>
+      )}
+    </>
+  );
+}

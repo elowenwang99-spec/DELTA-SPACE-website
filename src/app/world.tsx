@@ -1,5 +1,5 @@
 import { collect } from '@/lib/storage';
-import { Bag, Machine } from '@/components/collect';
+import { Bag, Machine, Camera } from '@/components/collect';
 import Link from 'next/link';
 import { loop, playCue } from '@/lib/audio';
 import { useState, useRef, useEffect } from 'react';
@@ -153,6 +153,7 @@ export default function World({ avatar, change }: { avatar: number; change: () =
           ×
         </button>
         <h2>{panel}</h2>
+        {panel === '相机' && <Camera />}
         {panel === '扭蛋' && <Machine visit={visit} />}
         {panel === '背包' && <Bag visit={visit} />}
         {panel === '设置' &&

@@ -326,3 +326,13 @@ main:has(.game) {
     transform: translateY(5px);
   }
 }
+.game dialog .print {
+  display: block;
+  animation: develop 1.4s;
+}
+@keyframes develop {
+  from {
+    filter: brightness(3) grayscale(1);
+    opacity: 0.1;
+  }
+}

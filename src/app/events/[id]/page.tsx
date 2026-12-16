@@ -47,6 +47,8 @@ export default async function EventDetail({
         <div className="actions">
           {a.url ? <ActionLink href={a.url}>{a.text}</ActionLink> : <b>{a.text}</b>}
           <ActionLink href={e.recapUrl}>查看回顾原文</ActionLink>
+          {e.liveUrl && <ActionLink href={e.liveUrl}>图片直播</ActionLink>}
+          {e.photos.length > 0 && <Link href="/albums">活动相册</Link>}
         </div>
       </section>
     </>
