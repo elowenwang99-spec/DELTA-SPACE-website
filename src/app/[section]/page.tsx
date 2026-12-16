@@ -1,3 +1,4 @@
+import { Take } from '@/components/collect';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -16,6 +17,7 @@ export default async function Index({ params }: { params: Promise<{ section: str
             <article className="card" key={m.id}>
               <Image src={m.portrait} width={150} height={160} alt={m.nickname || '成员像素形象'} />
               <DemoBadge isDemo={m.isDemo} />
+              {!m.nickname && <Take code={'名片:' + m.id} />}
               {m.nickname && <Link href={'/team/' + m.id}>{m.nickname}</Link>}
             </article>
           ))}

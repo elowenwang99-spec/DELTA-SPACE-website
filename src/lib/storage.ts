@@ -23,3 +23,10 @@ export function bag(): string[] {
 export function collect(key: string) {
   save('bag', JSON.stringify([...new Set([...bag(), key])]));
 }
+export function claims(): Record<string, string> {
+  try {
+    return JSON.parse(read('claims') || '{}') || {};
+  } catch {
+    return {};
+  }
+}

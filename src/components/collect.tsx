@@ -1,6 +1,6 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { collect, bag } from '@/lib/storage';
+import { useEffect, useState, useRef } from 'react';
+import { collect, bag, claims, read, save } from '@/lib/storage';
 export function Stamp({ code }: { code: string }) {
   useEffect(() => collect(code), [code]);
   return <p>✦ {code.split(':')[0]}已放入背包</p>;
@@ -11,7 +11,7 @@ export function Bag({ visit }: { visit: (i: number) => void }) {
     [kind, filter] = useState('全部'),
     [status, msg] = useState('整理中…');
   useEffect(() => {
-    fetch('/api/collection')
+    request()
       .then((r) => r.json())
       .then((pool: Prize[]) => {
         set(pool.filter((p) => bag().includes(p.key)));
@@ -56,5 +56,72 @@ function PrizeCard({ p, visit }: { p: Prize; visit: (i: number) => void }) {
       )}
       {p.title}
     </a>
+  );
+}
+import { playCue } from '@/lib/audio';
+function request(round?: string) {
+  return fetch('/api/collection', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ round, owned: bag(), claims: claims() }),
+  }).then((r) => {
+    if (!r.ok) throw Error();
+    return r;
+  });
+}
+export function Machine({ visit }: { visit: (n: number) => void }) {
+  const [prize, reveal] = useState<Prize>(),
+    [state, status] = useState('转一下'),
+    lock = useRef(false);
+  async function spin() {
+    if (lock.current) return;
+    lock.current = true;
+    status('正在掉落…');
+    reveal(undefined);
+    try {
+      const round = read('pending') || crypto.randomUUID();
+      save('pending', round);
+      const p = await (await request(round)).json();
+      if (p) {
+        if (p.proof) save('claims', JSON.stringify({ ...claims(), [p.key]: p.proof }));
+        collect(p.key);
+      }
+      save('pending', '');
+      playCue('drop');
+      reveal(p);
+      status(p ? '再抽一次' : '暂无藏品');
+    } catch {
+      status('重试');
+    } finally {
+      lock.current = false;
+    }
+  }
+  return (
+    <div className="machine">
+      <p>优先掉落未收藏的物件，还有机会遇到限定来信。</p>
+      <button className="capsule" disabled={state === '正在掉落…'} onClick={spin}>
+        {state}
+      </button>
+      {prize && (
+        <div className="drop" key={prize.key}>
+          <p>✦ {prize.key.split(':')[0]}已收入背包</p>
+          <PrizeCard p={prize} visit={visit} />
+        </div>
+      )}
+    </div>
+  );
+}
+export function Take({ code }: { code: string }) {
+  const [taken, set] = useState(false);
+  return (
+    <button
+      className="pixel"
+      onClick={() => {
+        collect(code);
+        set(true);
+      }}
+    >
+      {taken ? '已收藏' : '收藏形象'}
+    </button>
   );
 }
