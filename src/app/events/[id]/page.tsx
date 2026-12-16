@@ -1,3 +1,5 @@
+import { action } from '@/lib/content/action';
+export const dynamic = 'force-dynamic';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { contentRepository } from '@/lib/content/repository';
@@ -15,6 +17,7 @@ export default async function EventDetail({
   const { id } = await params;
   const e = await contentRepository.getEventById(id);
   if (!e) notFound();
+  const a = action(e);
   return (
     <>
       <Link href={typeof back === 'string' && back.startsWith('/events?') ? back : '/events'}>
@@ -40,7 +43,7 @@ export default async function EventDetail({
         {e.partner && <p>合作方 · {e.partner}</p>}
         {e.agenda && <p style={{ whiteSpace: 'pre-line' }}>{e.agenda}</p>}
         <div className="actions">
-          {e.status === 'upcoming' && <ActionLink href={e.registerUrl}>外部报名</ActionLink>}
+          {a.url ? <ActionLink href={a.url}>{a.text}</ActionLink> : <b>{a.text}</b>}
           <ActionLink href={e.recapUrl}>查看回顾原文</ActionLink>
         </div>
       </section>

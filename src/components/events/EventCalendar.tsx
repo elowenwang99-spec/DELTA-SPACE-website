@@ -29,6 +29,9 @@ export function EventCalendar({
     <>
       <p className="eyebrow">DELTA SPACE / EVENTS</p>
       <h1>活动日历</h1>
+      <p>
+        <Link href="/about#host">我想办活动 ↗</Link>
+      </p>
       <div className="filters">
         {['', 'DELTA MARTINI', 'DELTA BITES', 'DELTA BUILD', 'DELTA DRIVE'].map((s) => (
           <Link key={s} aria-current={(q.series || '') === s} href={url(month, '', s, 'all')}>
