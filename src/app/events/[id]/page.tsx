@@ -1,3 +1,4 @@
+import { Share } from '@/components/collect';
 import { Stamp } from '@/components/collect';
 import { action } from '@/lib/content/action';
 export const dynamic = 'force-dynamic';
@@ -29,6 +30,7 @@ export default async function EventDetail({
       </p>
       <h1>{e.title}</h1>
       <Stamp code={'票根:' + id} />
+      <Share path={'/events/' + id} card />
       <p>
         {eventStatusLabels[e.status]} ·{' '}
         <time dateTime={e.startAt}>{formatEventTime(e.startAt)}</time>

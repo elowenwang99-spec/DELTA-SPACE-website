@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useEffect, useState, useRef } from 'react';
 import { collect, bag, claims, read, save } from '@/lib/storage';
 export function Stamp({ code }: { code: string }) {
@@ -40,6 +41,7 @@ function PrizeCard({ p, visit }: { p: Prize; visit: (i: number) => void }) {
     <details>
       <summary>{p.title}</summary>
       {p.body}
+      <Share path="/" card />
     </details>
   ) : p.url.startsWith('#') ? (
     <button onClick={() => visit(+p.url.slice(1))}>{p.title}</button>
@@ -143,7 +145,7 @@ export function Camera() {
   return (
     <>
       <button onClick={shoot}>{text}</button>
-      <a href="/albums">浏览胶卷</a>
+      <Link href="/albums">浏览胶卷</Link>
       {pic && (
         <a className="print" href={'/events/' + pic.id}>
           <span
@@ -201,5 +203,35 @@ export function Interest({ id }: { id: string }) {
         {error ? '连接失败，重试' : value ? '已感兴趣 · 取消' : '我感兴趣'}
       </button>
     </p>
+  );
+}
+export function Share({ path, card = false }: { path: string; card?: boolean }) {
+  const [text, msg] = useState('复制链接');
+  return (
+    <div className="actions">
+      <button
+        className="pixel"
+        onClick={async () => {
+          const link = new URL(path, process.env.NEXT_PUBLIC_SITE_URL || location.origin).href;
+          try {
+            await navigator.clipboard.writeText(link);
+            msg('已复制');
+          } catch {
+            prompt('复制链接', link);
+          }
+        }}
+      >
+        {text}
+      </button>
+      {card && (
+        <a
+          className="pixel"
+          href={'/api/card?path=' + encodeURIComponent(path)}
+          download="delta-space.png"
+        >
+          保存分享图
+        </a>
+      )}
+    </div>
   );
 }

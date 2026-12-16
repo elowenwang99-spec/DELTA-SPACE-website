@@ -1,3 +1,4 @@
+import { Share } from '@/components/collect';
 import { Stamp } from '@/components/collect';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
@@ -15,6 +16,7 @@ export default async function ProjectDetail({ params }: { params: Promise<{ id: 
       </p>
       <h1>{p.name}</h1>
       <Stamp code={'拼图:' + id} />
+      <Share path={'/projects/' + id} />
       <p className="lead">{p.tagline}</p>
       <span className="mark" style={{ backgroundImage: 'url(' + p.logo + ')' }} />
       <p>{p.track}</p>
