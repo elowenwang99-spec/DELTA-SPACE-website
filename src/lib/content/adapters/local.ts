@@ -1,3 +1,4 @@
+import explore from '../../../../content/explore.json';
 import site from '../../../../content/site.json';
 import events from '../../../../content/events.json';
 import projects from '../../../../content/projects.json';
@@ -9,5 +10,5 @@ export function loadLocalContent() {
     ...events.filter((e) => !e.isDemo),
     ...calendar.filter((e) => !overrides.has(e.id)),
   ];
-  return { site, events: combined, projects };
+  return { explore, site, events: combined, projects };
 }

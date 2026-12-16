@@ -1,0 +1,30 @@
+{
+  "ideas": [
+    {
+      "id": "afternoon",
+      "title": "一个下午的原型实验",
+      "summary": "如果只给自己一个下午，你会做出什么？带一个问题，找两位同伴，把想法变成可以试用的第一个版本。",
+      "isDemo": true,
+      "publicationStatus": "published"
+    }
+  ],
+  "letters": [
+    {
+      "id": "begin",
+      "title": "给还在犹豫的你",
+      "body": "如果有件事你已经想了很久，不妨先给它一个下午。找一张空桌子，把第一个问题写下来。也许旁边刚好坐着一个愿意和你一起试试的人。",
+      "signature": "DELTA SPACE",
+      "isDemo": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "room",
+      "title": "给第一位举手的人",
+      "body": "谢谢你问了那个问题。你替安静坐在最后一排的同学，也打开了一扇门。",
+      "signature": "DELTA SPACE",
+      "limited": true,
+      "isDemo": true,
+      "publicationStatus": "published"
+    }
+  ]
+}

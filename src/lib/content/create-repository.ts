@@ -1,5 +1,12 @@
-import { bundleSchema, type EventItem, type ProjectItem, type SiteConfig } from './schema';
+import {
+  bundleSchema,
+  type EventItem,
+  type ProjectItem,
+  type Explore,
+  type SiteConfig,
+} from './schema';
 export interface ContentRepository {
+  getExplore(): Promise<Explore>;
   getSite(): Promise<SiteConfig>;
   getEvents(): Promise<EventItem[]>;
   getEventById(id: string): Promise<EventItem | undefined>;
@@ -20,6 +27,16 @@ export function createRepository(raw: unknown): ContentRepository {
     .sort((a, b) => Date.parse(b.startAt) - Date.parse(a.startAt));
   const projects = data.projects.filter((r) => r.publicationStatus === 'published');
   return {
+    async getExplore() {
+      const { ideas, letters, members, partners } = data.explore;
+      const visible = (x: { publicationStatus: string }) => x.publicationStatus === 'published';
+      return structuredClone({
+        ideas: ideas.filter(visible),
+        letters: letters.filter((x) => visible(x) && !x.limited),
+        members: members.filter(visible),
+        partners: partners.filter(visible),
+      });
+    },
     async getSite() {
       return structuredClone(data.site);
     },

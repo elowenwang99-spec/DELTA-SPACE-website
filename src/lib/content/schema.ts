@@ -14,6 +14,40 @@ const contactUrl = z
     'Unsafe contact URL',
   );
 const common = { id, publicationStatus: z.enum(['draft', 'published']), isDemo: z.boolean() };
+export const asset = z
+  .string()
+  .regex(/^\/(?:media|world)\/[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*\.(?:png|webp|jpg|jpeg)$/);
+const member = z.object({
+  ...common,
+  nickname: text.optional(),
+  portrait: asset,
+  role: text.optional(),
+  interests: text.optional(),
+  quote: text.optional(),
+  active: z.boolean().default(false),
+});
+const idea = z.object({ ...common, title: text, summary: text, eventId: id.optional() });
+const letter = z.object({
+  ...common,
+  title: text,
+  body: text,
+  signature: text,
+  limited: z.boolean().default(false),
+});
+const partner = z.object({ ...common, name: text, group: text, logo: asset });
+const unique = <T extends z.ZodType<{ id: string }>>(schema: T) =>
+  z
+    .array(schema)
+    .refine((items) => new Set(items.map((x) => x.id)).size === items.length, 'duplicate ID')
+    .default([]);
+export const exploreSchema = z.object({
+  members: unique(member),
+  ideas: unique(idea),
+  letters: unique(letter),
+  partners: unique(partner),
+});
+export type Explore = z.infer<typeof exploreSchema>;
+
 export const siteSchema = z.object({
   ...common,
   brandName: text,
@@ -52,7 +86,12 @@ export const projectSchema = z.object({
   websiteUrl: webUrl.nullable().default(null),
 });
 export const bundleSchema = z
-  .object({ site: siteSchema, events: z.array(eventSchema), projects: z.array(projectSchema) })
+  .object({
+    explore: exploreSchema.prefault({}),
+    site: siteSchema,
+    events: z.array(eventSchema),
+    projects: z.array(projectSchema),
+  })
   .superRefine((bundle, ctx) => {
     for (const key of ['events', 'projects'] as const) {
       const seen = new Set<string>();
