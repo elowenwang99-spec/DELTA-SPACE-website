@@ -14,7 +14,10 @@ export async function GET(req: Request) {
         ? (await repo.getExplore()).letters.find((l) => l.id === id)
         : { title: '来抽一封限定来信' };
   if (!item) return new Response(null, { status: 404 });
-  const link = new URL(path, process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3268');
+  const link = new URL(
+    path === '/' ? '/?room=lobby&focus=gacha' : path,
+    process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3268',
+  );
   const code = await qr.toBuffer(link.href, { width: 220, margin: 3 });
   const title = Array.from(item.title).slice(0, 30).join('').replace(/[<>&]/g, ' ');
   const text = title

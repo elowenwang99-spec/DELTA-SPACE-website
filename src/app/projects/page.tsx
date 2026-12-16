@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import { contentRepository } from '@/lib/content/repository';
 import { ProjectCard } from '@/components/projects/ProjectCard';
 export default async function Projects() {

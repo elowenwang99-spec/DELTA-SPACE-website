@@ -41,7 +41,7 @@ function PrizeCard({ p, visit }: { p: Prize; visit: (i: number) => void }) {
     <details>
       <summary>{p.title}</summary>
       {p.body}
-      <Share path="/" card />
+      <Share path="/?room=lobby&amp;focus=gacha" card />
     </details>
   ) : p.url.startsWith('#') ? (
     <button onClick={() => visit(+p.url.slice(1))}>{p.title}</button>
@@ -226,7 +226,7 @@ export function Share({ path, card = false }: { path: string; card?: boolean }) 
       {card && (
         <a
           className="pixel"
-          href={'/api/card?path=' + encodeURIComponent(path)}
+          href={'/api/card?path=' + encodeURIComponent(path.split('?')[0])}
           download="delta-space.png"
         >
           保存分享图

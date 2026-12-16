@@ -1,5 +1,13 @@
 import 'server-only';
-import { createRepository } from './create-repository';
+import { cache } from 'react';
+import { createRepository, type ContentRepository } from './create-repository';
 import { loadLocalContent } from './adapters/local';
-// This composition point is where a future server-side source adapter is injected.
-export const contentRepository = createRepository(loadLocalContent());
+const current = cache(() => createRepository(loadLocalContent()));
+export const contentRepository: ContentRepository = {
+  getSite: () => current().getSite(),
+  getExplore: () => current().getExplore(),
+  getProjects: () => current().getProjects(),
+  getEvents: () => current().getEvents(),
+  getEventById: (id) => current().getEventById(id),
+  getProjectById: (id) => current().getProjectById(id),
+};

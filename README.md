@@ -1,71 +1,19 @@
-# DELTA SPACE 官网基础仓库
+# DELTA SPACE · 迭代空间
 
-这是模块化展示型官网的基础工程，用于验证文件职责、内容模型和数据流。现有页面是结构预览，不是最终视觉方案；全部初始记录为示例。
+Node 24、Next.js App Router、React、TypeScript。使用 npm ci 后运行 npm run dev -- -p 3268。验收运行 npm run check 和 npm run test:e2e，本地需要 Chrome，CI 使用 Chromium。生产用 npm start -- -p 3268。
 
-## 本地启动
+## 体验
 
-需要Node.js 22.12以上，建议Node.js 24；npm。
+首页选择角色，点击物件或使用方向键、A/D 行走，E 触发最近物件。地图可以直接换房。手机竖屏使用底部快捷入口。/?room=lobby&focus=gacha 直达扭蛋。背包和偏好保存在本浏览器。活动、团队、伙伴、项目、来信、企划和相册也可从 /about 导航直达。
 
-```powershell
-cd 'D:\Whiliam Projects\delta-space-web-demo'
-npm ci
-npm run dev
-```
+## 内容
 
-打开 http://localhost:3000 。终端会显示实际端口；停止用Ctrl+C。默认只监听本机，不对局域网开放。
+默认使用 content 下的公开数据。含示例项目、企划和来信，上线前替换。成员昵称和职责需另行授权。公开项目只展示四项。仅发布可公开的精选照片。public 内资源可以直接访问，禁止放入内部文件或未授权内容。
 
-已有生产构建时，也可以右键工程目录里的`启动预览.ps1`，选择用PowerShell运行。脚本以独立后台进程启动 http://127.0.0.1:3211 ，日志在`.preview-logs/`。重启电脑后需重新运行；网页内容修改后先重新构建并重启服务。
+npm run content:pull -- /外部目录/feed.json 接受 calendar、master、projects 三个数组和可选 explore。字段见 scripts/pull-feishu.ts 与 src/lib/content/adapters。时间用带时区 ISO 字符串，外链用 HTTPS，媒体须先经授权并存为 /media/ 下的图片路径。无文件参数时使用已登录的 lark-cli 读取带同名发布列的中间表，需配置 CALENDAR_BASE、CALENDAR_TABLE、MASTER_BASE、MASTER_TABLE、PROJECT_BASE、PROJECT_TABLE。原始业务表需先映射，不能直接代入。HIDE_INTERNAL=1 时仅发布双向关联且 internal 为 false 的记录。默认按日历展示。
 
-## 从哪里开始读
+快照校验成功后写入 .data/current.json。回退版本时保留最新公开授权，重新生成 feed 并重新拉取。撤回时需同步移除对应公共媒体、清除 CDN 缓存。已下载图片不能远程收回。旧版文档和导出表结构不适用新版。
 
-1. [整体设计架构](docs/整体设计架构.md)：页面与数据流。
-2. [代码架构](docs/代码架构.md)：各模块和文件职责。
-3. [内容维护](docs/内容维护.md)：飞书内容表、发布状态、同步与恢复。
-4. `src/components/events/EventCard.tsx`：看一条活动怎样变成卡片。
+## 部署
 
-```text
-content/*.json → 本地适配器 → Schema校验 → repository
-                                               ↓
-                                           服务端页面
-                                               ↓ Props
-                                           展示组件
-```
-
-## 常用命令
-
-| 命令                   | 用途                                                     |
-| ---------------------- | -------------------------------------------------------- |
-| npm run dev            | 本地预览                                                 |
-| npm run content:check  | 校验所有内容                                             |
-| npm run content:export | 导出三张中文表头CSV                                      |
-| npm run content:pull   | 用当前用户lark-cli读取三张指定内容表，验证后更新本地快照 |
-| npm test               | 验证草稿、私有字段、非法输入和ID规则                     |
-| npm run check          | Lint、类型、测试及生产构建                               |
-| npm start              | 构建通过后运行生产预览                                   |
-
-初次只浏览与开发时不需要飞书登录。拉取才需要lark-cli及对指定内容表的读取权限。拉取不修改飞书，不读取旧Events或报名/BP表，不自动发布网站。
-
-当前已实现首页、关于空间（含联系）、活动列表/详情、公开项目列表/详情。站内业务、实时同步和最终品牌视觉未实现。公网托管与域名未配置。
-
-协作仓库：https://github.com/Clinxi/delta-space 。代码已合入原仓库历史；旧个人远端作为 previous-origin 保留，不再是默认推送目标。
-
-
-## 原仓库说明（保留历史）
-
-以下为接入代码前的 README，保留原有介绍与筹备状态记录；当前实现与运行方法以本文上方为准。
-
-> # Delta Space 官网
-> 
-> 国科长三角资本管理有限公司发起的青年创业空间（浙江大学 X-Lab 与 Delta X 迭代未来孵化器联合运营）官方网站仓库。
-> 
-> ## 状态
-> 
-> 筹备中 —— 建站目标与需求见流程需求文档，本仓库用于官网代码与部署配置。
-
-## 活动日历
-
-在 `/events` 查看月、周、全部活动和原有列表。日历通过受限 iframe 隔离独立样式，模板位于 `src/components/events/calendar.html`。详情卡背面链接到官网活动详情页。
-
-`content/calendar.json` 为 2026-12-16 同事提供的 25 条活动快照，使用结构化起止时间（北京时间），缺失地点和角色待核实。编号在首次导入时生成，改期请保留编号。运营负责人、个人微信、表格链接和飞书凭据未导入。
-
-`npm run content:pull` 仍只拉取原官网内容表，不覆盖日历快照。官网活动表同 ID 的记录整条优先，草稿会隐藏对应活动。两条示例不参与展示。新增或修改快照后需重新构建并重启生产预览。未启用原 Python 服务的自动轮询。
+单实例 Node 服务，.data 需可写持久卷，备份 SQLite 及签名密钥。npm run stats 查看匿名浏览和感兴趣人数。不要把测试数据库带入生产。配置 NEXT_PUBLIC_SITE_URL 为公开 HTTPS 根地址后重新构建，配置 GUIDE_URL、FORM_URL 指向合作指南和登记入口。分享图片需要系统中文字体。横向扩容前迁移到共享数据库，配置网关限流并验证微信内置浏览器。

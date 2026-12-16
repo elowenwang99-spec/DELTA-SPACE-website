@@ -10,12 +10,15 @@ function clamp(i: number, x: number) {
   return Math.min(rooms[i].max, Math.max(rooms[i].min, x));
 }
 function initial() {
+  if (new URLSearchParams(location.search).get('focus') === 'gacha') return { i: 0, x: 81 };
   const [i, x] = (read('position') || '0,50').split(',').map(Number);
   return rooms[i] && Number.isFinite(x) ? { i, x: clamp(i, x) } : { i: 0, x: 50 };
 }
 export default function World({ avatar, change }: { avatar: number; change: () => void }) {
   const [{ i, x }, position] = useState(initial),
-    [panel, open] = useState(''),
+    [panel, open] = useState(() =>
+      new URLSearchParams(location.search).get('focus') === 'gacha' ? '扭蛋' : '',
+    ),
     [frame, step] = useState(0),
     [flip, turn] = useState(false);
   const [prefs, setPrefs] = useState(() => ['音乐', '音效'].filter((k) => read(k) === '1'));

@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import { contentRepository } from '@/lib/content/repository';
 import { DemoBadge } from '@/components/common/DemoBadge';
 import { ActionLink } from '@/components/common/ActionLink';
