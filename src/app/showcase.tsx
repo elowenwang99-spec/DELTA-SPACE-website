@@ -17,6 +17,7 @@ const nav = [
   ["home", "首页"],
   ["space", "关于空间"],
   ["events", "活动"],
+  ["projects", "创业项目"],
   ["group", "Delta Group"],
 ];
 const guide = [
@@ -36,7 +37,7 @@ function Tour() {
       <h2>空间导览</h2>
       <div className="ds-map">
         <Image
-          src="/studio/model.png"
+          src="/studio/model.webp"
           alt="空间模型"
           width={640}
           height={550}
@@ -66,7 +67,7 @@ function BrandDetail({
   return (
     <>
       <Image
-        src={"/studio/" + title + ".png"}
+        src={"/studio/" + title + ".webp"}
         alt={name}
         width={420}
         height={298}
@@ -135,7 +136,7 @@ function Events({
               onClick={() => (pos ? set(i) : details(i))}
             >
               <Image
-                src={"/studio/" + name + ".png"}
+                src={"/studio/" + name + ".webp"}
                 alt={title}
                 width={600}
                 height={424}
@@ -230,6 +231,8 @@ export default function Showcase({
   );
   return (
     <div className="ds">
+      <link rel="preload" href="/studio/light.webp" as="image" fetchPriority="high" />
+      <link rel="preload" href="/studio/round.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       <StoryMotion />
       <LiquidIntro />
       <div className="ds-top">
@@ -283,7 +286,7 @@ export default function Showcase({
             onClick={() => open(<Tour />)}
           >
             <Image
-              src="/studio/model.png"
+              src="/studio/model.webp"
               width={850}
               height={734}
               alt="迭代空间微缩模型"
@@ -406,7 +409,7 @@ export default function Showcase({
                 <Image
                   width={360}
                   height={255}
-                  src={"/studio/" + en + ".png"}
+                  src={"/studio/" + en + ".webp"}
                   alt={en}
                 />
                 {cn}
@@ -437,6 +440,31 @@ export default function Showcase({
         "calendar",
         "events",
         <Agenda events={events} />,
+        "projects",
+        "创业项目",
+      )}
+      {screen(
+        "projects",
+        "projects",
+        <>
+          <h3>创业项目</h3>
+          {projects.map((p) => (
+            <div key={p.id} className="ds-split">
+              <div>
+                <small>
+                  {p.track} {p.isDemo ? " · 展示示例" : ""}
+                </small>
+                <h2>{p.name}</h2>
+                <p>{p.tagline}</p>
+              </div>
+              <div className="ds-sound">
+                {[36, 67, 100, 74, 50, 30].map((h) => (
+                  <i key={h} style={{ height: h + "%" }} />
+                ))}
+              </div>
+            </div>
+          ))}
+        </>,
         "group",
         "Delta Group",
       )}
@@ -532,31 +560,6 @@ export default function Showcase({
               </div>
             ))}
           </div>
-        </>,
-        "projects",
-        "创业项目",
-      )}
-      {screen(
-        "projects",
-        "group",
-        <>
-          <h3>创业项目</h3>
-          {projects.map((p) => (
-            <div key={p.id} className="ds-split">
-              <div>
-                <small>
-                  {p.track} {p.isDemo ? " · 展示示例" : ""}
-                </small>
-                <h2>{p.name}</h2>
-                <p>{p.tagline}</p>
-              </div>
-              <div className="ds-sound">
-                {[36, 67, 100, 74, 50, 30].map((h) => (
-                  <i key={h} style={{ height: h + "%" }} />
-                ))}
-              </div>
-            </div>
-          ))}
         </>,
         "contact",
         "联系合作",

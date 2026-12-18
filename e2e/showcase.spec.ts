@@ -12,6 +12,9 @@ for (const width of [1440, 390])
     await expect(page.getByText(/BITES ·/)).toBeVisible();
     await page.locator('#events').getByText('活动日历').click();
     await page.getByRole('button', { name: '空间使用' }).click();
+    await page.locator('.ds-top a[href="#projects"]').click();
+    await expect(page.locator('#projects h3')).toBeInViewport();
+    await expect(page.locator('#projects + #group')).toHaveCount(1);
     await page.getByRole('link', { name: 'Delta Group', exact: true }).click();
     await page.getByRole('button', { name: '认识成员 4', exact: true }).click();
     await expect(page.getByRole('dialog')).toBeVisible();

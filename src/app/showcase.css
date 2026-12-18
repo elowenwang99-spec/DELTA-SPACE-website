@@ -1,6 +1,6 @@
 @font-face {
   font-family: DeltaRound;
-  src: url("/studio/round.ttf");
+  src: url("/studio/round.woff2");
   font-weight: 100 900;
   font-display: swap;
 }
@@ -67,6 +67,10 @@ html:has(.ds dialog[open]) {
   position: relative;
   white-space: nowrap;
 }
+.ds-top a[href="#group"] {
+  font-weight: 500;
+  -webkit-text-stroke: 0.012em currentColor;
+}
 .ds-top a:first-child {
   width: clamp(122px, 11vw, 220px);
   margin-right: auto;
@@ -101,7 +105,7 @@ html:has(.ds dialog[open]) {
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: center/cover url("/studio/light.png");
+  background: center/cover url("/studio/light.webp");
   opacity: 0.48;
   transition:
     transform 1.35s cubic-bezier(0.2, 0.7, 0.2, 1),
@@ -209,17 +213,17 @@ html:has(.ds dialog[open]) {
   background: var(--mark) center/100% 100% no-repeat;
 }
 .org-capital {
-  --mark: url("/studio/capital.png");
+  --mark: url("/studio/capital.webp");
   --split: 30%;
   aspect-ratio: 3693/1005;
 }
 .org-lab {
-  --mark: url("/studio/lab.png");
+  --mark: url("/studio/lab.webp");
   --split: 14%;
   aspect-ratio: 2981/365;
 }
 .org-dx {
-  --mark: url("/studio/dx.png");
+  --mark: url("/studio/dx.webp");
   aspect-ratio: 1972/482;
 }
 .org-logo:not(.org-dx) {
@@ -561,7 +565,7 @@ html:has(.ds dialog[open]) {
   }
   .ds-top {
     gap: 3vw;
-    font-size: 13px;
+    font-size: clamp(11px, 3.35vw, 13px);
     height: 92px;
     padding-top: 42px;
     background: linear-gradient(#080811 70%, transparent);
@@ -757,7 +761,7 @@ html:has(.ds dialog[open]) {
   align-self: end;
 }
 #unfinished .ds-stage:before {
-  background: center/cover url("/studio/sunset.png");
+  background: center/cover url("/studio/sunset.webp");
   opacity: 0.7;
 }
 .mobile-art {
@@ -860,7 +864,7 @@ html:has(.ds dialog[open]) {
     top: 13.28%;
     width: 48.15%;
     height: 73.75%;
-    background: url("/studio/model.png") center/contain no-repeat;
+    background: url("/studio/model.webp") center/contain no-repeat;
   }
   .film-tour span {
     position: absolute;

@@ -99,7 +99,9 @@ export function LiquidIntro() {
         gl!.uniform1i(gl!.getUniformLocation(program, 'tex' + i), i);
       });
     }
+    let observer: IntersectionObserver | undefined;
     function load() {
+      observer?.disconnect();
       stop();
       ready.clear();
       const key = ++generation;
@@ -108,9 +110,10 @@ export function LiquidIntro() {
       canvas.height = phone.matches ? 1558 : 810;
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(size, canvas.width, canvas.height);
-      names.forEach((name, i) => {
+      const upload = (i: number) => {
+        const name = names[i];
         const img = new Image();
-        img.src = '/studio/' + name + (i === 4 ? '.png' : phone.matches ? '-phone.jpg' : '.jpg');
+        img.src = '/studio/' + name + (i === 4 ? '.webp' : phone.matches ? '-phone.jpg' : '.jpg');
         img
           .decode()
           .then(() => {
@@ -128,7 +131,20 @@ export function LiquidIntro() {
             }
           })
           .catch(() => {});
-      });
+      };
+      [0, 1, 4].forEach(upload);
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            observer?.disconnect();
+            [2, 3].forEach(upload);
+          }
+        },
+        { rootMargin: '0px 0px -10px 0px' },
+      );
+      document
+        .querySelectorAll('[data-chapter="space"], #events')
+        .forEach((el) => observer!.observe(el));
     }
     function paint(now: number) {
       const p = Math.max(0, (now - begin) / 2150);
@@ -193,6 +209,7 @@ export function LiquidIntro() {
     phone.addEventListener('change', load);
     return () => {
       generation++;
+      observer?.disconnect();
       stop();
       window.removeEventListener('scroll', scroll);
       window.removeEventListener('keydown', stop);
