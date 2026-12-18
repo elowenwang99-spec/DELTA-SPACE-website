@@ -1,4 +1,5 @@
 "use client";
+import { GateArt } from "./gate-art";
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect, useRef, type ReactNode } from "react";
@@ -202,6 +203,7 @@ export default function Showcase({
     return (
       <section id={id} className="ds-screen" data-chapter={chapter}>
         <div className="ds-stage">
+          {id === "gate" && <GateArt />}
           {id in storyType && (
             <Titles
               id={id as keyof typeof storyType}
@@ -480,93 +482,93 @@ export default function Showcase({
       {screen(
         "partners",
         "partners",
-        <div className="ds-community">
-          <div className="ds-center" id="group">
-            <h2>Delta Group</h2>
-            <div className="ds-people">
-              {members.map((m, i) => (
-                <button
-                  key={m.id}
-                  aria-label={"认识成员 " + (i + 1)}
-                  onClick={() =>
-                    open(
-                      <div className="ds-center">
-                        <Image
-                          unoptimized
-                          style={{
-                            maskImage: /^\/media\/team\d+\.webp$/.test(
-                              m.portrait,
-                            )
-                              ? "url(" +
-                                m.portrait
-                                  .replace("/media/", "/studio/")
-                                  .replace(".webp", ".svg") +
-                                ")"
-                              : undefined,
-                            maskSize: "100% 100%",
-                          }}
-                          src={m.portrait}
-                          width={240}
-                          height={240}
-                          alt=""
-                        />
-                        <h2>
-                          {m.nickname ||
-                            "Delta Group · " + String(i + 1).padStart(2, "0")}
-                        </h2>
-                        {m.isDemo && <small>示例</small>}
-                        <p>{m.role || "空间运营团队"}</p>
-                        {m.interests}
-                        <p>
-                          {m.quote || (!m.nickname ? "个人简介待补充" : "")}
-                        </p>
-                      </div>,
-                    )
-                  }
-                >
-                  <Image
-                    unoptimized
-                    style={{
-                      maskImage: /^\/media\/team\d+\.webp$/.test(m.portrait)
-                        ? "url(" +
-                          m.portrait
-                            .replace("/media/", "/studio/")
-                            .replace(".webp", ".svg") +
-                          ")"
-                        : undefined,
-                      maskSize: "100% 100%",
-                    }}
-                    src={m.portrait}
-                    width={252}
-                    height={252}
-                    alt=""
-                  />
-                </button>
-              ))}
-            </div>
-            <p>点击人物，认识一下 ↗</p>
+        <div>
+          <h2>合作伙伴</h2>
+          <div className="ds-wall">
+            {partners.map((p) => (
+              <div key={p.id}>
+                <Image
+                  unoptimized
+                  width={220}
+                  height={78}
+                  src={p.logo}
+                  alt={p.name}
+                />
+                {p.id === "p9"
+                  ? "国科长三角资本"
+                  : p.id === "p10"
+                    ? "Delta X"
+                    : p.name}
+              </div>
+            ))}
           </div>
-          <div>
-            <h2>合作伙伴</h2>
-            <div className="ds-wall">
-              {partners.map((p) => (
-                <div key={p.id}>
-                  <Image
-                    unoptimized
-                    width={220}
-                    height={78}
-                    src={p.logo}
-                    alt={p.name}
-                  />
-                  {p.id === "p9"
-                    ? "国科长三角资本"
-                    : p.id === "p10"
-                      ? "Delta X"
-                      : p.name}
-                </div>
-              ))}
-            </div>
+        </div>,
+        "group",
+        "认识团队",
+      )}
+      {screen(
+        "group",
+        "contact",
+        <div className="ds-center">
+          <h2>Delta Group</h2>
+          <div className="ds-people">
+            {members.map((m, i) => (
+              <button
+                key={m.id}
+                aria-label={"认识成员 " + (i + 1)}
+                onClick={() =>
+                  open(
+                    <div className="ds-center">
+                      <Image
+                        unoptimized
+                        style={{
+                          maskImage: /^\/media\/team\d+\.webp$/.test(m.portrait)
+                            ? "url(" +
+                              m.portrait
+                                .replace("/media/", "/studio/")
+                                .replace(".webp", ".svg") +
+                              ")"
+                            : undefined,
+                          maskSize: "100% 100%",
+                        }}
+                        src={m.portrait}
+                        width={240}
+                        height={240}
+                        alt=""
+                      />
+                      <h2>
+                        {m.nickname ||
+                          "Delta Group · " + String(i + 1).padStart(2, "0")}
+                      </h2>
+                      {m.isDemo && <small>示例</small>}
+                      <p>{m.role || "空间运营团队"}</p>
+                      {m.interests}
+                      <p>{m.quote || (!m.nickname ? "个人简介待补充" : "")}</p>
+                    </div>,
+                  )
+                }
+              >
+                <Image
+                  unoptimized
+                  style={{
+                    maskImage: /^\/media\/team\d+\.webp$/.test(m.portrait)
+                      ? "url(" +
+                        m.portrait
+                          .replace("/media/", "/studio/")
+                          .replace(".webp", ".svg") +
+                        ")"
+                      : undefined,
+                    maskSize: "100% 100%",
+                  }}
+                  src={m.portrait}
+                  width={252}
+                  height={252}
+                  alt=""
+                />
+              </button>
+            ))}
           </div>
+          <p>点击人物，认识一下 ↗</p>
         </div>,
         "contact",
         "联系我们",
@@ -606,6 +608,7 @@ export default function Showcase({
               >
                 我想办活动 ↗
               </button>
+              <a href="#group">认识团队 ↗</a>
               <a href="#calendar">参与活动 ↗</a>
             </div>
           </div>

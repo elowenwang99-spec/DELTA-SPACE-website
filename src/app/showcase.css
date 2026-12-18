@@ -445,7 +445,7 @@ html:has(.ds dialog[open]) {
   border-radius: 6px;
   text-align: center;
 }
-#partners .ds-stage:before {
+#group .ds-stage:before {
   background:
     radial-gradient(ellipse at 33% 53%, #984727, transparent 34%),
     radial-gradient(ellipse at 67% 53%, #285ca4, transparent 36%);
@@ -749,7 +749,7 @@ html:has(.ds dialog[open]) {
 }
 
 #gate .ds-stage:before {
-  background: url("/studio/gate.svg") center/cover no-repeat;
+  background: #090911;
   opacity: 1;
 }
 #gate .ds-split {
@@ -980,45 +980,62 @@ html:has(.ds dialog[open]) {
   border: 1px solid #ffffff63;
   border-radius: 2em;
 }
-.ds-community h2 {
-  text-align: center;
+@media (max-width: 820px) {
+  .ds-top a:last-child {
+    top: 10px;
+  }
 }
-@media (min-width: 821px) {
-  #partners .ds-stage {
-    padding-block: 13svh 9svh;
+
+.gate-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+.gate-art .core {
+  transform-origin: 836px 529px;
+}
+.gate-art .door {
+  transform: translateX(23px);
+}
+.gate-art .core {
+  transform: scale(1.65, 1.06);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #gate.in-view .door {
+    animation: gate-open 5.6s cubic-bezier(0.3, 0.05, 0.25, 1) both;
   }
-  .ds-community {
-    display: grid;
-    grid-template-columns: 35% 61%;
-    gap: 4%;
-    align-items: center;
+  #gate.in-view .core {
+    animation: gate-light 5.6s cubic-bezier(0.3, 0.05, 0.25, 1) both;
   }
-  #partners h2 {
-    font-size: min(2.3vw, 4vh);
-    margin: 0 0 3vh;
+  @keyframes gate-open {
+    from {
+      transform: translateX(-5px);
+    }
+    to {
+      transform: translateX(23px);
+    }
   }
-  .ds-community .ds-people {
-    width: 100%;
-    margin: 3vh auto;
-  }
-  .ds-community .ds-wall {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1.35vh 1vw;
-    font-size: min(0.9vw, 1.65vh);
-    line-height: 1.25;
-  }
-  .ds-community .ds-wall img {
-    height: 6.7vh;
-    margin-bottom: 0.55vh;
-    padding: 0.65vh 0.55vw;
-    border-radius: 7px;
+  @keyframes gate-light {
+    from {
+      transform: scale(0.55, 0.94);
+      opacity: 0.55;
+    }
+    to {
+      transform: scale(1.65, 1.06);
+      opacity: 1;
+    }
   }
 }
 @media (max-width: 820px) {
-  .ds-community .ds-center {
-    margin-bottom: 9vh;
-  }
-  .ds-top a:last-child {
-    top: 10px;
+  .gate-art {
+    width: auto;
+    max-width: none;
+    height: 64%;
+    inset: 18% auto auto 50%;
+    transform: translateX(-50%);
+    opacity: 0.77;
   }
 }
