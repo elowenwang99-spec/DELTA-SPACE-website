@@ -59,15 +59,12 @@ export function Titles({
           <Institution kind="capital" />
           <Institution kind="lab" />
           <Institution kind="dx" />
-          <a className="film-team" href="#group">
-            空间运营团队　 /　 Delta Group　 ↗
-          </a>
         </>
       )}
       {id === "unfinished" && (
         <div className="film-last">
           <a href="#events">参与活动　↗</a>
-          <a href="#contact">联系合作　↗</a>
+          <a href="#contact">联系我们　↗</a>
         </div>
       )}
     </div>
@@ -296,6 +293,49 @@ export function StoryMotion() {
             easing: "ease-out",
           });
     }
+    // A trackpad fling may keep sending wheel events after a snap completes.
+    let quietUntil = 0,
+      movingUntil = 0,
+      distance = 0,
+      direction = 0;
+    function step(e: WheelEvent) {
+      if (
+        !wide.matches ||
+        reduced.matches ||
+        e.ctrlKey ||
+        e.defaultPrevented ||
+        Math.abs(e.deltaY) <= Math.abs(e.deltaX) ||
+        document.querySelector(".ds dialog[open]")
+      )
+        return;
+      const index = sections.findIndex(
+        (section) => Math.abs(section.getBoundingClientRect().top) < 2,
+      );
+      const now = performance.now();
+      const sign = Math.sign(e.deltaY);
+      if (now < movingUntil || (now < quietUntil && direction === sign)) {
+        e.preventDefault();
+        quietUntil = now + 160;
+        return;
+      }
+      if (
+        index < 0 ||
+        !["home", "space"].includes(sections[index].dataset.chapter || "")
+      )
+        return;
+      const next = sections[index + sign];
+      if (!next || sections[index].offsetHeight > innerHeight + 2) return;
+      e.preventDefault();
+      if (direction !== sign) distance = 0;
+      direction = sign;
+      distance += Math.abs(e.deltaY) * (e.deltaMode ? 32 : 1);
+      if (distance < 5) return;
+      distance = 0;
+      quietUntil = now + 160;
+      movingUntil = now + 720;
+      next.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    window.addEventListener("wheel", step, { passive: false });
     document.addEventListener("click", jump);
     const observer = new ResizeObserver(update);
     stages.forEach((stage) => observer.observe(stage));
@@ -304,6 +344,7 @@ export function StoryMotion() {
     reduced.addEventListener("change", update);
     update();
     return () => {
+      window.removeEventListener("wheel", step);
       document.removeEventListener("click", jump);
       observer.disconnect();
       window.removeEventListener("scroll", update);

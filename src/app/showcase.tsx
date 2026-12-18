@@ -17,8 +17,7 @@ const nav = [
   ["home", "首页"],
   ["space", "关于空间"],
   ["events", "活动"],
-  ["projects", "创业项目"],
-  ["group", "Delta Group"],
+  ["projects", "项目"],
 ];
 const guide = [
   [
@@ -231,8 +230,19 @@ export default function Showcase({
   );
   return (
     <div className="ds">
-      <link rel="preload" href="/studio/light.webp" as="image" fetchPriority="high" />
-      <link rel="preload" href="/studio/round.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      <link
+        rel="preload"
+        href="/studio/light.webp"
+        as="image"
+        fetchPriority="high"
+      />
+      <link
+        rel="preload"
+        href="/studio/round.woff2"
+        as="font"
+        type="font/woff2"
+        crossOrigin="anonymous"
+      />
       <StoryMotion />
       <LiquidIntro />
       <div className="ds-top">
@@ -246,7 +256,7 @@ export default function Showcase({
             {name}
           </a>
         ))}
-        <a href="#contact">联系合作 ↗</a>
+        <a href="#contact">联系我们 ↗</a>
       </div>
       {screen(
         "home",
@@ -371,7 +381,6 @@ export default function Showcase({
           <small>联合运营</small>
           <Institution kind="lab" />
           <Institution kind="dx" />
-          <a href="#group">空间运营团队 · Delta Group ↗</a>
         </div>,
         "unfinished",
       )}
@@ -387,7 +396,7 @@ export default function Showcase({
           </p>
           <div className="ds-links">
             <a href="#events">参与活动 ↗</a>
-            <a href="#contact">联系合作 ↗</a>
+            <a href="#contact">联系我们 ↗</a>
           </div>
         </div>,
         "events",
@@ -441,7 +450,7 @@ export default function Showcase({
         "events",
         <Agenda events={events} />,
         "projects",
-        "创业项目",
+        "项目",
       )}
       {screen(
         "projects",
@@ -465,104 +474,102 @@ export default function Showcase({
             </div>
           ))}
         </>,
-        "group",
-        "Delta Group",
-      )}
-      {screen(
-        "group",
-        "group",
-        <div className="ds-center">
-          <h2>Delta Group</h2>
-          <div className="ds-people">
-            {members.map((m, i) => (
-              <button
-                key={m.id}
-                aria-label={"认识成员 " + (i + 1)}
-                onClick={() =>
-                  open(
-                    <div className="ds-center">
-                      <Image
-                        unoptimized
-                        style={{
-                          maskImage: /^\/media\/team\d+\.webp$/.test(m.portrait)
-                            ? "url(" +
-                              m.portrait
-                                .replace("/media/", "/studio/")
-                                .replace(".webp", ".svg") +
-                              ")"
-                            : undefined,
-                          maskSize: "100% 100%",
-                        }}
-                        src={m.portrait}
-                        width={240}
-                        height={240}
-                        alt=""
-                      />
-                      <h2>
-                        {m.nickname ||
-                          "Delta Group · " + String(i + 1).padStart(2, "0")}
-                      </h2>
-                      {m.isDemo && <small>示例</small>}
-                      <p>{m.role || "空间运营团队"}</p>
-                      {m.interests}
-                      <p>{m.quote || (!m.nickname ? "个人简介待补充" : "")}</p>
-                    </div>,
-                  )
-                }
-              >
-                <Image
-                  unoptimized
-                  style={{
-                    maskImage: /^\/media\/team\d+\.webp$/.test(m.portrait)
-                      ? "url(" +
-                        m.portrait
-                          .replace("/media/", "/studio/")
-                          .replace(".webp", ".svg") +
-                        ")"
-                      : undefined,
-                    maskSize: "100% 100%",
-                  }}
-                  src={m.portrait}
-                  width={252}
-                  height={252}
-                  alt=""
-                />
-              </button>
-            ))}
-          </div>
-          <p>点击人物，认识一下 ↗</p>
-          <div className="ds-links">
-            <a href="#partners">合作伙伴</a>
-            <a href="#projects">创业项目 ↗</a>
-          </div>
-        </div>,
+        "partners",
+        "合作伙伴",
       )}
       {screen(
         "partners",
-        "group",
-        <>
-          <h2>合作伙伴</h2>
-          <div className="ds-wall">
-            {partners.map((p) => (
-              <div key={p.id}>
-                <Image
-                  unoptimized
-                  width={220}
-                  height={78}
-                  src={p.logo}
-                  alt={p.name}
-                />
-                {p.id === "p9"
-                  ? "国科长三角资本"
-                  : p.id === "p10"
-                    ? "Delta X"
-                    : p.name}
-              </div>
-            ))}
+        "partners",
+        <div className="ds-community">
+          <div className="ds-center" id="group">
+            <h2>Delta Group</h2>
+            <div className="ds-people">
+              {members.map((m, i) => (
+                <button
+                  key={m.id}
+                  aria-label={"认识成员 " + (i + 1)}
+                  onClick={() =>
+                    open(
+                      <div className="ds-center">
+                        <Image
+                          unoptimized
+                          style={{
+                            maskImage: /^\/media\/team\d+\.webp$/.test(
+                              m.portrait,
+                            )
+                              ? "url(" +
+                                m.portrait
+                                  .replace("/media/", "/studio/")
+                                  .replace(".webp", ".svg") +
+                                ")"
+                              : undefined,
+                            maskSize: "100% 100%",
+                          }}
+                          src={m.portrait}
+                          width={240}
+                          height={240}
+                          alt=""
+                        />
+                        <h2>
+                          {m.nickname ||
+                            "Delta Group · " + String(i + 1).padStart(2, "0")}
+                        </h2>
+                        {m.isDemo && <small>示例</small>}
+                        <p>{m.role || "空间运营团队"}</p>
+                        {m.interests}
+                        <p>
+                          {m.quote || (!m.nickname ? "个人简介待补充" : "")}
+                        </p>
+                      </div>,
+                    )
+                  }
+                >
+                  <Image
+                    unoptimized
+                    style={{
+                      maskImage: /^\/media\/team\d+\.webp$/.test(m.portrait)
+                        ? "url(" +
+                          m.portrait
+                            .replace("/media/", "/studio/")
+                            .replace(".webp", ".svg") +
+                          ")"
+                        : undefined,
+                      maskSize: "100% 100%",
+                    }}
+                    src={m.portrait}
+                    width={252}
+                    height={252}
+                    alt=""
+                  />
+                </button>
+              ))}
+            </div>
+            <p>点击人物，认识一下 ↗</p>
           </div>
-        </>,
+          <div>
+            <h2>合作伙伴</h2>
+            <div className="ds-wall">
+              {partners.map((p) => (
+                <div key={p.id}>
+                  <Image
+                    unoptimized
+                    width={220}
+                    height={78}
+                    src={p.logo}
+                    alt={p.name}
+                  />
+                  {p.id === "p9"
+                    ? "国科长三角资本"
+                    : p.id === "p10"
+                      ? "Delta X"
+                      : p.name}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>,
         "contact",
-        "联系合作",
+        "联系我们",
       )}
       {screen(
         "contact",
