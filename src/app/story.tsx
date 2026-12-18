@@ -114,7 +114,7 @@ export function StoryMotion() {
       last = now;
       draw ??= createArc(c);
       const desktop = wide.matches;
-      const elapsed = (now - start) / 1000;
+      const elapsed = (now - start) / 760;
       progress =
         reduced.matches || !desktop
           ? target
