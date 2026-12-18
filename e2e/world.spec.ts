@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 test('选择角色、前台、旋转、扭蛋、背包、跨房间', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/world');
   await page.getByText('栗子').click();
   await page.getByText('进入空间').click();
   await page.getByText('打个招呼').first().click();
@@ -62,7 +62,7 @@ test('快速二次点击只发起一次抽取', async ({ page }) => {
 });
 test('偶遇、灯光、点击实物与减少动态效果', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
+  await page.goto('/world');
   await page.getByText('进入空间').click();
   const guest = page.getByLabel('和路过的访客聊天');
   await expect(guest).toHaveCSS('animation-name', 'none');
