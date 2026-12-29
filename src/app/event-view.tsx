@@ -73,7 +73,7 @@ export function EventBody({ event: e }: { event: EventItem }) {
           src && <Image key={src} src={src} width={960} height={640} unoptimized alt={e.title} />,
       )}
       {e.registerUrl && e.status === 'upcoming' && <a href={e.registerUrl}>活动报名 ↗　</a>}
-      {e.recapUrl && <a href={e.recapUrl}>相关推文 ↗</a>}
+      {(e.articles?.length?e.articles:e.recapUrl?[e.recapUrl]:[]).map((url,i)=><a key={url} href={url}>相关推文{(e.articles?.length??0)>1?' '+(i+1):''} ↗　</a>)}
     </>
   );
 }

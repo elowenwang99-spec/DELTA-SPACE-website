@@ -40,7 +40,8 @@ function useSwipe(move: (direction: number) => void) {
 }
 
 export function Events({ events, open, dialogOpen }: EventsProps & { dialogOpen: boolean }) {
-  const reel = photoEvents(events);
+  const picks=events.filter(e=>e.featured && !e.slotOnly && !e.isDemo && e.status!=='cancelled');
+  const reel=picks.length?picks:photoEvents(events);
   const count = reel.length;
   const [index, set] = useState(0);
   const [paused, pause] = useState(false);
@@ -163,9 +164,9 @@ export function Events({ events, open, dialogOpen }: EventsProps & { dialogOpen:
                   <Image
                     unoptimized
                     draggable={false}
-                    src={event.photos[0]}
+                    src={event.photos[0] || event.poster || ({'DELTA MARTINI':'/studio/MARTINI.webp','DELTA DRIVE':'/studio/DRIVE.webp','DELTA BUILD':'/studio/BUILD.webp','DELTA BITES':'/studio/BITES.webp'} as Record<string,string>)[event.category||''] || '/studio/light.webp'}
                     loading={i === 0 ? 'eager' : 'lazy'}
-                    alt={eventName(event) + '现场'}
+                    alt={eventName(event)}
                     width={780}
                     height={520}
                   />
@@ -192,7 +193,7 @@ export function Events({ events, open, dialogOpen }: EventsProps & { dialogOpen:
               </div>
               <div className="ev-player">
                 <small>
-                  现场回顾　{padded(current + 1)} / {padded(count)}
+                  {picks.length?'推荐活动':'现场回顾'}　{padded(current + 1)} / {padded(count)}
                 </small>
                 {count > 1 && (
                   <>
@@ -433,11 +434,7 @@ export function EventStory({
             {target.text} ↗
           </a>
         )}
-        {e.recapUrl && (
-          <a href={e.recapUrl} target="_blank" rel="noreferrer">
-            回顾原文 ↗
-          </a>
-        )}
+        {(e.articles?.length?e.articles:e.recapUrl?[e.recapUrl]:[]).map((url,i)=><a key={url} href={url} target="_blank" rel="noreferrer">相关推文{(e.articles?.length??0)>1?' '+(i+1):''} ↗</a>)}
         {e.liveUrl && (
           <a href={e.liveUrl} target="_blank" rel="noreferrer">
             现场相册 ↗

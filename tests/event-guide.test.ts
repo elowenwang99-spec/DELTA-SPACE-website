@@ -14,8 +14,8 @@ test('visitor guide has three views, with one shared, invitation-only BITES entr
     guide.filter((item) => item.views.includes(view)).map((item) => item.id);
   assert.deepEqual(ids('series'), ['martini', 'build', 'drive', 'bites']);
   assert.deepEqual(ids('themes'), ['research', 'play', 'founders']);
-  assert.deepEqual(ids('regular'), ['salon', 'popcorn', 'bites']);
-  assert.equal(guide.length, 9);
+  assert.deepEqual(ids('regular'), ['salon', 'popcorn', 'bites', 'roadshow']);
+  assert.equal(guide.length, 10);
   for (const entry of guide) {
     assert.ok(existsSync('public' + entry.cover), entry.cover);
     assert.doesNotMatch(

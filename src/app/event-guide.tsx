@@ -3,9 +3,6 @@ import { useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
-  Compass,
-  MessagesSquare,
-  Bookmark,
   LockKeyhole,
 } from 'lucide-react';
 import { eventName, guideConnections, guideEvents } from '@/lib/content/event-view';
@@ -14,9 +11,9 @@ import { EventBook, EventStory, type EventsProps } from './event-book';
 import styles from './event-guide.module.css';
 
 const routes = {
-  themes: { question: '对什么感兴趣？', label: '主题', Icon: Compass },
-  series: { question: '想怎么参与？', label: '形式', Icon: MessagesSquare },
-  regular: { question: '有哪些常设栏目？', label: '栏目', Icon: Bookmark },
+  themes: { question: '主题 IP', label:'主题' },
+  series: { question:'活动系列', label:'形式' },
+  regular: { question:'常态化活动', label:'栏目' },
 };
 
 type View = keyof typeof routes;
@@ -28,8 +25,10 @@ export function EventGuide({ entries, events, open }: EventsProps & { entries: G
   // from the directory opens the programme's own featured reading.
   const [selection, select] = useState<{ id: string; eventId?: string }>({ id: 'play' });
   const item = entries.find((entry) => entry.id === selection.id) ?? entries[0];
+  const [view,setView]=useState<View>("themes");
   if (!item) return null;
 
+  const choices=entries.filter(entry=>entry.views.includes(view));
   const list = guideEvents(item, events);
   const reading = events.find(
     (event) => event.id === item.reading?.eventId && event.status === 'past' && !event.isDemo,
@@ -57,17 +56,13 @@ export function EventGuide({ entries, events, open }: EventsProps & { entries: G
       </div>
       <div className={styles.body}>
         <div className={styles.index}>
-          {(Object.keys(routes) as View[]).map((view) => {
-            const { question, Icon } = routes[view];
-            const choices = entries.filter((entry) => entry.views.includes(view));
-            if (!choices.length) return null;
-            return (
-              <div className={styles.group} role="group" aria-label={question} key={view}>
-                <h3>
-                  <Icon aria-hidden="true" />
-                  {question}
-                </h3>
-                <div className={styles.choices}>
+          <div className={styles.switcher} data-view={view} role="group" aria-label="活动分类">
+            {(Object.keys(routes) as View[]).map(key=><button key={key} aria-pressed={view===key} onClick={()=>{
+              const first=entries.find(entry=>entry.views.includes(key));
+              if(first && view!==key){setView(key);select({id:first.id})}
+            }}>{routes[key].question}</button>)}
+          </div>
+          <div className={styles.directory}>
                   {choices.map((entry) => (
                     <button
                       key={entry.id}
@@ -81,10 +76,7 @@ export function EventGuide({ entries, events, open }: EventsProps & { entries: G
                       )}
                     </button>
                   ))}
-                </div>
-              </div>
-            );
-          })}
+          </div>
         </div>
         <div id="guide-feature" aria-live="polite" aria-atomic="true">
           <div key={item.id} className={styles.feature}>
@@ -166,7 +158,7 @@ export function EventGuide({ entries, events, open }: EventsProps & { entries: G
                             )}
                           </span>
                         ) : (
-                          <button onClick={() => select({ id: entry.id, eventId: example.id })}>
+                          <button onClick={() => {setView(view);select({ id: entry.id, eventId: example.id })}}>
                             {title} <ArrowRight aria-hidden="true" />
                           </button>
                         )}
@@ -178,7 +170,7 @@ export function EventGuide({ entries, events, open }: EventsProps & { entries: G
             )}
             {recap?.recapUrl && (
               <a className={styles.article} href={recap.recapUrl} target="_blank" rel="noreferrer">
-                {example ? '回顾原文' : '延伸阅读　' + item.reading?.title}{' '}
+                {example ? '相关推文' : '延伸阅读　' + item.reading?.title}{' '}
                 <ArrowUpRight aria-hidden="true" />
               </a>
             )}

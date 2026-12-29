@@ -78,6 +78,7 @@ for (const row of rows(process.env.MASTER_TABLE, [
   '正式结束时间',
   '活动状态',
   '宣发记录',
+  '官网是否首页推荐',
 ])) {
   const startAt = row.正式开始时间,
     endAt = row.正式结束时间;
@@ -99,9 +100,9 @@ for (const row of rows(process.env.MASTER_TABLE, [
     events.push({ ...slot, title: '空间使用', summary: '空间使用', slotOnly: true });
     continue;
   }
-  const article = String(row.宣发记录)
+  const articles = String(row.宣发记录)
     .match(/https:\/\/mp\.weixin\.qq\.com\/s\/[\w-]+/g)
-    ?.at(-1);
+     || [];
   const desc = String(row.活动简介 || '');
   const summary =
     /待确认|待补充|待定|暂无|1[3-9]\d{9}|微信号|报名密码|https?:/.test(desc) || !desc
@@ -113,7 +114,9 @@ for (const row of rows(process.env.MASTER_TABLE, [
     title,
     category: Array.isArray(row.活动类型) ? row.活动类型[0] : row.活动类型 || undefined,
     summary,
-    recapUrl: article || null,
+    featured: row.官网是否首页推荐 === true,
+    articles: [...new Set(articles)],
+    recapUrl: articles.at(-1) || null,
     photos: prev?.photos || [],
     poster: prev?.poster,
     registerUrl: prev?.registerUrl,

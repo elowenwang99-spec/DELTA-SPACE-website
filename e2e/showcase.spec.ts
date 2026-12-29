@@ -68,7 +68,8 @@ for (const width of [1440, 390])
     await expect(page.locator('#space')).toBeInViewport({ ratio: 0.95 });
     await page.getByRole('link', { name: '活动', exact: true }).click();
     await page.getByRole('button', { name: '下一场现场回顾' }).click();
-    await expect(page.locator('#events .ev-name')).toContainText('AI 科举');
+    await page.locator('.ev-cues button').nth(2).click();
+    await expect(page.locator('#events .ev-name')).toContainText(/AI.*科举/);
     await page.locator('#events .ds-reel [data-pos="0"]').click();
     await expect(page.getByRole('dialog').locator('.ev-album img')).toBeVisible();
     await page.getByRole('button', { name: '下一张照片' }).click();
@@ -227,7 +228,9 @@ test('空间内连续滚动，活动、项目与伙伴只按点击切换', async
   const endOfStory = await page
     .locator('#unfinished')
     .evaluate((el) => (el as HTMLElement).offsetTop);
+  await page.evaluate(() => { (window as Window & {scrollSettled?:Promise<void>}).scrollSettled = new Promise<void>(resolve => window.addEventListener("scrollend",()=>resolve(), {once:true})); });
   await page.mouse.wheel(0, 4300);
+  await page.evaluate(() => (window as Window & {scrollSettled?:Promise<void>}).scrollSettled);
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(endOfStory);
   await expect(page.locator('#unfinished')).toBeInViewport({ ratio: 0.99 });
   await expect(page.locator('#events')).toBeHidden();
@@ -284,7 +287,15 @@ test('导览保留手册原图与三角饭团完整海报', async ({ page }) => 
   await guide.getByRole('button', { name: '放大查看迭代游乐园' }).click();
   await expect(page.locator('dialog img')).toHaveAttribute('src', /ip-play.png/);
   await page.keyboard.press('Escape');
+  await guide.getByRole('button',{name:'常态化活动'}).click();
   await guide.getByRole('button', { name: /三角饭团/ }).click();
   await guide.getByRole('button', { name: '放大查看三角饭团' }).click();
   await expect(page.locator('dialog img')).toHaveAttribute('src', /regular-bites.png/);
+});
+test('活动导览切换到路演日并打开原图',async({page})=>{
+ await page.goto('/#series');
+ await page.getByRole('button',{name:'常态化活动',exact:true}).click();
+ await page.getByRole('button',{name:'迭代路演日',exact:true}).click();
+ await page.getByRole('button',{name:'放大查看迭代路演日'}).click();
+ await expect(page.locator('dialog img')).toHaveAttribute('src',/regular-roadshow.png/);
 });
