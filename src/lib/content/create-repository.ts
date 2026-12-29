@@ -1,14 +1,18 @@
 import {
   bundleSchema,
   type EventItem,
+  type GuideEntry,
   type ProjectItem,
   type Explore,
   type SiteConfig,
 } from './schema';
+import { publicEvents } from './public-events';
 export interface ContentRepository {
+  getSchedule(): Promise<EventItem[]>;
   getExplore(): Promise<Explore>;
   getSite(): Promise<SiteConfig>;
   getEvents(): Promise<EventItem[]>;
+  getEventGuide(): Promise<GuideEntry[]>;
   getEventById(id: string): Promise<EventItem | undefined>;
   getProjects(): Promise<ProjectItem[]>;
   getProjectById(id: string): Promise<ProjectItem | undefined>;
@@ -18,6 +22,13 @@ export function createRepository(raw: unknown): ContentRepository {
   const data = bundleSchema.parse(raw);
   function currentEvent(e: EventItem): EventItem {
     const item = structuredClone(e);
+    // Run sheets and room arrangements stay in the source, outside visitor pages.
+    delete item.agenda;
+    delete item.scale;
+    if (item.category === 'DELTA BITES') {
+      item.registration = 'invite';
+      item.registerUrl = null;
+    }
     if (item.status === 'upcoming' && item.endAt && Date.parse(item.endAt) < Date.now())
       item.status = 'past';
     return item;
@@ -40,11 +51,19 @@ export function createRepository(raw: unknown): ContentRepository {
     async getSite() {
       return structuredClone(data.site);
     },
+    async getSchedule() {
+      return publicEvents(events.map(currentEvent));
+    },
     async getEvents() {
-      return events.map(currentEvent);
+      return events.filter((e) => !e.slotOnly).map(currentEvent);
+    },
+    async getEventGuide() {
+      return structuredClone(
+        data.eventGuide.filter((entry) => entry.publicationStatus === 'published' && !entry.isDemo),
+      );
     },
     async getEventById(id) {
-      const event = events.find((r) => r.id === id);
+      const event = events.find((r) => r.id === id && !r.slotOnly);
       return event && currentEvent(event);
     },
     async getProjects() {

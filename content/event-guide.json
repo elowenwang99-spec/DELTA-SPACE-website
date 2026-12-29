@@ -1,0 +1,172 @@
+[
+  {
+    "id": "martini",
+    "publicationStatus": "published",
+    "isDemo": false,
+    "views": [
+      "series"
+    ],
+    "name": "三角特调",
+    "choice": "听分享",
+    "focus": "开放分享",
+    "question": "同一个问题，不同的人会怎么看？",
+    "description": "从科研里的意外发现，到第一次创业的犹豫，听听不同学科和行业的人怎么说。你可以来听，也可以说说自己的看法。",
+    "cover": "/studio/MARTINI.webp",
+    "category": "DELTA MARTINI",
+    "reading": {
+      "eventId": "ds-20260921-1830",
+      "title": "当一个年轻人决定创业"
+    }
+  },
+  {
+    "id": "build",
+    "publicationStatus": "published",
+    "isDemo": false,
+    "views": [
+      "series"
+    ],
+    "name": "三角工坊",
+    "choice": "做作品",
+    "focus": "实践与创造",
+    "question": "脑子里的点子，能做出来吗？",
+    "description": "从一段史料到一个游戏角色，从一张草图到一个能用的原型。即使第一次尝试开发，也可以和不同专业的伙伴一起做出作品。",
+    "cover": "/studio/BUILD.webp",
+    "category": "DELTA BUILD",
+    "reading": {
+      "eventId": "ds-20261024-1400",
+      "title": "AI 科举 IP 设计工作坊"
+    }
+  },
+  {
+    "id": "drive",
+    "publicationStatus": "published",
+    "isDemo": false,
+    "views": [
+      "series"
+    ],
+    "name": "三角引擎",
+    "choice": "聊项目",
+    "focus": "项目成长交流",
+    "question": "做出了原型，第一批用户在哪里？",
+    "description": "从验证需求、寻找队友，到第一次面对投资人。听创业者和行业伙伴讲他们走过的弯路，想清楚自己的项目下一步往哪走。",
+    "cover": "/studio/DRIVE.webp",
+    "category": "DELTA DRIVE"
+  },
+  {
+    "id": "research",
+    "publicationStatus": "published",
+    "isDemo": false,
+    "views": [
+      "themes"
+    ],
+    "name": "迭代研究所",
+    "choice": "科研探索",
+    "focus": "前沿研究 · AI for Science",
+    "question": "研究者怎么找到一个好问题？",
+    "description": "走进不同学科的研究现场，听研究者讲没写进论文的转折，也看看 AI 怎样参与提出假设、设计实验和理解意外的结果。",
+    "cover": "/studio/ip-research.png",
+    "reading": {
+      "eventId": "ds-20261021-1900",
+      "title": "在 AI 时代，我们如何生产知识？"
+    },
+    "artwork": "/studio/ip-research.png"
+  },
+  {
+    "id": "play",
+    "publicationStatus": "published",
+    "isDemo": false,
+    "views": [
+      "themes"
+    ],
+    "name": "迭代游乐园",
+    "choice": "游戏创作",
+    "focus": "游戏与创造力实验",
+    "question": "把赶早八做成游戏，会好玩吗？",
+    "description": "把熟悉的校园日常变成解谜关卡，把一份职业里的选择做成模拟器。在这里，你可以是玩家，也可以是游戏的创作者。",
+    "cover": "/studio/ip-play.png",
+    "eventIds": [
+      "ds-20261224-1900"
+    ],
+    "reading": {
+      "eventId": "ds-20261224-1900",
+      "title": "《7:55》主创线下见面会"
+    },
+    "artwork": "/studio/ip-play.png"
+  },
+  {
+    "id": "founders",
+    "publicationStatus": "published",
+    "isDemo": false,
+    "views": [
+      "themes"
+    ],
+    "name": "迭代合伙人",
+    "choice": "产业与创业",
+    "focus": "产业与创业",
+    "question": "一项技术，怎么走出实验室？",
+    "description": "从企业的真实需求，到创业团队签下的第一份合同。和一线从业者一起看懂一个行业，也为正在做的项目寻找落地的机会。",
+    "cover": "/studio/ip-partners.png",
+    "reading": {
+      "eventId": "ds-20261126-1400",
+      "title": "群映会 · 走进高校浙大专场"
+    },
+    "artwork": "/studio/ip-partners.png"
+  },
+  {
+    "id": "salon",
+    "publicationStatus": "published",
+    "isDemo": false,
+    "views": [
+      "regular"
+    ],
+    "name": "小酒馆",
+    "focus": "人文与社会",
+    "question": "技术变了，我们的生活呢？",
+    "description": "在 DELTA SPACE 小酒馆，从大学教育聊到知识生产，再聊到 AI 如何改变彼此的协作。没有标准答案的问题，值得坐下来慢慢谈。",
+    "cover": "/media/events/guide/salon.webp",
+    "eventIds": [
+      "ds-20260916-1830",
+      "ds-20261021-1900",
+      "ds-20261217-1830"
+    ],
+    "reading": {
+      "eventId": "ds-20261217-1830",
+      "title": "AI 时代的组织协作发生了什么变化？"
+    },
+    "artwork": "/studio/regular-bar.png"
+  },
+  {
+    "id": "popcorn",
+    "publicationStatus": "published",
+    "isDemo": false,
+    "views": [
+      "regular"
+    ],
+    "name": "爆米花客厅",
+    "focus": "新产品与新玩法",
+    "question": "最近，你又发现了什么新玩法？",
+    "description": "用一句话做个游戏，把访谈剪成播客，在屏幕里搭一座大观园。来看看别人怎么用新工具，也聊聊你自己的发现。",
+    "cover": "/media/events/guide/popcorn.webp",
+    "eventIds": [
+      "ds-20261222-1930"
+    ],
+    "artwork": "/studio/regular-popcorn.png"
+  },
+  {
+    "id": "bites",
+    "publicationStatus": "published",
+    "isDemo": false,
+    "views": [
+      "series",
+      "regular"
+    ],
+    "name": "三角饭团",
+    "choice": "闭门研讨",
+    "focus": "小范围闭门研讨",
+    "question": "置身大厂，是怎么个事儿？",
+    "description": "这是三角饭团聊过的一个问题。每次只追问一件事，听有亲身经历的人讲讲，从他们的位置看过去，答案有什么不同。",
+    "cover": "/studio/BITES.webp",
+    "category": "DELTA BITES",
+    "artwork": "/studio/regular-bites.png"
+  }
+]

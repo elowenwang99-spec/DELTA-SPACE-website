@@ -1,6 +1,7 @@
 import Link from 'next/link';
+import { timeLabel, venueLabel } from '@/lib/content/event-view';
 import type { EventItem } from '@/lib/content/schema';
-import { formatEventTime, eventStatusLabels } from '@/lib/content/format';
+import { eventStatusLabels } from '@/lib/content/format';
 import { DemoBadge } from '../common/DemoBadge';
 export function EventCard({ event, back }: { event: EventItem; back?: string }) {
   return (
@@ -13,11 +14,9 @@ export function EventCard({ event, back }: { event: EventItem; back?: string }) 
         </Link>
       </h2>
       <p>
-        <time dateTime={event.startAt}>{formatEventTime(event.startAt)}</time>
+        <time dateTime={event.startAt}>{timeLabel(event)}</time>
       </p>
-      <p>
-        {event.location} · {event.deltaRole}
-      </p>
+      <p>{venueLabel(event)}</p>
       <p className="muted">{event.summary}</p>
     </article>
   );

@@ -1,0 +1,57 @@
+.event-view {
+  background:
+    radial-gradient(ellipse at 5% 55%, #692f2270, transparent 46%),
+    radial-gradient(ellipse at 88% 40%, #41237780, transparent 48%), #090911;
+}
+.ds .event-row {
+  display: block;
+  padding: 1.1em 1.3em;
+  margin: 0.7em 0;
+  border: 1px solid #ffffff1a;
+  border-radius: 16px;
+  background: linear-gradient(115deg, #ffffff0d, #ffffff04);
+}
+.ds .event-row h3 {
+  font-size: 1.1em;
+  margin: 0.35em 0;
+  line-height: 1.5;
+}
+.event-row small,
+.event-view article a {
+  color: #ffaf76;
+}
+.event-row span {
+  font-size: 0.8em;
+  color: #b5b4c5;
+}
+.ds .agenda-title {
+  font-size: 1em;
+  color: #aaa8bc;
+}
+.event-view {
+  min-height: 100svh;
+  padding: 4vh 6vw 9vh;
+}
+.event-view nav {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8vh;
+  letter-spacing: 0.08em;
+}
+.event-view article {
+  max-width: 800px;
+  margin: auto;
+}
+.event-view h1 {
+  font-size: clamp(28px, 3.7vw, 62px);
+  line-height: 1.25;
+  margin: 24px 0;
+}
+.event-view article p {
+  line-height: 2;
+  white-space: pre-line;
+  margin: 1em 0;
+}
+.event-view article img {
+  margin: 1em auto;
+}

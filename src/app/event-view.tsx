@@ -1,56 +1,74 @@
 'use client';
 import { useEffect, useState } from 'react';
+import './event-list.css';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { EventItem } from '@/lib/content/schema';
-import { Agenda } from './agenda';
+import { EventList } from './event-list';
+import { EventTicket } from '@/components/events/EventTicket';
 export function useEvents(initial: EventItem[]) {
-  const [sync,setSync]=useState('正在刷新排期…');
+  const [sync, setSync] = useState('正在刷新排期…');
   const [rows, set] = useState(initial),
     [now, tick] = useState(0);
   useEffect(() => {
     const ctrl = new AbortController();
-    let serial=0;
+    let serial = 0;
     async function refresh() {
-      const request=++serial;
+      const request = ++serial;
       tick(Date.now());
       if (document.hidden) return;
       try {
-        const res = await fetch((process.env.NEXT_PUBLIC_BASE_PATH || '') + '/events-feed.json?v=' + Math.floor(Date.now()/15000), {
-          cache: 'no-store',
-          signal: ctrl.signal,
-        });
+        const res = await fetch(
+          (process.env.NEXT_PUBLIC_BASE_PATH || '') +
+            '/events-feed.json?v=' +
+            Math.floor(Date.now() / 15000),
+          {
+            cache: 'no-store',
+            signal: ctrl.signal,
+          },
+        );
         if (res.ok) {
           const data = await res.json();
           if (!Array.isArray(data)) throw Error();
-          if(request!==serial || ctrl.signal.aborted)return;
+          if (request !== serial || ctrl.signal.aborted) return;
           set(data);
-          setSync('最近刷新 · '+new Date().toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})+' 北京时间');
+          setSync(
+            '最近刷新 · ' +
+              new Date().toLocaleTimeString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false }) +
+              ' 北京时间',
+          );
         } else throw Error();
-      } catch {if(request===serial && !ctrl.signal.aborted)setSync('刷新失败，显示上次排期');}
+      } catch {
+        if (request === serial && !ctrl.signal.aborted) setSync('刷新失败，显示上次排期');
+      }
     }
     void Promise.resolve().then(refresh);
-    window.addEventListener('refresh-calendar',refresh);
+    window.addEventListener('refresh-calendar', refresh);
     const timer = setInterval(refresh, 15000);
     document.addEventListener('visibilitychange', refresh);
     return () => {
-      window.removeEventListener('refresh-calendar',refresh);ctrl.abort();
+      window.removeEventListener('refresh-calendar', refresh);
+      ctrl.abort();
       clearInterval(timer);
       document.removeEventListener('visibilitychange', refresh);
     };
   }, []);
-  return {sync,events:rows.map((e): EventItem =>
-    e.status === 'upcoming' && Date.parse(e.endAt || e.startAt) < now
-      ? { ...e, status: 'past' }
-      : e,
-  )};
+  return {
+    sync,
+    events: rows.map((e): EventItem =>
+      e.status === 'upcoming' && Date.parse(e.endAt || e.startAt) < now
+        ? { ...e, status: 'past' }
+        : e,
+    ),
+  };
 }
 export function EventBody({ event: e }: { event: EventItem }) {
   return (
     <>
       <p>{e.location}</p>
+      <EventTicket event={e} layout="detail" />
       {e.summary && <p>{e.summary}</p>}
-      {Array.from(new Set([e.poster, ...e.photos])).map(
+      {Array.from(new Set(e.photos)).map(
         (src) =>
           src && <Image key={src} src={src} width={960} height={640} unoptimized alt={e.title} />,
       )}
@@ -60,7 +78,7 @@ export function EventBody({ event: e }: { event: EventItem }) {
   );
 }
 export function EventView({ initial, id }: { initial: EventItem[]; id?: string }) {
-  const {events,sync} = useEvents(initial),
+  const { events, sync } = useEvents(initial),
     event = events.find((e) => e.id === id && !e.slotOnly);
   return (
     <div className="ds event-view">
@@ -82,7 +100,7 @@ export function EventView({ initial, id }: { initial: EventItem[]; id?: string }
           <p>此活动已下架</p>
         )
       ) : (
-        <Agenda sync={sync} events={events} />
+        <EventList sync={sync} events={events} />
       )}
     </div>
   );

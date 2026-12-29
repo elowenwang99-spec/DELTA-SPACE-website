@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { EventItem } from '@/lib/content/schema';
 import { EventCard } from './EventCard';
+import { eventsOnDay, scheduled } from '@/lib/content/event-view';
 const date = (s: string) => new Date(Date.parse(s) + 28800000).toISOString().slice(0, 10);
 export function EventCalendar({
   events,
@@ -28,14 +29,16 @@ export function EventCalendar({
       ? e.status === 'past'
       : q.view === 'all'
         ? true
-        : date(e.startAt).startsWith(month + (q.day ? '-' + q.day : '')),
+        : q.day
+          ? eventsOnDay([e], month + '-' + q.day).length > 0
+          : scheduled(e) && date(e.startAt).startsWith(month),
   );
   return (
     <>
       <p className="eyebrow">DELTA SPACE / EVENTS</p>
       <h1>活动日历</h1>
       <p>
-        <Link href="/about#host">我想办活动 ↗</Link>
+        <Link href="/#series">活动导览 · 按兴趣、参与方式或栏目找活动 ↗</Link>
       </p>
       <div className="filters">
         {['', ...seriesNames, '其他'].map((s) => (
@@ -62,7 +65,7 @@ export function EventCalendar({
                 key={day}
                 aria-label={key}
                 style={i ? {} : { gridColumnStart: ((first.getUTCDay() + 6) % 7) + 1 }}
-                className={items.some((e) => date(e.startAt) === key) ? 'marked' : ''}
+                className={eventsOnDay(items, key).length ? 'marked' : ''}
                 aria-current={q.day === day}
                 href={url(month, day)}
               >

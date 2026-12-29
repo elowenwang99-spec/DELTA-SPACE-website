@@ -1,12 +1,20 @@
 'use client';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useEffect, useState, useRef } from 'react';
 import { collect, bag, claims, read, save } from '@/lib/storage';
 export function Stamp({ code }: { code: string }) {
   useEffect(() => collect(code), [code]);
   return <p>✦ {code.split(':')[0]}已放入背包</p>;
 }
-type Prize = { key: string; title: string; url: string; portrait?: string; body?: string };
+type Prize = {
+  key: string;
+  title: string;
+  url: string;
+  portrait?: string;
+  ticket?: string;
+  body?: string;
+};
 export function Bag({ visit }: { visit: (i: number) => void }) {
   const [items, set] = useState<Prize[]>([]),
     [kind, filter] = useState('全部'),
@@ -47,6 +55,20 @@ function PrizeCard({ p, visit }: { p: Prize; visit: (i: number) => void }) {
     <button onClick={() => visit(+p.url.slice(1))}>{p.title}</button>
   ) : (
     <a href={p.url}>
+      {p.ticket && (
+        <Image
+          src={p.ticket}
+          width={400}
+          height={160}
+          alt=""
+          style={{
+            width: 'min(100%, 400px)',
+            height: 'auto',
+            display: 'block',
+            marginBlock: '0.6em',
+          }}
+        />
+      )}
       {p.portrait && (
         <span
           style={{

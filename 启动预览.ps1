@@ -1,6 +1,6 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $repoPath = $PSScriptRoot
-$previewPort = 3211
+$previewPort = 3276
 $previewUrl = "http://127.0.0.1:$previewPort"
 $existing = Get-NetTCPConnection -LocalPort $previewPort -State Listen -ErrorAction SilentlyContinue
 if ($existing) {

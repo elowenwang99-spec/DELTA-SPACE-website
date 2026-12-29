@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>I Talk Party · 标识和日期试样 | DELTA SPACE</title>
+    <style>
+      @font-face {
+        font-family: DeltaRound;
+        src: url('/studio/flow/round-vf.woff2') format('woff2');
+        font-display: swap;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        --gold: #ffaf78;
+        --mute: #bbb9ca;
+      }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(75% 70% at 6% 102%, #4c251b7c, transparent),
+          radial-gradient(80% 68% at 88% 90%, #1e355575, transparent), #0b090f;
+        color: #fff7f2;
+        min-height: 100svh;
+        font:
+          16px/1.45 DeltaRound,
+          'Microsoft YaHei',
+          sans-serif;
+      }
+      main {
+        margin: auto;
+        width: min(88%, 1080px);
+        padding-bottom: 36px;
+      }
+      header,
+      .caption,
+      footer,
+      nav,
+      .actions,
+      button {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+      header,
+      .caption,
+      footer {
+        justify-content: space-between;
+      }
+      header {
+        padding: clamp(12px, 2vh, 28px) 0;
+        border-bottom: 1px solid #fff2;
+      }
+      header img {
+        display: block;
+        width: 141px;
+        margin-left: -9px;
+      }
+      nav {
+        font-size: 15px;
+        color: #dfdce6;
+        gap: 30px;
+      }
+      a,
+      button {
+        border: 0;
+        padding: 0;
+        font: inherit;
+        background: none;
+        color: inherit;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      a:hover,
+      button:hover,
+      button[aria-pressed='true'] {
+        color: var(--gold);
+      }
+      a:focus-visible,
+      button:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 4px;
+      }
+      .caption {
+        padding: clamp(20px, 3.3vh, 42px) 0;
+        align-items: flex-end;
+      }
+      h1 {
+        font-size: clamp(24px, 2.8vw, 38px);
+        font-weight: 500;
+        letter-spacing: -0.025em;
+        line-height: 1.12;
+        margin: 8px 0 0;
+      }
+      .info {
+        font:
+          12px/1.3 Arial,
+          sans-serif;
+        color: var(--gold);
+        letter-spacing: 0.14em;
+      }
+      .actions {
+        font-size: 15px;
+      }
+      .actions button {
+        font-size: inherit;
+      }
+      .actions a {
+        border: 1px solid #fff5;
+        padding: 9px 17px;
+        border-radius: 40px;
+      }
+      #proof {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 5/2;
+        filter: drop-shadow(0 10px 18px #06040e35);
+      }
+      .controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: clamp(24px, 4vh, 42px) 0 15px;
+      }
+      h2 {
+        font-size: 19px;
+        font-weight: 500;
+        margin: 0;
+      }
+      #setting,
+      footer {
+        color: var(--mute);
+        font-size: 14px;
+      }
+      #setting {
+        color: var(--gold);
+      }
+      #choices {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+      }
+      #choices button {
+        background: #ffffff06;
+        border: 1px solid #ffffff30;
+        border-radius: 13px;
+        padding: 15px;
+        gap: 14px;
+        text-align: left;
+        transition:
+          background 0.18s,
+          border-color 0.18s;
+      }
+      #choices button[aria-pressed='true'] {
+        border-color: var(--gold);
+        background: #ffaf7812;
+      }
+      #choices button:hover {
+        background: #ffffff10;
+      }
+      b {
+        display: block;
+        font:
+          600 17px/1.4 Arial,
+          sans-serif;
+      }
+      small {
+        display: block;
+        color: var(--mute);
+        font-size: 14px;
+        margin-top: 3px;
+      }
+      .digit {
+        flex: none;
+        width: clamp(60px, 6vw, 86px);
+        aspect-ratio: 168/114;
+        border-radius: 6px;
+        background-image: var(--face);
+        background-size: 714.286% 421.05%;
+        background-position: 98.837% 35.52%;
+      }
+      footer {
+        margin-top: 20px;
+      }
+      @media (max-width: 930px) {
+        #choices {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 10px;
+        }
+        #choices button {
+          gap: 10px;
+          padding: 12px;
+        }
+        .digit {
+          width: 70px;
+        }
+        main {
+          width: 92%;
+        }
+      }
+      @media (max-width: 620px) {
+        header img {
+          width: 110px;
+          margin-left: -6px;
+        }
+        nav,
+        .actions,
+        #setting,
+        footer,
+        small {
+          font-size: 12px;
+        }
+        nav {
+          gap: 14px;
+        }
+        .actions {
+          gap: 12px;
+        }
+        .actions a {
+          padding: 6px 10px;
+        }
+        .info {
+          font-size: 10px;
+        }
+        .caption {
+          gap: 5px;
+          align-items: center;
+        }
+        .controls {
+          margin: 28px 0 14px;
+        }
+        #choices button {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 8px;
+          text-align: center;
+        }
+        b {
+          font-size: 16px;
+        }
+        .digit {
+          width: 100%;
+          max-width: 114px;
+          margin: auto;
+        }
+        h2 {
+          font-size: 17px;
+        }
+        footer {
+          display: block;
+          line-height: 1.9;
+        }
+      }
+      @media (max-width: 370px) {
+        .actions {
+          flex-direction: column;
+          gap: 3px;
+        }
+        .caption {
+          padding: 14px 0;
+        }
+        nav {
+          gap: 9px;
+        }
+        h1 {
+          font-size: 21px;
+        }
+      }
+
+      main {
+        width: min(90%, 1080px, max(880px, 116svh));
+      }
+      .caption {
+        padding: clamp(16px, 2.3vh, 29px) 0;
+      }
+      .controls {
+        margin: clamp(17px, 2.7vh, 30px) 0 11px;
+      }
+      #brand-setting {
+        color: var(--gold);
+        font-size: 14px;
+      }
+      #marks {
+        display: grid;
+        gap: 14px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      #marks button {
+        background: #ffffff06;
+        font-size: 14px;
+        gap: 10px;
+        padding: 10px 11px;
+        border: 1px solid #ffffff30;
+        border-radius: 12px;
+        justify-content: space-between;
+        white-space: nowrap;
+      }
+      #marks button[aria-pressed='true'] {
+        background: #ffaf7812;
+        border-color: var(--gold);
+      }
+      #marks button:hover {
+        background: #ffffff10;
+      }
+      .signature {
+        background: var(--mark) 2.5% 4.17%/500% 500% no-repeat;
+        aspect-ratio: 2.5;
+        width: clamp(104px, 11vw, 138px);
+        border-radius: 6px;
+      }
+      #choices button {
+        padding: 10px 13px;
+        gap: 12px;
+      }
+      #choices .digit {
+        width: clamp(56px, 5.1vw, 75px);
+      }
+      @media (max-width: 1150px) {
+        #choices button,
+        #marks button {
+          gap: 6px;
+        }
+        .signature {
+          max-width: 60%;
+        }
+      }
+      @media (max-width: 930px) {
+        #marks {
+          gap: 10px;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        #marks button {
+          justify-content: flex-start;
+          gap: 16px;
+        }
+        .signature {
+          width: min(60%, 145px);
+        }
+        #choices button {
+          gap: 16px;
+        }
+      }
+      @media (max-width: 620px) {
+        main {
+          width: 92%;
+        }
+        #brand-setting {
+          font-size: 12px;
+        }
+        .controls {
+          margin: 19px 0 9px;
+        }
+        .signature {
+          width: 100%;
+          max-width: 138px;
+        }
+        #marks button {
+          flex-direction: column;
+          gap: 5px;
+          padding: 7px;
+          font-size: 13px;
+        }
+        #choices button {
+          flex-direction: row;
+          align-items: center;
+          gap: 9px;
+          text-align: left;
+          padding: 8px;
+        }
+        #choices .digit {
+          width: 34%;
+          margin: 0;
+        }
+        #choices b {
+          font-size: 14px;
+        }
+        #choices small {
+          font-size: 11px;
+        }
+        footer span {
+          display: block;
+        }
+        footer span + span {
+          margin-top: 6px;
+        }
+      }
+      @media (max-width: 350px) {
+        #choices button {
+          padding: 7px 5px;
+          gap: 6px;
+        }
+        #choices b {
+          font-size: 12px;
+        }
+        .actions {
+          flex-direction: row;
+          gap: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a href="/#calendar" aria-label="DELTA SPACE 活动日历"
+          ><img src="/studio/logo.svg" alt="DELTA SPACE"
+        /></a>
+        <nav><a href="/#calendar">活动日历 ↗</a><a href="/ticket-gallery.html">收藏票册 ↗</a></nav>
+      </header>
+      <div class="caption">
+        <div>
+          <div class="info">DS–25　 /　 纪念票试样</div>
+          <h1>I Talk Party</h1>
+        </div>
+        <div class="actions">
+          <button id="before" type="button" aria-pressed="false">对比原票</button>
+          <a id="save" href="/media/events/v2/tickets/ds-20261218-1900.png" download>保存这版 ↓</a>
+        </div>
+      </div>
+      <img
+        id="proof"
+        src="/media/events/v2/tickets/ds-20261218-1900.png"
+        width="1200"
+        height="480"
+        alt="I Talk Party 纪念票，2026 年 12 月 18 日"
+      />
+      <div class="controls">
+        <h2>票面标识</h2>
+        <span id="brand-setting" aria-live="polite"></span>
+      </div>
+      <div id="marks" role="group" aria-label="选择标识样式">
+        <button type="button" data-mark="duo">
+          <span aria-hidden="true" class="signature"></span><span>双色套印</span>
+        </button>
+        <button type="button" data-mark="cream">
+          <span aria-hidden="true" class="signature"></span><span>奶油单色</span>
+        </button>
+        <button type="button" data-mark="label">
+          <span aria-hidden="true" class="signature"></span><span>浅色票签</span>
+        </button>
+        <button type="button" data-mark="studio">
+          <span aria-hidden="true" class="signature"></span><span>标准反白</span>
+        </button>
+      </div>
+      <div class="controls">
+        <h2>票根日期字体</h2>
+        <span id="setting" aria-live="polite"></span>
+      </div>
+      <div id="choices" role="group" aria-label="选择日期字体">
+        <button type="button" data-face="din">
+          <span class="digit" aria-hidden="true"></span
+          ><span><b>DIN Next</b><small>几何黑体</small></span>
+        </button>
+        <button type="button" data-face="georgia">
+          <span class="digit" aria-hidden="true"></span
+          ><span><b>Georgia</b><small>复古衬线</small></span>
+        </button>
+        <button type="button" data-face="impact">
+          <span class="digit" aria-hidden="true"></span
+          ><span><b>Impact</b><small>窄体海报</small></span>
+        </button>
+        <button type="button" data-face="consolas">
+          <span class="digit" aria-hidden="true"></span
+          ><span><b>Consolas</b><small>等宽数字</small></span>
+        </button>
+      </div>
+      <footer>
+        <span>选择会同步到本机的活动详情和收藏票册，只影响这张票。</span
+        ><span>1200 × 480　·　PNG</span>
+      </footer>
+    </main>
+    <script>
+      const proof = document.getElementById('proof');
+      const save = document.getElementById('save');
+      const compare = document.getElementById('before');
+      const buttons = Array.from(document.querySelectorAll('[data-face]'));
+      const marks = Array.from(document.querySelectorAll('[data-mark]'));
+      const dateKey = 'ds.party.date.v1',
+        logoKey = 'ds.party.logo.v2';
+      const main = proof.getAttribute('src');
+      const base = '/media/events/party-proof/';
+      function asset(mark, face) {
+        if (mark === 'studio' && face === 'din') return main;
+        return base + (mark === 'studio' ? '' : mark + '-') + face + '.png';
+      }
+      let face = buttons[0],
+        mark = marks.find(btn => btn.dataset.mark === 'studio');
+      function update(original = false) {
+        const fontName = face.querySelector('b').textContent;
+        const logoName = mark.textContent.trim();
+        const filename = original ? 'before' : mark.dataset.mark + '-' + face.dataset.face;
+        const next = original ? base + 'before.png' : asset(mark.dataset.mark, face.dataset.face);
+        proof.src = next;
+        proof.alt =
+          'I Talk Party · 12 月 18 日纪念票 · ' + (original ? '原票' : logoName + ' · ' + fontName);
+        save.href = next;
+        save.download = 'I-Talk-Party-' + filename + '.png';
+        document.getElementById('brand-setting').textContent = original ? '原票' : logoName;
+        document.getElementById('setting').textContent = original ? '原票' : fontName;
+        compare.setAttribute('aria-pressed', String(original));
+        compare.textContent = original ? '回到试样' : '对比原票';
+        for (const btn of [...buttons, ...marks])
+          btn.setAttribute('aria-pressed', String(!original && (btn === face || btn === mark)));
+      }
+      function restore() {
+        try {
+          face =
+            buttons.find((btn) => btn.dataset.face === localStorage.getItem(dateKey)) || buttons[0];
+          mark =
+            marks.find((btn) => btn.dataset.mark === localStorage.getItem(logoKey)) || mark;
+        } catch {}
+        update();
+      }
+      compare.onclick = () => update(compare.getAttribute('aria-pressed') !== 'true');
+      function init(group, isLogo) {
+        group.forEach((btn, index) => {
+          const source = isLogo
+            ? asset(btn.dataset.mark, 'din')
+            : asset('studio', btn.dataset.face);
+          btn.style.setProperty(isLogo ? '--mark' : '--face', 'url("' + source + '")');
+          btn.onclick = () => {
+            if (isLogo) mark = btn;
+            else face = btn;
+            update();
+            try {
+              localStorage.setItem(
+                isLogo ? logoKey : dateKey,
+                isLogo ? mark.dataset.mark : face.dataset.face,
+              );
+            } catch {}
+          };
+          btn.onkeydown = (event) => {
+            if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+            event.preventDefault();
+            const next =
+              group[(group.length + index + (event.key === 'ArrowLeft' ? -1 : 1)) % group.length];
+            next.focus();
+            next.click();
+          };
+        });
+      }
+      init(marks, true);
+      init(buttons, false);
+      restore();
+      window.addEventListener('pageshow', (e) => {
+        if (e.persisted) restore();
+      });
+      window.addEventListener('storage', restore);
+    </script>
+  </body>
+</html>

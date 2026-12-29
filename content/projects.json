@@ -1,11 +1,43 @@
 [
   {
-    "id": "demo-project",
+    "id": "poco-ai",
     "publicationStatus": "published",
-    "isDemo": true,
-    "name": "回声笔记",
-    "tagline": "把一次讨论整理成可以继续追问的问题卡片。",
-    "logo": "/world/demo.png",
-    "track": "效率工具"
+    "isDemo": false,
+    "name": "Poco-AI",
+    "tagline": "几位浙大学生做了 Agentero，把论文、笔记和 AI 对话放在一起。点开批注，就能回到原文。",
+    "logo": "/media/projects/poco.png",
+    "track": "开源科研工具",
+    "profile": {
+      "school": "浙江大学",
+      "work": "Agentero",
+      "question": "我当时为什么划下这句话？",
+      "portrait": "/media/projects/poco-team.png",
+      "caption": "陈家和（左）、樊铧纬（右）",
+      "credit": "《都市快报》肖宽 摄",
+      "workspace": "/media/projects/agentero.jpeg",
+      "annotation": "划出一段原文，左边看译文，右边留批注。",
+      "article": "https://mdaily.hangzhou.com.cn/dskb/2026/09/19/article_detail_2_20260919B011.html",
+      "team": "https://poco-ai.com/",
+      "more": "https://poco-ai.com/projects/",
+      "demo": "https://agentero.app/demo/?lang=zh",
+      "source": "https://github.com/poco-ai/Agentero",
+      "story": [
+        {
+          "title": "最初，他们想找个空充电桩",
+          "text": "电动车快没电了，浙大校园里哪里有空位？为了解决这个问题，几位同学一起做了充电桩查询工具，也因此认识了彼此。"
+        },
+        {
+          "title": "再后来，他们想找回一个念头",
+          "text": "读论文时，原文、笔记和提问散在三个窗口。Poco-AI 做了一个科研工作台，让人和 AI 用同一份材料，接着上次的思路往下读。"
+        }
+      ],
+      "eventId": "ds-20261101-1600",
+      "eventLine": "启动日议程　·　樊铧纬的闪电分享",
+      "example": [
+        "读论文的同学常常要在几个窗口之间找笔记、查原文。我们希望重新打开一页论文时，还能看见当时的思路。",
+        "Agentero 已开源。可以在阅读论文时提问、做批注。",
+        "想请不同专业的同学带一篇论文来试读，看看他们在哪一步还得切换软件。"
+      ]
+    }
   }
 ]

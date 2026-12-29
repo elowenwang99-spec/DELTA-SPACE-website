@@ -39,6 +39,13 @@ test('同回合只抽一次，未领取的限定内容不下发', async ({ reque
   const post = async (data: object) =>
     (await request.post('/api/collection', { headers, data })).json();
   const list = await post({ owned: [], claims: { '信封:room': 'invalid' } });
+  expect(list).toContainEqual(
+    expect.objectContaining({
+      key: '票根:ds-20261218-1900',
+      ticket: '/media/events/v2/tickets/ds-20261218-1900.png',
+    }),
+  );
+  expect(list).not.toContainEqual(expect.objectContaining({ key: '票根:ds-20261222-1830' }));
   expect(list.some((p: { body?: string }) => p.body)).toBe(false);
   const data = { owned: list.map((p: { key: string }) => p.key), round: crypto.randomUUID() };
   const first = await post(data);

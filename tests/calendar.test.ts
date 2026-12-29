@@ -25,13 +25,47 @@ test('calendar uses published website records, local Shanghai time and safe scri
   assert.equal(records[0].name, '</script>');
   assert.equal(records[0].type, 'DELTA MARTINI');
   assert.equal(records[0].host, undefined);
+  assert.equal(records[0].form, undefined);
 });
 
 import { publicEvents } from '../src/lib/content/public-events';
 test('anonymous slots never expose descriptive fields or media', async () => {
   const [row] = await createRepository(loadLocalContent()).getEvents();
-  const [slot] = publicEvents([{...row,slotOnly:true,title:'PRIVATE',category:'PRIVATE',summary:'PRIVATE',recapUrl:'https://example.org/PRIVATE',photos:['/PRIVATE']}]);
-  assert.equal(slot.title,'场地已占用');
-  assert.equal(slot.startAt,row.startAt);
+  const [slot] = publicEvents([
+    {
+      ...row,
+      slotOnly: true,
+      title: 'PRIVATE',
+      category: 'PRIVATE',
+      summary: 'PRIVATE',
+      recapUrl: 'https://example.org/PRIVATE',
+      photos: ['/PRIVATE'],
+    },
+  ]);
+  assert.equal(slot.title, '场地已占用');
+  assert.equal(slot.startAt, row.startAt);
   assert.ok(!JSON.stringify(slot).includes('PRIVATE'));
+});
+
+test('only venue availability can see anonymous times, even after a calendar refresh', async () => {
+  const repo = createRepository(loadLocalContent());
+  const slots = (await repo.getSchedule()).filter((e) => e.slotOnly);
+  for (const slot of slots) {
+    assert.equal(await repo.getEventById(slot.id), undefined);
+    assert.equal(slot.title, '场地已占用');
+    assert.ok(!slot.poster && !slot.photos.length && !slot.partner && !slot.displayTitle);
+  }
+  assert.equal(
+    (await repo.getEvents()).some((e) => e.slotOnly),
+    false,
+  );
+  const example = (await repo.getEvents())[0];
+  const retracted = {
+    ...example,
+    slotOnly: true,
+    displayTitle: 'hidden',
+    partner: 'hidden',
+    photos: ['/media/hidden.png'],
+  };
+  assert.doesNotMatch(JSON.stringify(publicEvents([retracted])), /hidden/);
 });

@@ -79,7 +79,7 @@ export function createArc(c: CanvasRenderingContext2D) {
 
   return (t: number, q: number) => {
     c.clearRect(0, 0, 1672, 941);
-    if (q < 1) {
+    if (q < 1 / 2.4) {
       draw(t);
       c.globalAlpha = 1 - smooth(q * 2.4);
       c.drawImage(layer, 0, 0);

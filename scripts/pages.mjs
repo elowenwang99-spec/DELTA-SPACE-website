@@ -106,6 +106,7 @@ return read('interest:'+id)==='true';
       edit('out/' + file, (s) =>
         s
           .replace(/(["'(\x60])\/(studio|media|calendar|world)\//g, '$1' + base + '/$2/')
+          .replace(/(["'(\x60])\/(ticket-(?:type|gallery)\.html|#calendar)/g, '$1' + base + '/$2')
           .replaceAll('^\\/media\\/team', '\\/media\\/team')
           .replaceAll('/?room=lobby', '/world/?room=lobby'),
       );
