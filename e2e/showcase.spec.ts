@@ -353,18 +353,20 @@ test('3D 导览在减少动态效果模式下直接进入', async ({ page }) => 
 test('导览保留手册原图与三角饭团完整海报', async ({ page }) => {
   await page.goto('/#series');
   const guide = page.locator('#series');
+  await guide.getByRole("button",{name:"主题 IP"}).click();
   await guide.getByRole('button', { name: '放大查看迭代游乐园' }).click();
   await expect(page.locator('dialog img')).toHaveAttribute('src', /ip-play.png/);
   await page.keyboard.press('Escape');
   await guide.getByRole('button',{name:'常态化活动'}).click();
-  await guide.getByRole('button', { name: /三角饭团/ }).click();
   await guide.getByRole('button', { name: '放大查看三角饭团' }).click();
   await expect(page.locator('dialog img')).toHaveAttribute('src', /regular-bites.png/);
 });
 test('活动导览切换到路演日并打开原图',async({page})=>{
  await page.goto('/#series');
  await page.getByRole('button',{name:'常态化活动',exact:true}).click();
- await page.getByRole('button',{name:'迭代路演日',exact:true}).click();
+ await expect(page.locator("#series button img")).toHaveCount(4);
+ const tops=await page.locator("#series button img").evaluateAll(imgs=>imgs.map(img=>img.getBoundingClientRect().top));
+ expect(Math.max(...tops)-Math.min(...tops)).toBeLessThan(2);
  await page.getByRole('button',{name:'放大查看迭代路演日'}).click();
  await expect(page.locator('dialog img')).toHaveAttribute('src',/regular-roadshow.png/);
 });
