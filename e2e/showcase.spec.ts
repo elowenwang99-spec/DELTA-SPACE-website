@@ -37,6 +37,10 @@ test('品牌手册与空间使用',async({page})=>{
  await expect(page.locator('a[href*="projects"]')).toHaveCount(0);
  await page.getByRole('button',{name:'三大主题 IP'}).click();
  await expect(page.getByText('迭代研究所',{exact:true})).toBeVisible();
+ await expect(page.locator(".ip-art img")).toHaveCount(3);
+ await page.locator(".ip-art").first().click();
+ await expect(page.locator("dialog .ip-full")).toBeVisible();
+ await page.keyboard.press("Escape");
  await page.getByRole('button',{name:'常态化活动'}).click();
  await expect(page.getByText('爆米花客厅',{exact:true})).toBeVisible();
 });
