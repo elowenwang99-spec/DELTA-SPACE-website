@@ -5,21 +5,22 @@ function stamp(date: string) {
   return new Date(Date.parse(date) + 8 * 3600000).toISOString();
 }
 export function Agenda({ events }: { events: EventItem[] }) {
+  const visible = events.filter(e => !e.slotOnly);
   const [rooms, setRooms] = useState(false),
-    [past, setPast] = useState(!events.some((e) => e.status === 'upcoming'));
+    [past, setPast] = useState(!visible.some((e) => e.status === 'upcoming'));
   const [month, setMonth] = useState(
     () =>
       new Date(
         stamp(
-          events.findLast((e) => e.status === 'upcoming')?.startAt ||
-            events[0]?.startAt ||
+          visible.findLast((e) => e.status === 'upcoming')?.startAt ||
+            visible[0]?.startAt || events[0]?.startAt ||
             new Date().toISOString(),
         ).slice(0, 7) + '-01T00:00:00Z',
       ),
   );
   const [day, select] = useState(0);
   const key = month.toISOString().slice(0, 7);
-  const monthEvents = events.filter((e) => stamp(e.startAt).slice(0,7)<=key && stamp(e.endAt || e.startAt).slice(0,7)>=key);
+  const monthEvents = (rooms ? events : visible).filter((e) => stamp(e.startAt).slice(0,7)<=key && stamp(e.endAt || e.startAt).slice(0,7)>=key);
   const onDay = (e: EventItem, n: number) => {
     const d = key + '-' + String(n).padStart(2, '0');
     return stamp(e.startAt).slice(0, 10) <= d && stamp(e.endAt || e.startAt).slice(0, 10) >= d;
@@ -36,7 +37,7 @@ export function Agenda({ events }: { events: EventItem[] }) {
     const next = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + n, 1));
     setMonth(next);
     setPast(
-      !events.some(
+      !visible.some(
         (e) =>
           e.status === 'upcoming' && stamp(e.startAt).startsWith(next.toISOString().slice(0, 7)),
       ),
@@ -56,13 +57,13 @@ export function Agenda({ events }: { events: EventItem[] }) {
         </div>
         <h2 className="agenda-title">{rooms ? '空间排期' : '活动列表'}</h2>
         {(rooms ? schedule : list).map((e) =>
-          rooms || e.slotOnly ? (
+          rooms ? (
             <div className="event-row" key={e.id}>
               <small>
                 {stamp(e.startAt).slice(5, 16).replace('T', '　')}{' '}
                 {e.endAt && ' – ' + stamp(e.endAt).slice(5, 16).replace('T', '　')}
               </small>
-              <h3>{e.slotOnly ? '场地已占用' : e.title}</h3>
+              <h3>{e.slotOnly ? '场地已占用' : '场地已占用 · ' + e.title}</h3>
             </div>
           ) : (
             <Link className="event-row" key={e.id} href={'/events/' + e.id}>
@@ -75,7 +76,7 @@ export function Agenda({ events }: { events: EventItem[] }) {
             </Link>
           ),
         )}
-        {!(rooms ? schedule : list).length && <p>暂无公开活动</p>}
+        {!(rooms ? schedule : list).length && <p>{rooms ? '暂无场地使用记录' : '暂无公开活动'}</p>}
       </div>
       <aside>
         <div className="ds-links">
@@ -114,7 +115,7 @@ export function Agenda({ events }: { events: EventItem[] }) {
                       '',
                       '?month=' + key + '&day=' + (day === n ? 0 : n) + location.hash,
                     );
-                    if (items.length) setPast(items.every((e) => e.status !== 'upcoming'));
+                    if (items.some(e=>!e.slotOnly)) setPast(items.filter(e=>!e.slotOnly).every((e) => e.status !== 'upcoming'));
                   }}
                 >
                   {n}

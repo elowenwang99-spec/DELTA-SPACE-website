@@ -319,14 +319,6 @@ html:has(.ds dialog[open]) {
 .ds-reel [data-pos="0"] {
   z-index: 2;
 }
-.ds-reel [data-pos="1"] {
-  transform: translateX(51%) rotateY(-25deg) scale(0.85);
-  opacity: 0.6;
-}
-.ds-reel [data-pos="-1"] {
-  transform: translateX(-151%) rotateY(25deg) scale(0.85);
-  opacity: 0.6;
-}
 .ds-reel [data-pos="2"] {
   opacity: 0;
   pointer-events: none;
@@ -1039,11 +1031,10 @@ html:has(.ds dialog[open]) {
     opacity: 0.77;
   }
 }
-.ds .ds-reel button{transform-origin:50% 325%;transition:transform .76s cubic-bezier(.18,.72,.25,1),opacity .48s;cursor:grab}
 .ds-reel img{pointer-events:none}
-.ds-reel [data-pos="2"]{visibility:hidden}
+.ds-reel button{cursor:grab}
 .ds-reel [data-pos="1"],.ds-reel [data-pos="-1"]{opacity:.82}
-#events .ds-stage:before,.event-view{background:repeating-linear-gradient(90deg,#ffffff06 0,transparent 1px,transparent 5vw),radial-gradient(ellipse at 5% 55%,#692f2270,transparent 46%),radial-gradient(ellipse at 88% 40%,#41237780,transparent 48%),#090911}
+#events .ds-stage:before,.event-view{background:radial-gradient(ellipse at 5% 55%,#692f2270,transparent 46%),radial-gradient(ellipse at 88% 40%,#41237780,transparent 48%),#090911}
 .ds .event-row{display:block;padding:1.1em 1.3em;margin:.7em 0;border:1px solid #ffffff1a;border-radius:16px;background:linear-gradient(115deg,#ffffff0d,#ffffff04)}
 .ds .event-row h3{font-size:1.1em;margin:.35em 0;line-height:1.5}
 .event-row small,.event-view article a{color:#ffaf76}
@@ -1055,7 +1046,3 @@ html:has(.ds dialog[open]) {
 .event-view h1{font-size:clamp(28px,3.7vw,62px);line-height:1.25;margin:24px 0}
 .event-view article p{line-height:2;white-space:pre-line;margin:1em 0}
 .event-view article img{margin:1em auto}
-@media(prefers-reduced-motion:no-preference){
-:is(#home,#space,#events,#unfinished).in-view .ds-stage:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,#ffffff0d,transparent 5vw),linear-gradient(100deg,transparent 25%,#eb723646,#9460ff40,transparent 75%);animation:cutlight .58s ease-out both}
-@keyframes cutlight{from{transform:translateX(-80%);opacity:0}35%{opacity:1}to{transform:translateX(70%);opacity:0}}
-}

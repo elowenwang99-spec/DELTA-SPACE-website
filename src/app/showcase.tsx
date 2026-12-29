@@ -91,13 +91,15 @@ function Events({
           if (Math.abs(dx) > 45) move(Math.sign(dx));
         }}
       >
-        {[...brands,...brands,...brands].map(([name, title], i) => {
-          const pos = ((i-turn)%12+18)%12-6;
+        {[-2,-1,0,1,2].map(pos => {
+          const i = turn + pos;
+          const brandIndex = (index + pos + brands.length) % brands.length;
+          const [name,title] = brands[brandIndex];
           return (
             <button
-              key={i} aria-hidden={Math.abs(pos)>1} data-pos={Math.abs(pos)>1?2:pos} style={{transform:"translateX(-50%) rotate("+((i-turn)*30)+"deg)"}}
+              key={i} aria-hidden={Math.abs(pos)>1} data-pos={Math.abs(pos)>1?2:pos} style={{transform:"translateX("+(-50+pos*101)+"%) scale("+(pos?0.85:1)+")"}}
               tabIndex={Math.abs(pos)>1 ? -1 : 0}
-              onClick={()=>{if(start.current===-9999){start.current=0;return} if(pos)move(pos);else details(i%4)}}
+              onClick={()=>{if(start.current===-9999){start.current=0;return} if(pos)move(pos);else details(brandIndex)}}
             >
               <Image
                 src={"/studio/" + name + ".webp"}
