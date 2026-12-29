@@ -60,19 +60,19 @@ nav,#place,.glass,#action{display:flex;align-items:center}nav{gap:12px;pointer-e
 .rangeRow span{text-align:right;font-variant-numeric:tabular-nums}
 #guideText{font-size:14px;line-height:1.76;font-weight:500;margin:15px 0}
 @media (pointer:coarse),(max-width:740px){:root{--o:max(13px,env(safe-area-inset-left));--t:max(14px,env(safe-area-inset-top));--b:max(16px,env(safe-area-inset-bottom));--r:max(13px,env(safe-area-inset-right))}
-#controls{display:none}#cameraToggle,#brief{display:flex}#stick{display:grid}nav{gap:8px}.icon{width:39px;height:39px;border-radius:11px;padding:7px}#place{min-height:39px;border-radius:11px;gap:6px;padding:6px 8px;max-width:54vw}#place svg{width:21px;height:21px}#place b{font-size:14px}#room{font-size:13px;padding-left:7px}
+#controls{display:none}#cameraToggle,#brief{display:flex}#stick{display:grid}nav{gap:8px}.icon{width:39px;height:39px;border-radius:11px;padding:7px}#place{min-height:39px;border-radius:11px;gap:6px;padding:6px 8px;max-width:54vw}#place #floor-mark{width:24px;height:24px}#place b{font-size:14px}#room{font-size:13px;padding-left:7px}
 #action{left:auto;right:var(--r);translate:0 0;bottom:calc(var(--b) + 78px);padding:10px 14px;border-radius:16px;max-width:50vw;white-space:normal}#action b{font-size:14px}#action span{display:none}
 #brief,#walkbar{top:calc(var(--t) + 54px)}#dialogue{bottom:calc(var(--b) + 14px)}
 #destList button{font-size:12px;gap:5px;padding:9px 6px}.pin{font-size:11px;width:21px;height:21px}#sheet{padding:15px}
 }
 @media (max-height:520px){#stick{width:109px;height:109px;bottom:var(--b)}#nub{scale:.86}#brief{display:none}#atlas{width:65%;margin:auto}#controls{display:none}#action{bottom:calc(var(--b) + 61px)}}
-@media(max-width:360px){.icon{width:34px;height:34px}#place{min-height:34px}#place svg{display:none}#stick{width:104px;height:104px;left:var(--o)}#room{font-size:12px}}
+@media(max-width:360px){.icon{width:34px;height:34px}#place{min-height:34px}#place #floor-mark{width:21px;height:21px}#stick{width:104px;height:104px;left:var(--o)}#room{font-size:12px}}
 
 :root{--navy:#272827;--gold:#f8bc56;--shadow:0 3px 16px #1917101c}
 body,#loading{background:#1e1f1d;font-weight:450}
 .glass,.icon,#controls,#action{background:#171916a8;backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);color:#fff;outline:none;border:1px solid #ffffff35;box-shadow:var(--shadow)}
 #place,#controls,#dialogue,#walkbar,#brief,#action{border-radius:32px}
-#place{padding-inline:14px}#place svg{width:21px}#place b{font:600 14px Arial;letter-spacing:.1em;color:white}
+#place{padding-inline:14px}#floor-mark{display:block;flex:none;width:28px;height:28px;border-radius:50%;background:#fffcf3}#place b{font:600 14px Arial;letter-spacing:.1em;color:white}
 #room{font-size:14px;font-weight:450;padding:3px 4px 3px 12px}
 .icon{border-radius:50%;max-height:44px;max-width:44px;padding:10px}
 .icon svg{stroke-width:2}
@@ -227,12 +227,12 @@ const dsSource=["M2.47362 94.4597C2.39896 96.7364 2.63989 98.9877 3.1645 101.159
 const dsMarks=dsSource.map(d=>new Path2D(d));
 function drawMarkPaths(c,start,end,fill){
  c.fillStyle=fill;
- // Keep the thin print legible on the two small textile decals at walking distance.
- const onFabric=c.canvas.dataset?.medium==='cloth';
- if(onFabric){c.strokeStyle=fill;c.lineWidth=.97;c.lineJoin='round'}
+ // Preserve the fine ends of the original paths at small sizes.
+ const outline = c.canvas.id==='floor-mark' ? 1.8 : c.canvas.dataset?.medium==='cloth' ? .97 : 0;
+ if(outline){c.strokeStyle=fill;c.lineWidth=outline;c.lineJoin='round'}
  for(let j=start;j<end;j++){
    c.fill(dsMarks[j],'evenodd');
-   if(onFabric)c.stroke(dsMarks[j])
+   if(outline)c.stroke(dsMarks[j])
  }
 }
 function markInks(c){
@@ -260,7 +260,7 @@ earlySkip.onclick=()=>{
 };
 </script>
 <header>
-<div class="glass" id="place"><svg viewBox="0 0 32 32" width="29" height="29"><path fill="#ffb032" stroke="#ffcc67" stroke-width="1" stroke-linejoin="round" fill-rule="evenodd" d="M16 3 31 28H1ZM16 12 9 24h14Z"/></svg><b>13F</b><span id="room"></span></div>
+<div class="glass" id="place"><canvas id="floor-mark" width="112" height="112" role="img" aria-label="DELTA SPACE"></canvas><b>13F</b><span id="room"></span></div>
 <nav>
 <button class="icon" id="audio"><svg viewBox="0 0 32 32"><path fill="currentColor" d="M4 12h5l7-6v20l-7-6H4Z"/><path class="waves" d="M20 10q5 6 0 12m4-15q8 9 0 18"/><path class="cross" d="m21 12 7 8m0-8-7 8"/></svg></button>
 <button class="icon" id="guide"><svg viewBox="0 0 32 32"><path d="m3 8 8-3 10 4 8-3v18l-8 3-10-4-8 3Z" fill="#5986aa"/><path d="m11 5v18m10-14v18M4 21l9-7 9 5 6-6" opacity=".76"/><path fill="#ffb432" stroke="#172344" d="M19 16s-6-6-6-10a6 6 0 0 1 12 0c0 4-6 10-6 10Z"/><circle cx="19" cy="6" r="2.25" fill="#2e3864" stroke="none"/></svg></button>
@@ -515,6 +515,7 @@ THREE.RoundedBoxGeometry = RoundedBoxGeometry;
 </script>
 <script>
 'use strict';
+dsEmblem(document.getElementById('floor-mark').getContext('2d'),56,56,86);
 construction.step(21);
 const T=THREE, PI=Math.PI,H=PI/2,TAU=PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),lerp=(a,b,t)=>a+(b-a)*t;
 const $=id=>document.getElementById(id),scene=new T.Scene(),camera=new T.PerspectiveCamera(64,1,.055,175),renderer=new T.WebGLRenderer({canvas:$('view'),antialias:true,alpha:false,powerPreference:'high-performance'});

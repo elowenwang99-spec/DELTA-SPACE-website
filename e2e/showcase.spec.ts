@@ -65,6 +65,8 @@ for (const width of [1440, 390])
     await expect(page.locator('body')).not.toHaveClass(/arriving/);
     await expect(page.locator('#room')).toHaveText('前台');
     await expect(page.locator('#action')).toBeHidden();
+    await expect(page.locator('#place canvas[aria-label="DELTA SPACE"]')).toBeVisible();
+    await expect(page.locator('#place svg')).toHaveCount(0);
     await expect(page.locator('#construction')).toHaveJSProperty('tagName', 'CANVAS');
     await expect(page.locator('#loading img, #loading .caption')).toHaveCount(0);
     await expect(page.locator('#loading [role="progressbar"], #builder')).toHaveCount(0);
