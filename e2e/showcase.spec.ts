@@ -43,4 +43,7 @@ test('品牌手册与空间使用',async({page})=>{
  await page.keyboard.press("Escape");
  await page.getByRole('button',{name:'常态化活动'}).click();
  await expect(page.getByText('爆米花客厅',{exact:true})).toBeVisible();
+ await expect(page.locator(".regular .ip-art img")).toHaveCount(3);
+ await page.locator(".regular .ip-art").last().click();
+ await expect(page.locator("dialog img")).toHaveAttribute("src",/regular-bites.png/);
 });

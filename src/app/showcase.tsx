@@ -27,6 +27,7 @@ const collections = [
     ["DELTA BITES · 内邀","小范围闭门研讨","没有固定的主讲人，也没有台上台下。大家围绕同一个问题，交流各自的观察与判断。"]
   ]
 ] as const;
+const posters = ['/studio/regular-bar','/studio/regular-popcorn','/studio/regular-bites'];
 const ipArt = ['/studio/ip-research.png','/studio/ip-play.png','/studio/ip-partners.png'];
 const nav = [
   ["home", "首页"],
@@ -390,8 +391,8 @@ export default function Showcase({
         "events",
         <>
           <div className="series-tabs">{collections[0].map((name,i)=><button key={name} aria-pressed={collection===i} onClick={()=>choose(i)}>{name}</button>)}</div>
-          {collection ? <div className="series-text">{collections[collection===1?1:2].map(([name,tag,text],i)=><article key={name}>
-              {collection===1 && <button className="ip-art" aria-label={'放大查看'+name} onClick={()=>open(<><Image className="ip-full" unoptimized src={ipArt[i]} alt={name} width={619} height={263}/><h3>{name}</h3><p>{text}</p></>)}>
+          {collection ? <div className={collection===2?"series-text regular":"series-text"}>{collections[collection===1?1:2].map(([name,tag,text],i)=><article key={name}>
+              {collection===2 ? <button className="ip-art" aria-label={"放大查看"+name} onClick={()=>open(<><Image className="poster-full" unoptimized src={posters[i]+".png"} alt={name} width={i===2?2400:2000} height={i===2?3200:2438}/><h3>{name}</h3><p>{text}</p></>)}><Image unoptimized src={posters[i]+".webp"} width={i===2?675:738} height={900} alt={name}/></button> : <button className="ip-art" aria-label={'放大查看'+name} onClick={()=>open(<><Image className="ip-full" unoptimized src={ipArt[i]} alt={name} width={619} height={263}/><h3>{name}</h3><p>{text}</p></>)}>
                 <Image unoptimized src={ipArt[i]} width={619} height={263} alt={name} />
               </button>}
               <small>0{i+1}　/　{tag}</small><h3>{name}</h3><p>{text}</p></article>)}</div> : (

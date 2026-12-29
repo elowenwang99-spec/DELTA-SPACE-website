@@ -1060,3 +1060,8 @@ html:has(.ds dialog[open]) {
 .ds .ip-art img,.ds dialog img.ip-full{display:block;width:100%;max-width:none;height:auto;aspect-ratio:619/263;object-fit:contain}
 @media(prefers-reduced-motion:no-preference){.ip-art img{transition:transform .45s ease}.ip-art:hover img{transform:scale(1.03)}}
 @media(max-width:760px){.series-text article:has(.ip-art){display:grid;grid-template-columns:38% 1fr;gap:4px 14px;align-items:center;padding:1.8vh 0}.ds .ip-art{grid-row:1/3;margin:0}.ip-art~p{grid-column:1/-1}.series-text .ip-art~h3{margin:0}}
+.ds .regular .ip-art{width:fit-content;max-width:100%;margin:0 auto 2vh}
+.ds .regular .ip-art img{width:auto;max-width:100%;height:clamp(155px,31svh,420px);aspect-ratio:auto}
+.ds dialog img.poster-full{width:auto;max-width:100%;height:auto;max-height:70svh}
+@media(min-width:761px){.regular article{text-align:center}.series-text.regular h3{margin:.45em 0;font-size:1.2em}.series-text.regular p{font-size:.9em;line-height:1.6}}
+@media(max-width:760px){.series-text.regular article:has(.ip-art){grid-template-columns:31% 1fr;align-content:center}.ds .regular .ip-art{grid-row:1/4;margin:0}.ds .regular .ip-art img{height:auto;width:100%}.regular .ip-art~p{grid-column:2;font-size:.9em;line-height:1.5}.regular .ip-art~h3{font-size:1.1em}}
