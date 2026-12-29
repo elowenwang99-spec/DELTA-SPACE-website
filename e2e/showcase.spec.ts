@@ -283,7 +283,7 @@ test('手机上的光带只做局部变化，减少动态效果时保持静止',
   expect(await sky.boundingBox()).toEqual(box);
 });
 
-test('引擎还在下载时就能看到二维蓝图并跳过入场', async ({ page }) => {
+test('下载导览时只显示蓝图和背景，完成后自动进入', async ({ page }) => {
   let resume!: () => void;
   const download = new Promise<void>((resolve) => { resume = resolve; });
   await page.route('**/tour/assets/three.min.js', async (route) => {
@@ -313,13 +313,31 @@ test('引擎还在下载时就能看到二维蓝图并跳过入场', async ({ pa
       }
       return warm && blue;
     })).toBe(true);
-    await page.getByRole('button', { name: /跳过动画/ }).click();
-    await expect(page.locator('#arrival-skip')).toBeDisabled();
+    await expect(page.locator('#loading button')).toHaveCount(0);
   } finally {
     resume();
   }
   await expect(page.locator('#loading')).toBeHidden({ timeout: 30000 });
   await expect(page.locator('#room')).toHaveText('前台');
+});
+
+test('DS 模拟器使用共享蓝图，自动进入换装页，保留访客外观', async ({ page }) => {
+  const worker = page.waitForEvent('worker', {
+    predicate: (w) => w.url().endsWith('/tour/blueprint.js'),
+  });
+  await page.goto('/simulator/index.html', { waitUntil: 'commit' });
+  await expect(page.locator('#ds-construction')).toBeVisible();
+  await expect(page.locator('#ds-arrival button')).toHaveCount(0);
+  await worker;
+  await expect(page.locator('#dresser[open]')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('#ds-arrival')).toHaveCount(0);
+  await page.locator('#wearFit').click();
+  await expect(page.locator('#dresser')).toBeHidden();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await expect(page.locator('#ds-arrival')).toHaveCount(0);
+  await expect(page.locator('#dresser')).toBeHidden();
+  await expect(page.locator('#tag')).toBeVisible();
 });
 
 test('3D 导览在减少动态效果模式下直接进入', async ({ page }) => {

@@ -396,6 +396,8 @@
       else update(data);
     };
   } else {
+    // The simulator and tour share this script from different page directories.
+    const workerUrl = document.currentScript.src;
     window.createBlueprint = (canvas, still, emblem) => {
       let worker,
         update,
@@ -433,7 +435,7 @@
             poster.height = 117;
             renderBlueprint(poster, plan, plan);
             canvas.style.backgroundImage = 'url(' + poster.toDataURL() + ')';
-            worker = new Worker('blueprint.js');
+            worker = new Worker(workerUrl);
             worker.onmessage = settle;
             worker.onerror = (e) => {
               e.preventDefault();
