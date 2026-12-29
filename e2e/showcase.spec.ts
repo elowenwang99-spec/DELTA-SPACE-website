@@ -63,7 +63,11 @@ for (const width of [1440, 390])
     await expect(page.locator('#view')).toBeVisible();
     await expect(page.locator('#loading')).toBeHidden({ timeout: 30000 });
     await expect(page.locator('body')).not.toHaveClass(/arriving/);
-    await expect(page.locator('#arrival-logo')).toHaveAttribute('src', /studio\/logo.svg$/);
+    await expect(page.locator('#room')).toHaveText('前台');
+    await expect(page.locator('#action')).toBeHidden();
+    await expect(page.locator('#construction')).toHaveJSProperty('tagName', 'CANVAS');
+    await expect(page.locator('#loading img, #loading .caption')).toHaveCount(0);
+    await expect(page.locator('#loading [role="progressbar"], #builder')).toHaveCount(0);
     await page.getByRole('link', { name: /返回关于空间/ }).click();
     await expect(page.locator('#space')).toBeInViewport({ ratio: 0.95 });
     await page.getByRole('link', { name: '活动', exact: true }).click();
@@ -273,12 +277,51 @@ test('手机上的光带只做局部变化，减少动态效果时保持静止',
   expect(await sky.boundingBox()).toEqual(box);
 });
 
+test('引擎还在下载时就能看到二维蓝图并跳过入场', async ({ page }) => {
+  let resume!: () => void;
+  const download = new Promise<void>((resolve) => { resume = resolve; });
+  await page.route('**/tour/assets/three.min.js', async (route) => {
+    await download;
+    await route.continue();
+  });
+  await page.goto('/tour/index.html', { waitUntil: 'commit' });
+  const strip = page.locator('#construction');
+  try {
+    await expect(strip).toBeVisible();
+    await expect(page.locator('#loading img, #loading .caption')).toHaveCount(0);
+    await expect(strip).toHaveAccessibleName(/路演厅/);
+    // A rendered canvas must contain both the blueprint and a coloured section.
+    await expect.poll(() => strip.evaluate((el: HTMLCanvasElement) => {
+      const copy = document.createElement('canvas');
+      copy.width = 120;
+      copy.height = 30;
+      const ctx = copy.getContext('2d')!;
+      ctx.drawImage(el, 0, 0, 120, 30);
+      const data = ctx.getImageData(0, 15, 120, 6).data;
+      let warm = false;
+      let blue = false;
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i] > data[i + 2] + 45) warm = true;
+        if (data[i + 2] > data[i] + 30) blue = true;
+      }
+      return warm && blue;
+    })).toBe(true);
+    await page.getByRole('button', { name: /跳过动画/ }).click();
+    await expect(page.locator('#arrival-skip')).toBeDisabled();
+  } finally {
+    resume();
+  }
+  await expect(page.locator('#loading')).toBeHidden({ timeout: 30000 });
+  await expect(page.locator('#room')).toHaveText('前台');
+});
+
 test('3D 导览在减少动态效果模式下直接进入', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/tour/index.html');
   await expect(page.locator('#loading')).toBeHidden({ timeout: 30000 });
   await expect(page.locator('body')).not.toHaveClass(/arriving/);
   await expect(page.locator('#place')).toBeVisible();
+  await expect(page.locator('#room')).toHaveText('前台');
 });
 
 test('导览保留手册原图与三角饭团完整海报', async ({ page }) => {

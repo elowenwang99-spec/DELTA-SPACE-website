@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#172445">
+<link rel="icon" type="image/svg+xml" href="../studio/logo.svg">
+<link rel="preload" href="blueprint.js" as="script" fetchpriority="high">
 <link rel="preload" href="assets/three.min.js" as="script" fetchpriority="high">
 <link rel="preload" href="assets/floor.png" as="image" crossorigin>
 <link rel="preload" href="assets/volume.png" as="image" crossorigin>
@@ -16,7 +18,7 @@ button,input{font:inherit;color:inherit;border:none;cursor:pointer;touch-action:
 #view,#loading,#dim{display:flex;position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 #view{cursor:default}body.aiming #view{cursor:none}body.outside #view{cursor:grab}body.outside #view:active{cursor:grabbing}
 #loading{background:linear-gradient(150deg,#141f41,#384b7d);align-items:center;justify-content:center;gap:18px;z-index:8;flex-direction:column;padding:24px}
-#loading strong{font-size:24px;letter-spacing:3px}#loading div{color:#ffbf55}#loading span{background:var(--gold);height:3px;animation:load 1.4s infinite alternate;width:122px;border-radius:8px}@keyframes load{from{transform:scaleX(.1)}}
+#loading strong{font-size:24px;letter-spacing:3px}
 header{position:fixed;display:flex;align-items:flex-start;justify-content:space-between;left:var(--o);right:var(--r);top:var(--t);pointer-events:none;gap:8px}
 nav,#place,.glass,#action{display:flex;align-items:center}nav{gap:12px;pointer-events:auto}.glass,.icon{color:#fffdf6;background:linear-gradient(120deg,#273761f5,#192341f0);box-shadow:var(--shadow);border:2px solid #fffcf0;outline:2px solid #162448}
 .icon{width:48px;height:48px;padding:10px;border-radius:14px;box-shadow:inset 0 0 0 2px #54628b,var(--shadow)}
@@ -159,102 +161,52 @@ body.outside>*:not(#view):not(#orbitBar){display:none!important}
 body:has(#dim:not([hidden])) #site-return{visibility:hidden}
 @media(pointer:coarse),(max-width:740px){#site-return{top:calc(var(--t) + 49px);min-height:34px;font-size:12px}#brief{top:calc(var(--t) + 92px)}}
 
-/* Two panes meet over the exact centre of the model's sliding entrance. */
+/* Keep the entry artwork flat while the tour prepares its first frame. */
 #loading {
-  background: transparent;
-  color: #faf9fc;
-  overflow: hidden;
-  isolation: isolate;
-  font-weight: 400;
-}
-#loading::before, #loading::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0 50% 0 0;
+  color:#f9f9fc;
   background:
-    radial-gradient(ellipse 110% 70% at 100% 50%, #15203e70, transparent 80%),
-    radial-gradient(ellipse 110% 46% at 0 108%, #c354244d, transparent 95%), #090810;
+    radial-gradient(ellipse 52% 46% at 50% 51%,#1a2b4f78,transparent),
+    radial-gradient(ellipse 67% 68% at 7% 118%,#b0582e44,transparent),
+    radial-gradient(ellipse 72% 70% at 93% 114%,#225caa5c,transparent),
+    #090a13;
+  overflow:hidden;
+  font-weight:400;
+  padding:0;
+  gap:0;
 }
-#loading::after {
-  inset: 0 0 0 50%;
-  background:
-    radial-gradient(ellipse 110% 70% at 0 50%, #15203e70, transparent 80%),
-    radial-gradient(ellipse 120% 60% at 100% 100%, #18498b75, transparent 95%), #090810;
-}
-#arrival-logo {
+#construction {
   display:block;
-  width:clamp(232px,36vmax,590px);
-  max-width:76vw;
+  width:min(92vw,100svh,860px);
+  background-size:100% 100%;
+  /* Centre the strip itself, leaving room above it for the counter. */
+  transform:translateY(-11.54%);
   height:auto;
-  animation: arrival-mark .67s cubic-bezier(.2,.7,.1,1) backwards;
-}
-#loading .arrival-floor {
-  font: 450 clamp(11px,1vw,15px)/1.5 'Segoe UI','Microsoft YaHei',sans-serif;
-  color:#dfdfeb;
-  letter-spacing:.22em;
-  padding-left:.22em;
-}
-#loading .arrival-floor b {font-weight:500;color:#ffb679;margin-right:1em}
-#loading .arrival-line {
-  position:absolute;
-  width:2px;
-  height:100%;
-  inset:0 auto 0 calc(50% - 1px);
-  background:linear-gradient(#4596ff33,#97d4ff 26%,white 49%,#ffc291 74%,#fe773b33);
-  box-shadow:0 0 16px 2px #9bbdf86e,0 0 44px 3px #ffaf754c;
-  opacity:0;
+  flex:none;
+  pointer-events:none;
 }
 #arrival-skip {
   position:absolute;
-  right:max(24px,env(safe-area-inset-right));
-  bottom:max(24px,env(safe-area-inset-bottom));
-  padding:12px 17px;
-  min-height:44px;
-  border-radius:24px;
-  border:1px solid #ffffff50;
-  color:white;
-  font-size:13px;
-  font-weight:400;
-  background:#0d0e1670;
+  right:max(2.5vw,18px,env(safe-area-inset-right));
+  bottom:max(3vh,14px,env(safe-area-inset-bottom));
+  padding:11px 9px;min-height:44px;
+  color:#cacbd5;font-size:13px;font-weight:400;letter-spacing:.05em;
+  background:transparent;border:1px solid transparent;border-radius:9px;
 }
-#arrival-skip:focus-visible {outline:2px solid #ffb679;outline-offset:2px}
-#arrival-skip:disabled {cursor:wait;border-color:transparent}
-#arrival-status {
-  position:absolute;
-  top:75%;
-  font:400 13px/1.6 'Segoe UI','Microsoft YaHei',sans-serif;
-  color:#cbcbd8;
-  letter-spacing:.14em;
-}
-#arrival-status::before {
-  content:'';
-  display:block;
-  height:1px;
-  margin-bottom:12px;
-  background:linear-gradient(90deg,transparent,#8ebfff,#ffb679,transparent) 100% 0 / 200% 100%;
-  animation:arrival-light 1.6s ease-in-out infinite alternate;
-}
-@keyframes arrival-light {to{background-position:0 0}}
-#loading.opening #arrival-status {display:none}
+#arrival-skip:is(:hover,:focus-visible){color:white;border-color:#ffffff57}
+#arrival-skip:disabled {cursor:wait;color:#a0a0ae}
 body.arriving > :not(#view,#loading,script) {visibility:hidden;pointer-events:none}
-#loading.opening #arrival-logo, #loading.opening .arrival-floor {
-  transition: opacity .38s ease, transform .55s ease;
+#loading.opening {
   opacity:0;
-  transform:scale(1.065);
+  transition:opacity .68s ease;
+  pointer-events:none;
 }
-#loading.opening .arrival-line {animation: arrival-seam .86s .05s cubic-bezier(.62,.08,.23,1) both}
-#loading.opening::before, #loading.opening::after {
-  transition:transform 1s .51s cubic-bezier(.72,.02,.16,1);
-  transform:translate3d(-101%,0,0);
-  box-shadow:10px 0 40px 0 #ffe2b944;
+#loading.opening #arrival-skip {opacity:0}
+@media(prefers-reduced-motion:no-preference) {
+  body.arrived :is(header,#controls,#site-return,#cameraToggle,#stick,#brief){animation:arrive-ui .52s ease-out backwards}
+  @keyframes arrive-ui {from{opacity:0}}
 }
-#loading.opening::after {transform:translate3d(101%,0,0);box-shadow:-10px 0 40px 0 #bcdcff44}
-@keyframes arrival-mark {from {opacity:0;transform:scale(.93);clip-path:inset(0 49%)} to{opacity:1;transform:scale(1);clip-path:inset(0)}}
-@keyframes arrival-seam {0%{transform:scaleY(0);opacity:0} 52%,68%{transform:scaleY(1);opacity:1}100%{opacity:0}}
-@media (prefers-reduced-motion:reduce) {
-  #arrival-logo,#loading.opening .arrival-line,#arrival-status::before {animation:none}
-  #loading.opening::before,#loading.opening::after {transition:none}
+@media(prefers-reduced-motion:reduce) {
+  #loading.opening{transition:none}
 }
 </style></head>
 <body class="arriving">
@@ -264,21 +216,47 @@ document.getElementById('site-return').textContent=document.pointerLockElement?'
 })</script>
 <canvas id="view" aria-label="DELTA SPACE 13F"></canvas>
 <div id="loading" role="region" aria-label="进入 DELTA SPACE">
-  <img id="arrival-logo" src="../studio/logo.svg" width="811" height="318" alt="DELTA SPACE" fetchpriority="high">
-  <div class="arrival-floor"><b>13F</b>空间导览</div>
-  <i aria-hidden="true" class="arrival-line"></i>
-  <span id="arrival-status" role="status" hidden>正在载入空间</span>
+  <canvas id="construction" width="1470" height="351" role="img" aria-label="路演厅、前台和工位从蓝图逐步上色"></canvas>
   <button id="arrival-skip" type="button">跳过动画　→</button>
 </div>
+<script src="blueprint.js"></script>
 <script>
-// The engine can still be downloading when the visitor presses Skip.
-const earlySkip = document.getElementById('arrival-skip');
-const loadStatus = document.getElementById('arrival-status');
-setTimeout(()=>{loadStatus.hidden=false},2200);
-earlySkip.onclick=function(){
-  this.disabled=true;
-  this.textContent='载入后直接进入';
-  loadStatus.hidden=false;
+// Original DELTA SPACE mark in its 425 x 121 design grid.
+// Keep single-line signs, stacked glass lettering and full lockups distinct.
+const dsSource=["M2.47362 94.4597C2.39896 96.7364 2.63989 98.9877 3.1645 101.159C5.52094 110.912 13.6008 119.051 24.5108 120.621C25.76 120.8 27.0464 120.894 28.3655 120.894H38.0371H55.3781H55.6005C56.06 120.84 56.4162 120.453 56.4162 119.984C56.4162 119.521 56.069 119.138 55.6181 119.076C55.5389 119.075 55.4596 119.074 55.3805 119.073C51.5928 119.028 47.8631 118.744 44.206 118.237C43.124 118.087 42.0483 117.917 40.9794 117.728C33.3773 116.385 26.1157 114.069 19.3306 110.917C17.8781 110.242 16.4473 109.528 15.0398 108.778C9.4725 105.445 5.04541 100.437 2.47362 94.4597Z", "M64.2194 0C61.0456 0 57.9904 0.50252 55.1308 1.43152C47.7323 3.8351 41.6428 9.09347 38.1945 15.8893C37.7811 16.8564 37.3581 17.8185 36.9257 18.7755C34.1588 24.8995 31.0062 30.8156 27.4984 36.4938C25.6544 39.4787 23.7123 42.3979 21.6764 45.2469C17.8955 50.538 13.7914 55.5871 9.39251 60.3661C8.69849 61.1201 7.99716 61.8674 7.28857 62.6078C2.73983 67.9617 0 74.8692 0 82.4097C0 86.6859 0.88113 90.7585 2.47362 94.4597C2.60481 90.4586 3.71069 86.3792 5.96453 82.5184L23.4552 52.556L26.4921 47.3537L32.7727 36.5947L35.3247 32.2229L41.8077 21.1172H41.8034C49.4139 8.0804 65.7495 5.00842 77.472 11.9013C78.1241 12.2847 78.762 12.699 79.3832 13.1442C84.2238 16.3729 88.7555 20.0198 92.9256 24.0326C104.98 35.6325 114.011 50.2895 118.74 66.7379C113.062 44.5528 101.36 24.7412 85.4573 9.10509C84.82 8.47851 84.176 7.85863 83.5253 7.24557C78.3883 2.73755 71.6271 0 64.2194 0Z", "M124.869 102.562L124.863 102.584L124.851 102.621C124.855 102.607 124.859 102.594 124.864 102.58C124.865 102.574 124.867 102.568 124.869 102.562Z", "M124.972 102.213C125.004 102.05 125.021 101.881 125.021 101.708C125.021 100.327 123.94 99.1964 122.569 99.0986C122.506 99.0941 122.441 99.0918 122.376 99.0918C122.34 99.0918 122.303 99.0926 122.267 99.094C121.256 99.1347 120.391 99.7367 119.983 100.593C119.95 100.672 119.918 100.75 119.885 100.828C116.011 110.001 108.023 117.05 98.2021 119.721C98.1338 119.739 98.0654 119.758 97.9969 119.776C97.7966 119.871 97.6582 120.073 97.6582 120.307C97.6582 120.628 97.9185 120.89 98.2418 120.895H98.2645H100.049C108.912 120.895 116.295 116.672 120.882 110.482C121.299 109.918 121.694 109.339 122.064 108.745C123.243 106.852 124.177 104.81 124.835 102.675C124.894 102.527 124.94 102.373 124.972 102.213Z", "M73.4709 33.4512H105.667C107.844 33.4512 109.609 35.2162 109.609 37.3935V55.1342C109.609 57.3116 107.844 59.0766 105.667 59.0766H73.4709H70.1855V55.7913L70.1855 36.7365V33.4512H73.4709ZM105.01 36.7365C105.736 36.7365 106.324 37.3248 106.324 38.0506V54.4772C106.324 55.2029 105.736 55.7913 105.01 55.7913H73.4709V36.7365L105.01 36.7365Z", "M188.459 33.4512H153.635C151.094 33.4512 149.035 35.5104 149.035 38.0506V44.6212V47.9065L149.035 55.1342C149.035 57.3115 150.8 59.0766 152.978 59.0766H188.459V55.7913H153.635C152.909 55.7913 152.321 55.2029 152.321 54.4772L152.321 49.2207C152.321 48.4949 152.909 47.9065 153.635 47.9065H188.459V44.6212H153.635C152.909 44.6212 152.321 44.0329 152.321 43.3071L152.321 38.0506C152.321 37.3248 152.909 36.7365 153.635 36.7365H188.459V33.4512Z", "M232.48 55.7913C231.755 55.7913 231.166 55.2029 231.166 54.4772V33.4512H227.881L227.881 55.1342C227.881 57.3116 229.646 59.0766 231.823 59.0766H267.14V55.7913L232.48 55.7913Z", "M346.152 33.4512H306.729V36.7365H323.484C324.209 36.7365 324.798 37.3248 324.798 38.0506L324.798 59.0766H328.083V38.0506C328.083 37.3248 328.671 36.7365 329.397 36.7365H346.152V33.4512Z", "M385.576 59.0407L385.629 59.0766H389.525L404.164 37.5472C404.685 36.7802 405.816 36.7802 406.337 37.5472L420.977 59.0766H424.872L424.925 59.0407L408.698 35.1768C407.964 34.0973 406.744 33.4512 405.438 33.4512H405.063C403.758 33.4512 402.537 34.0973 401.803 35.1768L385.576 59.0407Z", "M227.881 104.048L227.934 104.084H231.829L246.469 82.555C246.99 81.788 248.12 81.788 248.642 82.555L263.281 104.084H267.177L267.23 104.048L251.003 80.1846C250.269 79.1051 249.048 78.459 247.743 78.459H247.368C246.062 78.459 244.841 79.1051 244.107 80.1846L227.881 104.048Z", "M109.609 78.459H74.1279C71.9506 78.459 70.1855 80.224 70.1855 82.4014V88.972C70.1855 91.1493 71.9506 92.9144 74.1279 92.9144H105.01C105.736 92.9144 106.324 93.5027 106.324 94.2285V99.485C106.324 100.211 105.736 100.799 105.01 100.799H70.1855V104.084H105.667C107.844 104.084 109.609 102.319 109.609 100.142V93.5714C109.609 91.3941 107.844 89.629 105.667 89.629H74.785C74.0592 89.629 73.4709 89.0407 73.4709 88.3149L73.4709 83.0584C73.4709 82.3327 74.0592 81.7443 74.785 81.7443H109.609V78.459Z", "M389.464 78.4587C391.417 78.4587 393.093 79.8795 393.406 81.7441H385.576C385.889 79.8795 387.51 78.4587 389.464 78.4587Z", "M421.112 78.457C423.066 78.457 424.687 79.8778 425 81.7423L417.279 81.7441C417.592 79.8795 419.159 78.457 421.112 78.457Z", "M389.464 78.4587L421.167 78.457V81.7423L389.464 81.7441V78.4587Z", "M389.464 89.6326C391.417 89.6326 393.093 91.0534 393.406 92.9179H385.576C385.889 91.0534 387.51 89.6326 389.464 89.6326Z", "M421.112 89.6309C423.066 89.6309 424.687 91.0516 425 92.9162L417.279 92.9179C417.592 91.0534 419.159 89.6309 421.112 89.6309Z", "M389.464 89.6326L421.167 89.6309V92.9162L389.464 92.9179V89.6326Z", "M389.464 100.802C391.417 100.802 393.093 102.223 393.406 104.088H385.576C385.889 102.223 387.51 100.802 389.464 100.802Z", "M421.112 100.801C423.066 100.801 424.687 102.222 425 104.086L417.279 104.088C417.592 102.223 419.159 100.801 421.112 100.801Z", "M389.464 100.802L421.167 100.801V104.086L389.464 104.088V100.802Z", "M346.152 78.459H310.671C308.494 78.459 306.729 80.224 306.729 82.4014V100.142C306.729 102.319 308.494 104.084 310.671 104.084H346.152V100.799H311.328C310.602 100.799 310.014 100.211 310.014 99.485L310.014 83.0584C310.014 82.3327 310.602 81.7443 311.328 81.7443H346.152V78.459Z", "M149.035 78.2949H184.517C186.694 78.2949 188.459 80.06 188.459 82.2373V88.9722C188.459 91.1495 186.694 92.9146 184.517 92.9146H152.485L152.485 104.085H149.035V89.465H183.695C184.421 89.465 185.009 88.8766 185.009 88.1509V83.0586C185.009 82.3329 184.421 81.7445 183.695 81.7445H149.035V78.2949Z"];
+const dsMarks=dsSource.map(d=>new Path2D(d));
+function drawMarkPaths(c,start,end,fill){
+ c.fillStyle=fill;
+ // Keep the thin print legible on the two small textile decals at walking distance.
+ const onFabric=c.canvas.dataset?.medium==='cloth';
+ if(onFabric){c.strokeStyle=fill;c.lineWidth=.97;c.lineJoin='round'}
+ for(let j=start;j<end;j++){
+   c.fill(dsMarks[j],'evenodd');
+   if(onFabric)c.stroke(dsMarks[j])
+ }
+}
+function markInks(c){
+ const blue=c.createLinearGradient(97.586,94.1075,17.34,45.65);
+ blue.addColorStop(.37019,'#073884');blue.addColorStop(1,'#2362c4');
+ const red=c.createLinearGradient(123.647,99.34,96.63,119.1);
+ red.addColorStop(0,'#fe6101');red.addColorStop(1,'#ee4e52');
+ return [blue,red]
+}
+function dsEmblem(c,cx,cy,w,mono){
+ c.save();c.translate(cx,cy);c.scale(w/125,w/125);c.translate(-62.5,-60.5);
+ const [blue,red]=markInks(c);
+ drawMarkPaths(c,0,2,mono||blue);drawMarkPaths(c,2,4,mono||red);c.restore()
+}
+const earlySkip=document.getElementById('arrival-skip');
+const reducedMovement=matchMedia('(prefers-reduced-motion: reduce)');
+const stillEntry=reducedMovement.matches||new URLSearchParams(location.search).has('view');
+const construction=window.createBlueprint?.(document.getElementById('construction'),stillEntry,dsEmblem)
+  ?? {done:true,step(){},settle(){}};
+earlySkip.hidden=stillEntry;
+earlySkip.onclick=()=>{
+  construction.settle();
+  earlySkip.disabled=true;
+  earlySkip.textContent='载入后直接进入';
 };
 </script>
 <header>
@@ -537,6 +515,7 @@ THREE.RoundedBoxGeometry = RoundedBoxGeometry;
 </script>
 <script>
 'use strict';
+construction.step(21);
 const T=THREE, PI=Math.PI,H=PI/2,TAU=PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),lerp=(a,b,t)=>a+(b-a)*t;
 const $=id=>document.getElementById(id),scene=new T.Scene(),camera=new T.PerspectiveCamera(64,1,.055,175),renderer=new T.WebGLRenderer({canvas:$('view'),antialias:true,alpha:false,powerPreference:'high-performance'});
 renderer.setClearColor(0xdae6f1);
@@ -593,32 +572,6 @@ function gradient(ctx,w,h,colors,hor=false){const grad=ctx.createLinearGradient(
 function label(ctx,str,x,y,size,color='#fff',align='center',weight=700,font='Arial, "Microsoft YaHei", sans-serif'){ctx.font=weight+' '+size+'px '+font;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(str,x,y)}
 function noise(c,w,h,density=.12){for(let i=0;i<w*h*density;i++){c.fillStyle=rnd()<.5?'rgba(255,255,255,.085)':'rgba(60,25,60,.06)';c.fillRect(rnd()*w,rnd()*h,1+rnd()*3,1)}}
 function poly(c,col,pts){c.fillStyle=col;c.beginPath();pts.forEach(([x,y],i)=>i===0?c.moveTo(x,y):c.lineTo(x,y));c.closePath();c.fill()}
-// Original DELTA SPACE mark in its 425 x 121 design grid.
-// Keep single-line signs, stacked glass lettering and full lockups distinct.
-const dsSource=["M2.47362 94.4597C2.39896 96.7364 2.63989 98.9877 3.1645 101.159C5.52094 110.912 13.6008 119.051 24.5108 120.621C25.76 120.8 27.0464 120.894 28.3655 120.894H38.0371H55.3781H55.6005C56.06 120.84 56.4162 120.453 56.4162 119.984C56.4162 119.521 56.069 119.138 55.6181 119.076C55.5389 119.075 55.4596 119.074 55.3805 119.073C51.5928 119.028 47.8631 118.744 44.206 118.237C43.124 118.087 42.0483 117.917 40.9794 117.728C33.3773 116.385 26.1157 114.069 19.3306 110.917C17.8781 110.242 16.4473 109.528 15.0398 108.778C9.4725 105.445 5.04541 100.437 2.47362 94.4597Z", "M64.2194 0C61.0456 0 57.9904 0.50252 55.1308 1.43152C47.7323 3.8351 41.6428 9.09347 38.1945 15.8893C37.7811 16.8564 37.3581 17.8185 36.9257 18.7755C34.1588 24.8995 31.0062 30.8156 27.4984 36.4938C25.6544 39.4787 23.7123 42.3979 21.6764 45.2469C17.8955 50.538 13.7914 55.5871 9.39251 60.3661C8.69849 61.1201 7.99716 61.8674 7.28857 62.6078C2.73983 67.9617 0 74.8692 0 82.4097C0 86.6859 0.88113 90.7585 2.47362 94.4597C2.60481 90.4586 3.71069 86.3792 5.96453 82.5184L23.4552 52.556L26.4921 47.3537L32.7727 36.5947L35.3247 32.2229L41.8077 21.1172H41.8034C49.4139 8.0804 65.7495 5.00842 77.472 11.9013C78.1241 12.2847 78.762 12.699 79.3832 13.1442C84.2238 16.3729 88.7555 20.0198 92.9256 24.0326C104.98 35.6325 114.011 50.2895 118.74 66.7379C113.062 44.5528 101.36 24.7412 85.4573 9.10509C84.82 8.47851 84.176 7.85863 83.5253 7.24557C78.3883 2.73755 71.6271 0 64.2194 0Z", "M124.869 102.562L124.863 102.584L124.851 102.621C124.855 102.607 124.859 102.594 124.864 102.58C124.865 102.574 124.867 102.568 124.869 102.562Z", "M124.972 102.213C125.004 102.05 125.021 101.881 125.021 101.708C125.021 100.327 123.94 99.1964 122.569 99.0986C122.506 99.0941 122.441 99.0918 122.376 99.0918C122.34 99.0918 122.303 99.0926 122.267 99.094C121.256 99.1347 120.391 99.7367 119.983 100.593C119.95 100.672 119.918 100.75 119.885 100.828C116.011 110.001 108.023 117.05 98.2021 119.721C98.1338 119.739 98.0654 119.758 97.9969 119.776C97.7966 119.871 97.6582 120.073 97.6582 120.307C97.6582 120.628 97.9185 120.89 98.2418 120.895H98.2645H100.049C108.912 120.895 116.295 116.672 120.882 110.482C121.299 109.918 121.694 109.339 122.064 108.745C123.243 106.852 124.177 104.81 124.835 102.675C124.894 102.527 124.94 102.373 124.972 102.213Z", "M73.4709 33.4512H105.667C107.844 33.4512 109.609 35.2162 109.609 37.3935V55.1342C109.609 57.3116 107.844 59.0766 105.667 59.0766H73.4709H70.1855V55.7913L70.1855 36.7365V33.4512H73.4709ZM105.01 36.7365C105.736 36.7365 106.324 37.3248 106.324 38.0506V54.4772C106.324 55.2029 105.736 55.7913 105.01 55.7913H73.4709V36.7365L105.01 36.7365Z", "M188.459 33.4512H153.635C151.094 33.4512 149.035 35.5104 149.035 38.0506V44.6212V47.9065L149.035 55.1342C149.035 57.3115 150.8 59.0766 152.978 59.0766H188.459V55.7913H153.635C152.909 55.7913 152.321 55.2029 152.321 54.4772L152.321 49.2207C152.321 48.4949 152.909 47.9065 153.635 47.9065H188.459V44.6212H153.635C152.909 44.6212 152.321 44.0329 152.321 43.3071L152.321 38.0506C152.321 37.3248 152.909 36.7365 153.635 36.7365H188.459V33.4512Z", "M232.48 55.7913C231.755 55.7913 231.166 55.2029 231.166 54.4772V33.4512H227.881L227.881 55.1342C227.881 57.3116 229.646 59.0766 231.823 59.0766H267.14V55.7913L232.48 55.7913Z", "M346.152 33.4512H306.729V36.7365H323.484C324.209 36.7365 324.798 37.3248 324.798 38.0506L324.798 59.0766H328.083V38.0506C328.083 37.3248 328.671 36.7365 329.397 36.7365H346.152V33.4512Z", "M385.576 59.0407L385.629 59.0766H389.525L404.164 37.5472C404.685 36.7802 405.816 36.7802 406.337 37.5472L420.977 59.0766H424.872L424.925 59.0407L408.698 35.1768C407.964 34.0973 406.744 33.4512 405.438 33.4512H405.063C403.758 33.4512 402.537 34.0973 401.803 35.1768L385.576 59.0407Z", "M227.881 104.048L227.934 104.084H231.829L246.469 82.555C246.99 81.788 248.12 81.788 248.642 82.555L263.281 104.084H267.177L267.23 104.048L251.003 80.1846C250.269 79.1051 249.048 78.459 247.743 78.459H247.368C246.062 78.459 244.841 79.1051 244.107 80.1846L227.881 104.048Z", "M109.609 78.459H74.1279C71.9506 78.459 70.1855 80.224 70.1855 82.4014V88.972C70.1855 91.1493 71.9506 92.9144 74.1279 92.9144H105.01C105.736 92.9144 106.324 93.5027 106.324 94.2285V99.485C106.324 100.211 105.736 100.799 105.01 100.799H70.1855V104.084H105.667C107.844 104.084 109.609 102.319 109.609 100.142V93.5714C109.609 91.3941 107.844 89.629 105.667 89.629H74.785C74.0592 89.629 73.4709 89.0407 73.4709 88.3149L73.4709 83.0584C73.4709 82.3327 74.0592 81.7443 74.785 81.7443H109.609V78.459Z", "M389.464 78.4587C391.417 78.4587 393.093 79.8795 393.406 81.7441H385.576C385.889 79.8795 387.51 78.4587 389.464 78.4587Z", "M421.112 78.457C423.066 78.457 424.687 79.8778 425 81.7423L417.279 81.7441C417.592 79.8795 419.159 78.457 421.112 78.457Z", "M389.464 78.4587L421.167 78.457V81.7423L389.464 81.7441V78.4587Z", "M389.464 89.6326C391.417 89.6326 393.093 91.0534 393.406 92.9179H385.576C385.889 91.0534 387.51 89.6326 389.464 89.6326Z", "M421.112 89.6309C423.066 89.6309 424.687 91.0516 425 92.9162L417.279 92.9179C417.592 91.0534 419.159 89.6309 421.112 89.6309Z", "M389.464 89.6326L421.167 89.6309V92.9162L389.464 92.9179V89.6326Z", "M389.464 100.802C391.417 100.802 393.093 102.223 393.406 104.088H385.576C385.889 102.223 387.51 100.802 389.464 100.802Z", "M421.112 100.801C423.066 100.801 424.687 102.222 425 104.086L417.279 104.088C417.592 102.223 419.159 100.801 421.112 100.801Z", "M389.464 100.802L421.167 100.801V104.086L389.464 104.088V100.802Z", "M346.152 78.459H310.671C308.494 78.459 306.729 80.224 306.729 82.4014V100.142C306.729 102.319 308.494 104.084 310.671 104.084H346.152V100.799H311.328C310.602 100.799 310.014 100.211 310.014 99.485L310.014 83.0584C310.014 82.3327 310.602 81.7443 311.328 81.7443H346.152V78.459Z", "M149.035 78.2949H184.517C186.694 78.2949 188.459 80.06 188.459 82.2373V88.9722C188.459 91.1495 186.694 92.9146 184.517 92.9146H152.485L152.485 104.085H149.035V89.465H183.695C184.421 89.465 185.009 88.8766 185.009 88.1509V83.0586C185.009 82.3329 184.421 81.7445 183.695 81.7445H149.035V78.2949Z"];
-const dsMarks=dsSource.map(d=>new Path2D(d));
-function drawMarkPaths(c,start,end,fill){
- c.fillStyle=fill;
- // Keep the thin print legible on the two small textile decals at walking distance.
- const onFabric=c.canvas.dataset.medium==='cloth';
- if(onFabric){c.strokeStyle=fill;c.lineWidth=.97;c.lineJoin='round'}
- for(let j=start;j<end;j++){
-   c.fill(dsMarks[j],'evenodd');
-   if(onFabric)c.stroke(dsMarks[j])
- }
-}
-function markInks(c){
- const blue=c.createLinearGradient(97.586,94.1075,17.34,45.65);
- blue.addColorStop(.37019,'#073884');blue.addColorStop(1,'#2362c4');
- const red=c.createLinearGradient(123.647,99.34,96.63,119.1);
- red.addColorStop(0,'#fe6101');red.addColorStop(1,'#ee4e52');
- return [blue,red]
-}
-function dsEmblem(c,cx,cy,w){
- c.save();c.translate(cx,cy);c.scale(w/125,w/125);c.translate(-62.5,-60.5);
- const [blue,red]=markInks(c);
- drawMarkPaths(c,0,2,blue);drawMarkPaths(c,2,4,red);c.restore()
-}
 function lockup(c,x,y,w,color='#fff'){
  c.save();c.translate(x-w/2,y);c.scale(w/425,w/425);
  dsEmblem(c,62.5,0,125);c.translate(0,-60.5);
@@ -1249,6 +1202,7 @@ B(-.255,2.874,-5.4,14.14,.246,.079,amber);
 solid(6.506,-4.20,.6,2.4,amber,3.03);
 solid(-6.698,-4.20,.6,2.4,amber,3.03);
 counter();conference();
+construction.step(31);
 // The booth and the first tread meet at this inside corner.
 const bleacherCorner={x:-6.403,z:-8.621};
 windows(-1.175,-11.75,47.85);
@@ -2854,6 +2808,7 @@ function east(taskChair){
 }
 placeReceptionBooth();
 const officeKit=east(workPods());
+construction.step(44);
 // Preserve the material variation of the west wing and the exterior across revisions.
 seed=1176328469;
 
@@ -4152,7 +4107,9 @@ function wing(){
  cabinet(-12.286,30.878,3.437,1.717,.498,PI);
 }
 hall();wing();
+construction.step(56);
 bake(staticRoot,true);
+construction.step(66);
 
 </script>
 <script>
@@ -4552,6 +4509,7 @@ exterior.name='13F / Window scenery';scene.add(exterior);
  }
  root=saved;
  bake(campus);
+ construction.step(76);
  // Keep the distant sky in its own draw call for the cutaway and export.
  campus.userData.datum=grade
 })();
@@ -5132,13 +5090,13 @@ function go(i){
  fitGuide(dest.slice(2),i>=26 ? [.655,.91,.861][i-26] : dest===logoWallStop ? .798 : meeting ? .66 : i===1 ? .855 : i===4 ? .57 : i===18 ? .738 : 0);
  route={dest,path,stuck:0};$('walking').textContent=tr('前往 ','To ')+tr(...dest)
 }
-function updateDoors(dt,entryDt=dt){
+function updateDoors(dt,entryPhase){
  for(const d of doors){
  const close=Math.abs((d.vert?player.x-d.x:player.z-d.z)),gap=Math.abs(d.vert?player.z-d.z:player.x-d.x);
  if(route&&close<1.68&&gap<d.w/2+radius+.08&&(close<.43||route.path.slice(0,4).some(g=>d.vert?(player.x-d.x)*(g.x-d.x)<=0:(player.z-d.z)*(g.z-d.z)<=0)))d.open=true;
  if(!d.open&&d.t>0&&(d.swing?wingSweep(d,player.x,player.z,radius+.012):d.hinge?inCapitalSwing(d,player.x,player.z,radius+.018):close<.34&&gap<d.w/2+.228))d.open=true;
- const step=d===entryDoor?entryDt:dt;
- const old=d.t;d.t=clamp(d.t+step*(d.open?1:-1)*1.59,0,1);
+ const old=d.t;
+ d.t=d===entryDoor && entryPhase!==undefined ? entryPhase : clamp(d.t+dt*(d.open?1:-1)*1.59,0,1);
  if(d.t!==old)for(const {g,home,side,s} of d.panels){
    const f=d.t*d.t*(3-2*d.t);
    if(d.swing)g.rotation.y=-d.swing*d.dir*H*f;
@@ -5329,55 +5287,81 @@ if(Object.prototype.hasOwnProperty.call(roomViews,sharedView)){
  Object.assign(player,{x,z,a,pitch});$('brief').hidden=true;
  if(['photo-board','memories','posters','merch','souvenirs'].includes(sharedView))mouseState('free')
 }
-// Wait for the first rendered frame, including shader compilation, before opening the overlay.
-const arrivalShownAt = performance.now();
+// Finish the blueprint only when the first frame of the tour is ready.
+construction.step(88);
+const arrivalShownAt=performance.now();
 const arrivalLayer = $('loading');
-const reducedMovement = matchMedia('(prefers-reduced-motion: reduce)');
-const entryDoor = doors.find(d => d.x === 0 && d.z === 0 && d.panels.length === 2);
-const lobbyZ = player.z;
-let entryStart = null, entryTime = 0, skipEntry = earlySkip.disabled || !!sharedView || reducedMovement.matches;
+const entryDoor = doors.find(d=>d.x===0 && d.z===0 && d.panels.length===2);
+const entryPath=new T.CatmullRomCurve3([
+  [-.8,5.12],[-.62,4.24],[-.26,2.78],[-.06,1.34],[.026,.27],[.105,-.56]
+].map(([x,z])=>new T.Vector3(x,0,z)));
+const entryPoint=new T.Vector3();
+let entryStart=null, entryTime=0, skipEntry=earlySkip.disabled||!!sharedView||reducedMovement.matches;
+const smooth=t=>t*t*t*(10+t*(6*t-15));
+function entryPose(t){
+  const phase=t*t*(3-2*t);
+  entryPath.getPointAt(phase,entryPoint);
+  player.x=entryPoint.x;
+  player.z=entryPoint.z;
+  const narrow=camera.aspect<.8;
+  const aim=lerp(narrow?.244:.415,.123,smooth(Math.min(1,t/.72)));
+  player.a=lerp(aim,narrow?.266:.193,smooth(clamp((t-.59)/.41,0,1)));
+  player.pitch=lerp(-.04,-.142,smooth(t));
+  const open=clamp((2.69-player.z)/1.81,0,1);
+  entryDoor.open=open>0;
+  return open;
+}
 function finishEntry(){
+  construction.settle();
   arrivalLayer.hidden=true;
   document.body.classList.remove('arriving');
+  if(!skipEntry)document.body.classList.add('arrived');
+  elapsed=0;
   changed=true;
 }
-$('arrival-skip').onclick = () => {
+if(!sharedView)entryPose(skipEntry?1:0);
+$('arrival-skip').onclick=()=>{
   skipEntry=true;
-  if(entryStart!==null) finishEntry();
+  construction.settle();
+  if(entryStart===null){
+    earlySkip.disabled=true;
+    earlySkip.textContent='载入后直接进入';
+  }
 };
-window.addEventListener('keydown', e=>{
-  if(arrivalLayer.hidden || e.metaKey || e.altKey || e.ctrlKey || e.key==='Tab')return;
+window.addEventListener('keydown',e=>{
+  if(arrivalLayer.hidden||e.metaKey||e.altKey||e.ctrlKey||e.key==='Tab')return;
   if(['Escape','Enter',' '].includes(e.key)){
     e.preventDefault();
-    $('arrival-skip').click();
+    earlySkip.click();
+  }else if(enteredScene()&&['KeyW','KeyA','KeyS','KeyD','KeyM'].includes(e.code)){
+    finishEntry();
+    return;
   }
   e.stopImmediatePropagation();
 },true);
-// Pause in background tabs. On slower GPUs the camera and the doors still
-// follow the same visible time, independent of how many frames were drawn.
+function enteredScene(){return !arrivalLayer.hidden && entryTime>1160}
+canvas.addEventListener('pointerdown',()=>{if(enteredScene())finishEntry()},true);
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden)entryStart=null;
 });
 function advanceEntry(t){
-  if(arrivalLayer.hidden || document.hidden)return;
-  if(skipEntry || reducedMovement.matches){finishEntry();return}
-  if(entryStart===null){
-    if(performance.now()-arrivalShownAt < 720)return;
-    entryStart=t;
-    arrivalLayer.classList.add('opening');
+  if(arrivalLayer.hidden||document.hidden)return;
+  if(skipEntry||reducedMovement.matches){
+    const opened=sharedView?undefined:entryPose(1);
+    finishEntry();
+    return opened;
   }
-  const previous=entryTime;
+  if(!construction.done)return;
+  if(entryStart===null){
+    entryStart=t;
+  }
   entryTime+=Math.max(0,t-entryStart);
   entryStart=t;
-  const ms=entryTime;
-  // Travel along the centre of the lift lobby. The normal door motor does the sliding.
-  const phase=clamp((ms-520)/1790,0,1);
-  const ease=phase*phase*(3-2*phase);
-  player.z=lerp(lobbyZ,1.64,ease);
-  const doorAt=1150;
-  if(entryDoor && ms>=doorAt)entryDoor.open=true;
-  if(ms>=2310)finishEntry();
-  return Math.max(0,ms-Math.max(previous,doorAt))/1000;
+  if(entryTime>440)arrivalLayer.classList.add('opening');
+  const progress=clamp((entryTime-585)/4180,0,1);
+  const open=entryPose(progress);
+  if(progress>=1)finishEntry();
+  return open;
 }
 let last=0, lastFrameReady=false;
 function animate(t){
@@ -5389,9 +5373,15 @@ function animate(t){
  const dt=last?clamp((t-last)/1000,.001,.052):.016;last=t;
  if(!paused&&tab==='orbit')drawOverview();
  if(!paused&&!tab){
- const entryDt=lastFrameReady?advanceEntry(t):undefined;
- elapsed+=dt;updateDoors(dt,entryDt);if($('dialogue').hidden && $('loading').hidden)drive(dt);
+ // Avoid drawing hidden 3D frames while the 2D reveal is still playing.
+ if(lastFrameReady && !construction.done && !skipEntry && !reducedMovement.matches){
+   requestAnimationFrame(animate);return
+ }
+ const entryPhase=lastFrameReady?advanceEntry(t):undefined;
+ if(arrivalLayer.hidden)elapsed+=dt;
+ updateDoors(dt,entryPhase);if($('dialogue').hidden && $('loading').hidden)drive(dt);
  motions.forEach(fn=>fn(elapsed));frameCamera(dt);ui();renderTour();
+ if(!lastFrameReady)construction.step(100);
  lastFrameReady=true;
  }
  requestAnimationFrame(animate)
