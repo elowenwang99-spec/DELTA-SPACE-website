@@ -1,10 +1,8 @@
 import { contentRepository } from '@/lib/content/repository';
-import { EventCalendar } from '@/components/events/EventCalendar';
+import { publicEvents } from '@/lib/content/public-events';
+import { EventView } from '../event-view';
+import '../showcase.css';
 export const dynamic = 'force-dynamic';
-export default async function Events({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string>>;
-}) {
-  return <EventCalendar events={await contentRepository.getEvents()} query={await searchParams} />;
+export default async function Events() {
+  return <EventView initial={publicEvents(await contentRepository.getEvents())} />;
 }

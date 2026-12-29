@@ -3,9 +3,9 @@ import { GateArt } from "./gate-art";
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect, useRef, type ReactNode } from "react";
-import type { Explore, EventItem, ProjectItem } from "@/lib/content/schema";
+import type { Explore, EventItem } from "@/lib/content/schema";
 import { Agenda } from "./agenda";
-import { LiquidIntro } from "./liquid-intro";
+import {useEvents} from "./event-view";
 import { Institution, StoryMotion, Titles } from "./story";
 import { storyType } from "./story-type";
 const brands = [
@@ -18,43 +18,8 @@ const nav = [
   ["home", "首页"],
   ["space", "关于空间"],
   ["events", "活动"],
-  ["projects", "项目"],
 ];
-const guide = [
-  [
-    "路演区",
-    "落地窗旁的木质方凳和阶梯座位，可以随活动调整。这里适合分享、路演和工作坊。",
-  ],
-  ["大会议室", "前台后方的橙黄色会议室，配有长桌和显示屏，适合项目讨论。"],
-  ["共享工位", "沿窗的开放办公区设有带软隔断的工位，适合独立工作或小组协作。"],
-  ["茶歇区", "从路演区沿走廊向里，吧台和沙发之间可以继续刚才的讨论。"],
-  ["独立办公室", "沿走廊两侧分布的独立房间，为团队留出专注工作的空间。"],
-];
-function Tour() {
-  const [i, set] = useState(0);
-  return (
-    <>
-      <h2>空间导览</h2>
-      <div className="ds-map">
-        <Image
-          src="/studio/model.webp"
-          alt="空间模型"
-          width={640}
-          height={550}
-        />
-      </div>
-      <div className="ds-links">
-        {guide.map(([name], j) => (
-          <button key={name} aria-pressed={i === j} onClick={() => set(j)}>
-            {name}
-          </button>
-        ))}
-      </div>
-      <p>{guide[i][1]}</p>
-      <Link href="/world">进入互动空间 ↗</Link>
-    </>
-  );
-}
+function tour(){window.open("https://delta-space-real.ai-business953234.chatgpt.site","_blank","noopener,noreferrer")}
 function BrandDetail({
   brand,
   events,
@@ -63,7 +28,7 @@ function BrandDetail({
   events: EventItem[];
 }) {
   const [title, name, text] = brand;
-  const list = events.filter((e) => e.category === "DELTA " + title);
+  const list = useEvents(events).filter((e) => !e.slotOnly&&e.category === "DELTA " + title);
   return (
     <>
       <Image
@@ -101,11 +66,11 @@ function Events({
   open: (body: ReactNode) => void;
   events: EventItem[];
 }) {
-  const [index, set] = useState(0);
+  const [turn,set]=useState(0);const index=((turn%4)+4)%4;
   const [en, cn, desc] = brands[index];
   const start = useRef(0);
   function move(n: number) {
-    set((i) => (i + n + 4) % 4);
+    set(i=>i+n);
   }
   function details(i: number) {
     open(<BrandDetail brand={brands[i]} events={events} />);
@@ -119,21 +84,20 @@ function Events({
       </div>
       <h2>DELTA SPACE Events</h2>
       <div
-        className="ds-reel"
+        className="ds-reel" onPointerDown={e=>{start.current=e.clientX}} onPointerUp={e=>{if(e.pointerType==="mouse"&&Math.abs(start.current-e.clientX)>40){move(Math.sign(start.current-e.clientX));start.current=-9999}}}
         onTouchStart={(e) => (start.current = e.touches[0].clientX)}
         onTouchEnd={(e) => {
           const dx = start.current - e.changedTouches[0].clientX;
           if (Math.abs(dx) > 45) move(Math.sign(dx));
         }}
       >
-        {brands.map(([name, title], i) => {
-          const pos = ((i - index + 5) % 4) - 1;
+        {[...brands,...brands,...brands].map(([name, title], i) => {
+          const pos = ((i-turn)%12+18)%12-6;
           return (
             <button
-              key={name}
-              data-pos={pos}
-              tabIndex={pos === 2 ? -1 : 0}
-              onClick={() => (pos ? set(i) : details(i))}
+              key={i} aria-hidden={Math.abs(pos)>1} data-pos={Math.abs(pos)>1?2:pos} style={{transform:"translateX(-50%) rotate("+((i-turn)*30)+"deg)"}}
+              tabIndex={Math.abs(pos)>1 ? -1 : 0}
+              onClick={()=>{if(start.current===-9999){start.current=0;return} if(pos)move(pos);else details(i%4)}}
             >
               <Image
                 src={"/studio/" + name + ".webp"}
@@ -161,18 +125,18 @@ function Events({
     </div>
   );
 }
-type Props = Pick<Explore, "partners" | "members"> & {
+type Props = Pick<Explore, "partners"> & {
   events: EventItem[];
-  projects: ProjectItem[];
+
   contact: string | null;
 };
 export default function Showcase({
-  members,
+
   partners,
-  events,
-  projects,
+  events:initial,
   contact,
 }: Props) {
+  const events=useEvents(initial);
   const [active, setActive] = useState("home");
   const [body, setBody] = useState<ReactNode>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -207,7 +171,7 @@ export default function Showcase({
           {id in storyType && (
             <Titles
               id={id as keyof typeof storyType}
-              tour={() => open(<Tour />)}
+              tour={tour}
             />
           )}
           <div className="ds-inner">{content}</div>
@@ -246,7 +210,7 @@ export default function Showcase({
         crossOrigin="anonymous"
       />
       <StoryMotion />
-      <LiquidIntro />
+
       <div className="ds-top">
         <a href="#home">{logo}</a>
         {nav.map(([id, name]) => (
@@ -290,12 +254,12 @@ export default function Showcase({
               <br />
               只要你愿意开始认真解决一个问题，这里就有你的一席之地。
             </p>
-            <button onClick={() => open(<Tour />)}>空间导览 ↗</button>
+            <button onClick={tour}>空间导览 ↗</button>
           </div>
           <button
             className="ds-model"
             aria-label="打开微缩模型"
-            onClick={() => open(<Tour />)}
+            onClick={tour}
           >
             <Image
               src="/studio/model.webp"
@@ -428,21 +392,7 @@ export default function Showcase({
               </button>
             ))}
           </div>
-          <button
-            className="ds-theme"
-            onClick={() =>
-              open(
-                <>
-                  <small>主题系列 · 示例</small>
-                  <h2>从想法到原型</h2>
-                  <p>三角特调 × 三角工坊</p>
-                  在交流中澄清问题，在行动中找到伙伴，在真实场景中获得反馈。
-                </>,
-              )
-            }
-          >
-            主题系列　　从想法到原型　<small>示例 ↗</small>
-          </button>
+
         </>,
         "calendar",
         "活动日历",
@@ -451,31 +401,6 @@ export default function Showcase({
         "calendar",
         "events",
         <Agenda events={events} />,
-        "projects",
-        "项目",
-      )}
-      {screen(
-        "projects",
-        "projects",
-        <>
-          <h3>创业项目</h3>
-          {projects.map((p) => (
-            <div key={p.id} className="ds-split">
-              <div>
-                <small>
-                  {p.track} {p.isDemo ? " · 展示示例" : ""}
-                </small>
-                <h2>{p.name}</h2>
-                <p>{p.tagline}</p>
-              </div>
-              <div className="ds-sound">
-                {[36, 67, 100, 74, 50, 30].map((h) => (
-                  <i key={h} style={{ height: h + "%" }} />
-                ))}
-              </div>
-            </div>
-          ))}
-        </>,
         "partners",
         "合作伙伴",
       )}
@@ -502,73 +427,6 @@ export default function Showcase({
               </div>
             ))}
           </div>
-        </div>,
-        "group",
-        "认识团队",
-      )}
-      {screen(
-        "group",
-        "contact",
-        <div className="ds-center">
-          <h2>Delta Group</h2>
-          <div className="ds-people">
-            {members.map((m, i) => (
-              <button
-                key={m.id}
-                aria-label={"认识成员 " + (i + 1)}
-                onClick={() =>
-                  open(
-                    <div className="ds-center">
-                      <Image
-                        unoptimized
-                        style={{
-                          maskImage: /^\/media\/team\d+\.webp$/.test(m.portrait)
-                            ? "url(" +
-                              m.portrait
-                                .replace("/media/", "/studio/")
-                                .replace(".webp", ".svg") +
-                              ")"
-                            : undefined,
-                          maskSize: "100% 100%",
-                        }}
-                        src={m.portrait}
-                        width={240}
-                        height={240}
-                        alt=""
-                      />
-                      <h2>
-                        {m.nickname ||
-                          "Delta Group · " + String(i + 1).padStart(2, "0")}
-                      </h2>
-                      {m.isDemo && <small>示例</small>}
-                      <p>{m.role || "空间运营团队"}</p>
-                      {m.interests}
-                      <p>{m.quote || (!m.nickname ? "个人简介待补充" : "")}</p>
-                    </div>,
-                  )
-                }
-              >
-                <Image
-                  unoptimized
-                  style={{
-                    maskImage: /^\/media\/team\d+\.webp$/.test(m.portrait)
-                      ? "url(" +
-                        m.portrait
-                          .replace("/media/", "/studio/")
-                          .replace(".webp", ".svg") +
-                        ")"
-                      : undefined,
-                    maskSize: "100% 100%",
-                  }}
-                  src={m.portrait}
-                  width={252}
-                  height={252}
-                  alt=""
-                />
-              </button>
-            ))}
-          </div>
-          <p>点击人物，认识一下 ↗</p>
         </div>,
         "contact",
         "联系我们",
@@ -608,7 +466,6 @@ export default function Showcase({
               >
                 我想办活动 ↗
               </button>
-              <a href="#group">认识团队 ↗</a>
               <a href="#calendar">参与活动 ↗</a>
             </div>
           </div>

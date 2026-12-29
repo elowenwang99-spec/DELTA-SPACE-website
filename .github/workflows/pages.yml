@@ -25,7 +25,7 @@ jobs:
       - run: npm ci
       - run: npm run content:check
       - run: node scripts/pages.mjs
-      - run: test -s out/index.html && test -s out/studio/founders.svg && test -s out/catalog.json
+      - run: test -s out/index.html && test -s out/studio/founders.svg && test -s out/events-feed.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out

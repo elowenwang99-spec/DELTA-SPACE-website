@@ -18,7 +18,7 @@ try {
     cpSync(name, dir + '/' + name, { recursive: true });
   writeFileSync(
     dir + '/next.config.mjs',
-    `export default {output:'export',basePath:'${base}',trailingSlash:true,images:{unoptimized:true}}`,
+    `export default {env:{NEXT_PUBLIC_BASE_PATH:'${base}'},output:'export',basePath:'${base}',trailingSlash:true,images:{unoptimized:true}}`,
   );
   rmSync(dir + '/src/app/api', { recursive: true });
   const page = (route, fn) =>
@@ -29,28 +29,14 @@ try {
     s.replace('const params = await searchParams;', 'const params = {room:false,focus:false};'),
   );
   for (const route of ['projects/', 'about/']) page(route, (s) => s);
-  page('events/', (s) => s.replace('await searchParams', '{}'));
-  edit(
-    'src/components/events/EventCalendar.tsx',
-    (s) =>
-      "'use client';\nimport {useSearchParams} from 'next/navigation';\n" +
-      s.replace('const month =', 'q=Object.fromEntries(useSearchParams()); const month ='),
-  );
-  page(
-    'events/',
-    (s) =>
-      "import {Suspense} from 'react';\n" +
-      s
-        .replace('return <EventCalendar', 'return <Suspense><EventCalendar')
-        .replace('/>;', '/></Suspense>;'),
-  );
+  page('events/',s=>s);
   for (const list of ['events', 'projects'])
     page(
       list + '/[id]/',
       (s) =>
         s.replace('const { back } = await searchParams;', "const back = '';") +
         `
-export async function generateStaticParams(){return (await contentRepository.${list === 'events' ? 'getEvents' : 'getProjects'}()).map(({id})=>({id}))}`,
+export async function generateStaticParams(){return (await contentRepository.${list === 'events' ? 'getEvents' : 'getProjects'}()).filter(e=>!("slotOnly" in e && e.slotOnly)).map(({id})=>({id}))}`,
     );
   page(
     '[section]/',
@@ -124,7 +110,9 @@ return read('interest:'+id)==='true';
           .replaceAll('/?room=lobby', '/world/?room=lobby'),
       );
   }
+  for(const route of ['projects','team','world','about','ideas','letters','albums','partners','catalog.json'])rmSync(dir+'/out/'+route,{recursive:true,force:true});
   writeFileSync(dir + '/out/.nojekyll', '');
+  rmSync("out",{recursive:true,force:true});
   cpSync(dir + '/out', 'out', { recursive: true });
 } finally {
   rmSync(dir, { recursive: true, force: true });

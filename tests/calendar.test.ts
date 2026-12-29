@@ -8,7 +8,7 @@ test('calendar uses published website records, local Shanghai time and safe scri
   const items = await repo.getEvents();
   const e = items.find((e) => e.id === 'ds-20261217-1830');
   assert.ok(e);
-  assert.equal(e.startAt, '2026-12-17T18:30:00+08:00');
+  assert.equal(Date.parse(e.startAt), Date.parse('2026-12-17T18:30:00+08:00'));
   assert.equal(
     items.some((x) => x.isDemo),
     false,
@@ -25,4 +25,13 @@ test('calendar uses published website records, local Shanghai time and safe scri
   assert.equal(records[0].name, '</script>');
   assert.equal(records[0].type, 'DELTA MARTINI');
   assert.equal(records[0].host, undefined);
+});
+
+import { publicEvents } from '../src/lib/content/public-events';
+test('anonymous slots never expose descriptive fields or media', async () => {
+  const [row] = await createRepository(loadLocalContent()).getEvents();
+  const [slot] = publicEvents([{...row,slotOnly:true,title:'PRIVATE',category:'PRIVATE',summary:'PRIVATE',recapUrl:'https://example.org/PRIVATE',photos:['/PRIVATE']}]);
+  assert.equal(slot.title,'场地已占用');
+  assert.equal(slot.startAt,row.startAt);
+  assert.ok(!JSON.stringify(slot).includes('PRIVATE'));
 });

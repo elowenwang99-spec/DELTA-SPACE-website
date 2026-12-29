@@ -76,7 +76,6 @@ const ease = (x: number) => x * x * (3 - 2 * x);
 export function StoryMotion() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const seam = document.querySelector<SVGSVGElement>(".film-seam")!;
     const canvas = ref.current!,
       c = canvas.getContext("2d")!;
     const sections = Array.from(
@@ -161,7 +160,6 @@ export function StoryMotion() {
       const desktop = wide.matches;
       const pinned = desktop && !reduced.matches;
       const positions = sections.map((s) => s.getBoundingClientRect());
-      seam.style.display = "none";
       const heights = stages.map((s) => s.offsetHeight);
       for (const [i, stage] of stages.entries()) {
         const r = positions[i];
@@ -176,54 +174,6 @@ export function StoryMotion() {
         stage.style.visibility = ratio >= 1 ? "hidden" : "";
         stage.style.clipPath = "";
         stage.style.zIndex = "";
-        if (
-          fit &&
-          r.top <= 0 &&
-          r.top > -h &&
-          (i === 0 || sections[i].id === "unfinished") &&
-          heights[i + 1] <= h + 2
-        ) {
-          // The film sweeps horizontally into the space, vertically into Events.
-          const v = ease(clamp(-r.top / h)),
-            horizontal = i === 0;
-          const t = 0.85 + v * 1.85;
-          const points = [];
-          for (let k = 0; k <= 160; k++) {
-            const u = k / 160,
-              x = u * 1672;
-            const y =
-              (1100 -
-                v * 1450 +
-                102 * Math.sin(x * 0.0039 + t * 2.6) +
-                60 * Math.sin(x * 0.0019 - t * 3)) /
-              941;
-            points.push(horizontal ? [1 - y, u] : [u, y]);
-          }
-          const polygon = points
-            .map(([x, y]) => x * 100 + "% " + y * 100 + "%")
-            .join(",");
-          stage.style.clipPath = horizontal
-            ? "polygon(100% 0," + polygon + ",100% 100%)"
-            : "polygon(0 0," + polygon + ",100% 0)";
-          stage.style.opacity = "1";
-          stage.style.zIndex = "1";
-          seam
-            .querySelector("polyline")!
-            .setAttribute(
-              "points",
-              points.map(([x, y]) => x * 1672 + "," + y * 941).join(" "),
-            );
-          seam.style.display = "block";
-          seam.style.opacity = String(Math.sin(v * Math.PI));
-        }
-        if (
-          fit &&
-          r.top > 0 &&
-          r.top < h &&
-          (i === 1 || sections[i].id === "events") &&
-          heights[i - 1] <= h + 2
-        )
-          stage.style.opacity = "1";
       }
       const a = delta.getBoundingClientRect(),
         b = potential.getBoundingClientRect();
@@ -260,7 +210,7 @@ export function StoryMotion() {
       }
       if (!frame) frame = requestAnimationFrame(animate);
     }
-    // Skip intermediate chapter animations for non-adjacent navigation.
+    // Skip intermediate chapter animations when navigating directly.
     function jump(event: MouseEvent) {
       if (
         event.defaultPrevented ||
@@ -277,8 +227,7 @@ export function StoryMotion() {
       const scene = document.getElementById(link.hash.slice(1));
       if (
         !scene ||
-        !scene.matches(".ds-screen") ||
-        Math.abs(scene.getBoundingClientRect().top) < innerHeight * 1.1
+        !scene.matches(".ds-screen")
       )
         return;
       event.preventDefault();
@@ -289,7 +238,7 @@ export function StoryMotion() {
         scene
           .querySelector(".ds-stage")
           ?.animate([{ opacity: 0.25 }, { opacity: 1 }], {
-            duration: 520,
+            duration: 380,
             easing: "ease-out",
           });
     }
@@ -355,14 +304,6 @@ export function StoryMotion() {
   }, []);
   return (
     <>
-      <svg
-        className="film-seam"
-        aria-hidden="true"
-        viewBox="0 0 1672 941"
-        preserveAspectRatio="none"
-      >
-        <polyline fill="none" stroke="#fff5e3" strokeWidth="2.5" />
-      </svg>
       <canvas
         className="film-canvas"
         ref={ref}

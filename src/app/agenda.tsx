@@ -1,16 +1,12 @@
 import { useState } from 'react';
 import type { EventItem } from '@/lib/content/schema';
-const slots = [
-  ['路演区', '14:00 – 16:00', 2, 2],
-  ['大会议室', '10:00 – 12:00', 1, 2],
-  ['茶歇区', '18:00 – 20:00', 4, 2],
-] as const;
+import Link from 'next/link';
 function stamp(date: string) {
   return new Date(Date.parse(date) + 8 * 3600000).toISOString();
 }
 export function Agenda({ events }: { events: EventItem[] }) {
   const [rooms, setRooms] = useState(false),
-    [past, setPast] = useState(false);
+    [past, setPast] = useState(!events.some((e) => e.status === 'upcoming'));
   const [month, setMonth] = useState(
     () =>
       new Date(
@@ -23,16 +19,28 @@ export function Agenda({ events }: { events: EventItem[] }) {
   );
   const [day, select] = useState(0);
   const key = month.toISOString().slice(0, 7);
-  const monthEvents = events.filter((e) => stamp(e.startAt).startsWith(key));
+  const monthEvents = events.filter((e) => stamp(e.startAt).slice(0,7)<=key && stamp(e.endAt || e.startAt).slice(0,7)>=key);
+  const onDay = (e: EventItem, n: number) => {
+    const d = key + '-' + String(n).padStart(2, '0');
+    return stamp(e.startAt).slice(0, 10) <= d && stamp(e.endAt || e.startAt).slice(0, 10) >= d;
+  };
+  const schedule = monthEvents
+    .filter((e) => !day || onDay(e, day))
+    .sort((a, b) => a.startAt.localeCompare(b.startAt));
   const list = monthEvents
     .filter(
-      (e) =>
-        (!day || Number(stamp(e.startAt).slice(8, 10)) === day) &&
-        (past ? e.status !== 'upcoming' : e.status === 'upcoming'),
+      (e) => (!day || onDay(e, day)) && (past ? e.status !== 'upcoming' : e.status === 'upcoming'),
     )
     .sort((a, b) => (past ? -1 : 1) * (Date.parse(a.startAt) - Date.parse(b.startAt)));
   function shift(n: number) {
-    setMonth(new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + n, 1)));
+    const next = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + n, 1));
+    setMonth(next);
+    setPast(
+      !events.some(
+        (e) =>
+          e.status === 'upcoming' && stamp(e.startAt).startsWith(next.toISOString().slice(0, 7)),
+      ),
+    );
     select(0);
   }
   return (
@@ -46,45 +54,28 @@ export function Agenda({ events }: { events: EventItem[] }) {
             空间使用
           </button>
         </div>
-        {rooms ? (
-          <>
-            <h3>
-              {key}-{String(day || 20).padStart(2, '0')}　<small>排期示例 · 非实时</small>
-            </h3>
-            {key === '2026-12' && (!day || day === 20) ? (
-              slots.map(([room, time, col, span]) => (
-                <div className="ds-slot" key={room}>
-                  {room}
-                  <span style={{ gridColumn: col + 1 + ' / span ' + span }}>{time}</span>
-                </div>
-              ))
-            ) : (
-              <p>当日暂无公开排期</p>
-            )}
-            <p>色块表示有安排的时段</p>
-          </>
-        ) : (
-          <>
-            {list.map((e) => (
-              <details key={e.id}>
-                <summary>
-                  <small>
-                    {stamp(e.startAt).slice(5, 16).replace('T', '　')}　{e.isDemo ? '示例' : ''}
-                  </small>
-                  <h3>
-                    {e.status === 'cancelled' ? '已取消 · ' : ''}
-                    {e.title}
-                  </h3>
-                  {e.location}
-                </summary>
-                <p>{e.summary}</p>
-                {e.registerUrl && e.status === 'upcoming' && <a href={e.registerUrl}>报名 ↗</a>}
-                {e.recapUrl && <a href={e.recapUrl}>活动回顾 ↗</a>}
-              </details>
-            ))}
-            {!list.length && <p>暂无符合条件的活动</p>}
-          </>
+        <h2 className="agenda-title">{rooms ? '空间排期' : '活动列表'}</h2>
+        {(rooms ? schedule : list).map((e) =>
+          rooms || e.slotOnly ? (
+            <div className="event-row" key={e.id}>
+              <small>
+                {stamp(e.startAt).slice(5, 16).replace('T', '　')}{' '}
+                {e.endAt && ' – ' + stamp(e.endAt).slice(5, 16).replace('T', '　')}
+              </small>
+              <h3>{e.slotOnly ? '场地已占用' : e.title}</h3>
+            </div>
+          ) : (
+            <Link className="event-row" key={e.id} href={'/events/' + e.id}>
+              <small>
+                {stamp(e.startAt).slice(5, 16).replace('T', '　')}
+                {e.endAt && ' – ' + stamp(e.endAt).slice(11, 16)}
+              </small>
+              <h3>{e.title}　↗</h3>
+              <span>{e.location}</span>
+            </Link>
+          ),
         )}
+        {!(rooms ? schedule : list).length && <p>暂无公开活动</p>}
       </div>
       <aside>
         <div className="ds-links">
@@ -108,15 +99,21 @@ export function Agenda({ events }: { events: EventItem[] }) {
             },
             (_, i) => {
               const n = i + 1,
-                items = monthEvents.filter((e) => Number(stamp(e.startAt).slice(8, 10)) === n);
+                items = monthEvents.filter((e) => onDay(e, n));
               return (
                 <button
                   key={n}
                   style={{ gridColumn: i === 0 ? month.getUTCDay() + 1 : undefined }}
                   aria-pressed={day === n}
-                  data-dot={rooms ? key === '2026-12' && n === 20 : !!items.length}
+                  aria-label={key + '-' + String(n).padStart(2, '0')}
+                  data-dot={!!items.length}
                   onClick={() => {
                     select(day === n ? 0 : n);
+                    history.replaceState(
+                      null,
+                      '',
+                      '?month=' + key + '&day=' + (day === n ? 0 : n) + location.hash,
+                    );
                     if (items.length) setPast(items.every((e) => e.status !== 'upcoming'));
                   }}
                 >
