@@ -8,10 +8,14 @@ test('无效批次保持上次版本，回退不会恢复已撤回内容', () =>
   const cwd = mkdtempSync(tmpdir() + '/dspublish-');
   try {
     const run = (name: string, arg: string) =>
-      spawnSync(resolve('node_modules/.bin/tsx'), [resolve('scripts/' + name + '.ts'), arg], {
-        cwd,
-        encoding: 'utf8',
-      });
+      spawnSync(
+        process.execPath,
+        [require.resolve('tsx/cli'), resolve('scripts/' + name + '.ts'), arg],
+        {
+          cwd,
+          encoding: 'utf8',
+        },
+      );
     const pull = (ids: string[]) => {
       writeFileSync(
         cwd + '/feed.json',

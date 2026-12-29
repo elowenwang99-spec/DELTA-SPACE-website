@@ -25,4 +25,5 @@ test('calendar uses published website records, local Shanghai time and safe scri
   assert.equal(records[0].name, '</script>');
   assert.equal(records[0].type, 'DELTA MARTINI');
   assert.equal(records[0].host, undefined);
+  assert.equal(records[0].form, undefined);
 });

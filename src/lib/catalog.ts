@@ -1,5 +1,6 @@
 import { contentRepository as repo } from './content/repository';
 import { rooms } from './rooms';
+import { scheduled } from './content/event-view';
 export async function catalog() {
   const { members, letters, ideas } = await repo.getExplore();
   return [
@@ -10,10 +11,11 @@ export async function catalog() {
       url: m.nickname ? '/team/' + m.id : '/team',
       portrait: m.portrait,
     })),
-    ...(await repo.getEvents()).map((e) => ({
+    ...(await repo.getEvents()).filter(scheduled).map((e) => ({
       key: '票根:' + e.id,
       title: e.title,
       url: '/events/' + e.id,
+      ticket: e.poster,
     })),
     ...(await repo.getProjects()).map((p) => ({
       key: '拼图:' + p.id,

@@ -53,11 +53,19 @@ export default async function Index({ params }: { params: Promise<{ section: str
         <h1>空间胶卷</h1>
         {!reels.length && <p>第一卷照片正在整理中。</p>}
         {reels.map((e) => (
-          <section key={e.id}>
+          <section key={e.id} id={e.id}>
             <Link href={'/events/' + e.id}>{e.title}</Link>
             <p>{e.startAt.slice(0, 10)}</p>
             {e.photos.map((p) => (
-              <Image key={p} src={p} width={320} height={240} alt={e.title} />
+              <Image
+                key={p}
+                unoptimized
+                src={p}
+                width={320}
+                height={240}
+                alt={e.title}
+                style={{ maxWidth: '100%', height: 'auto' }}
+              />
             ))}
           </section>
         ))}

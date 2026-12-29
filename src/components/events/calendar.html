@@ -837,7 +837,7 @@ function filtered(){
   return EVENTS.filter(function(e){
     if(state.type !== '全部' && e.type !== state.type) return false;
     if(!q) return true;
-    var hay = [e.name,e.brief,e.partner,e.form,e.place,e.type,e.guest]
+    var hay = [e.name,e.brief,e.partner,e.place,e.type,e.guest]
       .filter(Boolean).join(' ').toLowerCase();
     return hay.indexOf(q) > -1;
   });
@@ -1101,7 +1101,7 @@ function openDetail(id){
   var facts = '<div class="ev-facts">' +
     '<div class="ev-fact"><span class="k">活动时间</span>' +
       '<span class="v mono' + (tf ? '' : ' dim') + '">' + esc(tf || '待定') + '</span></div>' +
-    '<div class="ev-fact"><span class="k">地点与角色</span><span class="v">'+esc(e.place)+' · '+esc(e.form)+'</span></div>' +
+    '<div class="ev-fact"><span class="k">活动地点</span><span class="v">'+esc(e.place)+'</span></div>' +
     (e.partner
       ? '<div class="ev-fact"><span class="k">合作方</span>' +
         '<span class="v">' + esc(e.partner) + '</span></div>'
@@ -1145,7 +1145,7 @@ function openDetail(id){
     rowHTML('合作方', e.partner) +
     rowHTML('活动人数', e.scale) +
     rowHTML('活动嘉宾', e.guest) +
-    rowHTML('参与角色', e.form) + rowHTML('活动地点', e.place);
+    rowHTML('活动地点', e.place);
 
   $('#evBack').setAttribute('style', style);
   $('#evBack').innerHTML =

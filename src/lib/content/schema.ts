@@ -48,6 +48,21 @@ export const exploreSchema = z.object({
 });
 export type Explore = z.infer<typeof exploreSchema>;
 
+const guideEntry = z.object({
+  ...common,
+  views: z.array(z.enum(['series', 'themes', 'regular'])).min(1),
+  name: text,
+  choice: text.optional(),
+  focus: text,
+  question: text,
+  description: text,
+  cover: z.union([asset, z.string().regex(/^\/studio\/[A-Z]+\.webp$/)]),
+  category: text.optional(),
+  eventIds: z.array(id).default([]),
+  reading: z.object({ eventId: id, title: text }).optional(),
+});
+export type GuideEntry = z.infer<typeof guideEntry>;
+
 export const siteSchema = z.object({
   ...common,
   brandName: text,
@@ -66,8 +81,11 @@ export const eventSchema = z.object({
   deadline: z.iso.datetime({ offset: true }).optional(),
   ...common,
   title: text,
-  status: z.enum(['upcoming', 'past', 'cancelled']),
-  startAt: z.iso.datetime({ offset: true }),
+  status: z.enum(['upcoming', 'past', 'cancelled', 'paused']),
+  // A historical ticket sometimes provides only a date. Never invent an hour.
+  startAt: z.union([z.iso.datetime({ offset: true }), z.iso.date()]),
+  additionalDates: z.array(z.iso.date()).optional(),
+  displayTitle: text.optional(),
   endAt: z.iso.datetime({ offset: true }).optional(),
   category: text.optional(),
   partner: text.optional(),
@@ -86,10 +104,16 @@ export const projectSchema = z.object({
   tagline: text,
   logo: asset,
   track: text,
+  examples: z
+    .array(z.object({ topic: text, quote: text, question: text }))
+    .min(1)
+    .max(4)
+    .optional(),
 });
 export const bundleSchema = z
   .object({
     explore: exploreSchema.prefault({}),
+    eventGuide: unique(guideEntry),
     site: siteSchema,
     events: z.array(eventSchema),
     projects: z.array(projectSchema),

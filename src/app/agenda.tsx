@@ -1,57 +1,114 @@
-import { useState } from 'react';
-import type { EventItem } from '@/lib/content/schema';
+import { useRef, useState } from 'react';
+import {
+  atSpace,
+  eventName,
+  eventTimeline,
+  scheduled,
+  startClock,
+  venueLabel,
+} from '@/lib/content/event-view';
+import { EventBook, EventStory, type EventsProps } from './event-book';
+
 const slots = [
   ['路演区', '14:00 – 16:00', 2, 2],
   ['大会议室', '10:00 – 12:00', 1, 2],
   ['茶歇区', '18:00 – 20:00', 4, 2],
 ] as const;
-function stamp(date: string) {
-  return new Date(Date.parse(date) + 8 * 3600000).toISOString();
-}
-export function Agenda({ events }: { events: EventItem[] }) {
-  const [rooms, setRooms] = useState(false),
-    [past, setPast] = useState(false);
-  const [month, setMonth] = useState(
-    () =>
-      new Date(
-        stamp(
-          events.findLast((e) => e.status === 'upcoming')?.startAt ||
-            events[0]?.startAt ||
-            new Date().toISOString(),
-        ).slice(0, 7) + '-01T00:00:00Z',
-      ),
-  );
-  const [day, select] = useState(0);
-  const key = month.toISOString().slice(0, 7);
-  const monthEvents = events.filter((e) => stamp(e.startAt).startsWith(key));
-  const list = monthEvents
-    .filter(
-      (e) =>
-        (!day || Number(stamp(e.startAt).slice(8, 10)) === day) &&
-        (past ? e.status !== 'upcoming' : e.status === 'upcoming'),
-    )
-    .sort((a, b) => (past ? -1 : 1) * (Date.parse(a.startAt) - Date.parse(b.startAt)));
-  function shift(n: number) {
-    setMonth(new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + n, 1)));
-    select(0);
+
+const week = '日一二三四五六';
+const monthOf = (day: string) => day.slice(0, 7);
+const pad = (n: number) => String(n).padStart(2, '0');
+
+export function Agenda({ events, open }: EventsProps) {
+  const available = events.filter(scheduled);
+  const upcoming = available.filter((e) => e.status === 'upcoming');
+  const past = available.filter((e) => e.status === 'past');
+  const rows = eventTimeline(available);
+  const allAtSpace = available.length > 0 && available.every(atSpace);
+  const first = rows.find((row) => row.event === upcoming.at(-1)) ?? rows[0];
+  const initial = first?.date ?? new Date().toISOString().slice(0, 7);
+  const [selection, select] = useState<{ date: string; id?: string }>({
+    date: initial,
+    id: first?.event.id,
+  });
+  const [roomDate, setRoomDate] = useState<string | null>(null);
+  const list = useRef<HTMLOListElement>(null);
+  const rooms = roomDate !== null;
+  const active = roomDate ?? selection.date;
+  const month = monthOf(active);
+  const [year, num] = month.split('-').map(Number);
+  const start = new Date(Date.UTC(year, num - 1, 1));
+  const days = new Date(Date.UTC(year, num, 0)).getUTCDate();
+  const monthRows = rows.filter((row) => monthOf(row.date) === month);
+  const monthList = Array.from(new Set(monthRows.map(({ event }) => event)));
+  const empty = !selection.id;
+  const roomDefault = (value: string) => value + (value === '2026-12' ? '-20' : '-01');
+
+  // Changing the date should only move the timeline, never the whole document.
+  function jump(date: string) {
+    const index = rows.findIndex((row) => row.date === date);
+    select({ date, id: rows[index]?.event.id });
+    const pane = list.current;
+    const stop = pane?.children[index];
+    if (pane && stop instanceof HTMLElement) {
+      pane.scrollTop = stop.offsetTop;
+    }
   }
+  function shift(step: number) {
+    const next = new Date(Date.UTC(year, num - 1 + step, 1)).toISOString().slice(0, 7);
+    if (rooms) setRoomDate(roomDefault(next));
+    else jump(rows.find((row) => monthOf(row.date) === next)?.date ?? next);
+  }
+  function followScroll() {
+    const pane = list.current;
+    if (!pane || rooms) return;
+    const current = pane.querySelector<HTMLElement>('[data-selected="true"]');
+    const top = pane.scrollTop;
+    const bottom = top + pane.clientHeight;
+    if (current && current.offsetTop + current.offsetHeight > top && current.offsetTop < bottom)
+      return;
+    const index = Array.from(pane.children).findIndex(
+      (el) => el instanceof HTMLElement && el.offsetTop + el.offsetHeight / 2 > top,
+    );
+    const row = rows[index];
+    if (row) select({ date: row.date, id: row.event.id });
+  }
+
   return (
-    <div className="ds-agenda">
-      <div>
-        <div className="ds-links">
-          <button aria-pressed={!rooms} onClick={() => setRooms(false)}>
-            活动日历
-          </button>
-          <button aria-pressed={rooms} onClick={() => setRooms(true)}>
-            空间使用
+    <div className="ds-diary">
+      <div className="ev-tabs">
+        <button aria-pressed={!rooms} onClick={() => setRoomDate(null)}>
+          活动日历
+        </button>
+        <button aria-pressed={rooms} onClick={() => setRoomDate(roomDefault(month))}>
+          空间使用
+        </button>
+        <div className="ev-archives">
+          <button onClick={() => open(<EventBook events={events} />)}>全部活动 ↗</button>
+          <button onClick={() => open(<EventBook events={events} initialShelf />)}>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 18"
+              width="21"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+            >
+              <path d="M2 2h20v4a3 3 0 000 6v4H2v-4a3 3 0 000-6Z" />
+              <path strokeDasharray="2 2" d="M15 2v14" />
+            </svg>
+            收藏票册
           </button>
         </div>
-        {rooms ? (
-          <>
+      </div>
+      <div className="ev-agenda-body">
+        {rooms && (
+          <div className="ev-rooms" aria-live="polite">
             <h3>
-              {key}-{String(day || 20).padStart(2, '0')}　<small>排期示例 · 非实时</small>
+              {roomDate}　<small>排期示例 · 非实时</small>
             </h3>
-            {key === '2026-12' && (!day || day === 20) ? (
+            {roomDate === '2026-12-20' ? (
               slots.map(([room, time, col, span]) => (
                 <div className="ds-slot" key={room}>
                   {room}
@@ -61,91 +118,153 @@ export function Agenda({ events }: { events: EventItem[] }) {
             ) : (
               <p>当日暂无公开排期</p>
             )}
-            <p>色块表示有安排的时段</p>
-          </>
-        ) : (
-          <>
-            {list.map((e) => (
-              <details key={e.id}>
-                <summary>
-                  <small>
-                    {stamp(e.startAt).slice(5, 16).replace('T', '　')}　{e.isDemo ? '示例' : ''}
-                  </small>
-                  <h3>
-                    {e.status === 'cancelled' ? '已取消 · ' : ''}
-                    {e.title}
-                  </h3>
-                  {e.location}
-                </summary>
-                <p>{e.summary}</p>
-                {e.registerUrl && e.status === 'upcoming' && <a href={e.registerUrl}>报名 ↗</a>}
-                {e.recapUrl && <a href={e.recapUrl}>活动回顾 ↗</a>}
-              </details>
-            ))}
-            {!list.length && <p>暂无符合条件的活动</p>}
-          </>
+          </div>
         )}
+        <ol
+          className="ev-timeline"
+          aria-label="活动时间线"
+          ref={list}
+          onScroll={followScroll}
+          hidden={rooms}
+        >
+          {rows.map(({ event, date }) => {
+            const selected = selection.date === date && selection.id === event.id;
+            const name = eventName(event);
+            const weekday = week[new Date(date + 'T00:00Z').getUTCDay()];
+            return (
+              <li className="ev-stop" key={date + event.id} data-selected={selected}>
+                <button
+                  className="ev-entry"
+                  data-date={date}
+                  aria-pressed={selected}
+                  onClick={() => select({ date, id: event.id })}
+                >
+                  <time dateTime={date}>
+                    <span>{date.slice(5).replace('-', '.')}</span>周{weekday}
+                  </time>
+                  <span className="ev-hour">
+                    {startClock(event)}
+                    {event.isDemo && <small>示例</small>}
+                    {event.status === 'upcoming' && <small>即将举办</small>}
+                  </span>
+                  <strong>{name}</strong>
+                  {!allAtSpace && <span className="ev-venue">{venueLabel(event)}</span>}
+                </button>
+                <button
+                  className="ev-details"
+                  aria-label={'查看活动详情 · ' + name}
+                  onClick={() => {
+                    select({ date, id: event.id });
+                    open(<EventStory event={event} />);
+                  }}
+                >
+                  <span>详情</span>
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    aria-hidden="true"
+                    stroke="currentColor"
+                    strokeWidth="1.3"
+                  >
+                    <path d="M3 13 13 3M3.5 3H13v9.5" />
+                  </svg>
+                </button>
+              </li>
+            );
+          })}
+          {!rows.length && <li>当前没有公开活动</li>}
+        </ol>
       </div>
-      <aside>
-        <div className="ds-links">
+      <aside aria-label="按日期查看活动">
+        <div className="ev-month-label">
           <button onClick={() => shift(-1)} aria-label="上月">
             ‹
           </button>
-          <button onClick={() => select(0)}>{key}</button>
+          <span className="ev-month-title" aria-live="polite">
+            {year} 年 {num} 月
+            {allAtSpace && !rooms && (
+              <span className="ev-common-venue">
+                <svg
+                  width="13"
+                  height="15"
+                  viewBox="0 0 14 16"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.2"
+                  aria-hidden="true"
+                >
+                  <path d="M12.5 6.5c0 3.7-5.5 8.4-5.5 8.4S1.5 10.2 1.5 6.5a5.5 5.5 0 0 1 11 0Z" />
+                  <circle cx="7" cy="6.4" r="1.9" />
+                </svg>
+                DELTA SPACE
+              </span>
+            )}
+          </span>
           <button onClick={() => shift(1)} aria-label="下月">
             ›
           </button>
         </div>
         <div className="ds-month">
-          {Array.from('日一二三四五六', (d) => (
+          {Array.from(week, (d) => (
             <span key={d}>{d}</span>
           ))}
-          {Array.from(
-            {
-              length: new Date(
-                Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 0),
-              ).getUTCDate(),
-            },
-            (_, i) => {
-              const n = i + 1,
-                items = monthEvents.filter((e) => Number(stamp(e.startAt).slice(8, 10)) === n);
-              return (
-                <button
-                  key={n}
-                  style={{ gridColumn: i === 0 ? month.getUTCDay() + 1 : undefined }}
-                  aria-pressed={day === n}
-                  data-dot={rooms ? key === '2026-12' && n === 20 : !!items.length}
-                  onClick={() => {
-                    select(day === n ? 0 : n);
-                    if (items.length) setPast(items.every((e) => e.status !== 'upcoming'));
-                  }}
-                >
-                  {n}
-                </button>
-              );
-            },
-          )}
+          {Array.from({ length: days }, (_, i) => {
+            const date = month + '-' + pad(i + 1);
+            const count = rooms
+              ? Number(date === '2026-12-20')
+              : monthRows.filter((row) => row.date === date).length;
+            return (
+              <button
+                key={date}
+                aria-pressed={date === active}
+                aria-label={date + (count ? (rooms ? ' · 有排期示例' : ' · ' + count + ' 场') : '')}
+                data-dot={!!count}
+                data-multi={count > 1}
+                style={{ gridColumn: i === 0 ? start.getUTCDay() + 1 : undefined }}
+                onClick={() => (rooms ? setRoomDate(date) : jump(date))}
+              >
+                {i + 1}
+              </button>
+            );
+          })}
         </div>
         {!rooms && (
-          <div className="ds-links">
-            <button
-              aria-pressed={!past}
-              onClick={() => {
-                setPast(false);
-                select(0);
-              }}
-            >
-              即将举办
-            </button>
-            <button
-              aria-pressed={past}
-              onClick={() => {
-                setPast(true);
-                select(0);
-              }}
-            >
-              往期
-            </button>
+          <div className="ev-month-footer" aria-live="polite">
+            {empty ? (
+              <>
+                <span>{monthRows.length ? '当日暂无活动' : '本月暂无活动'}</span>
+                {first && (
+                  <button onClick={() => jump(monthRows[0]?.date ?? initial)}>
+                    {monthRows.length
+                      ? '查看本月活动'
+                      : '返回 ' + Number(initial.slice(5, 7)) + ' 月'}{' '}
+                    ↗
+                  </button>
+                )}
+              </>
+            ) : (
+              <>
+                <button
+                  onClick={() => open(<EventBook events={monthList} series={num + ' 月活动'} />)}
+                >
+                  本月 {monthList.length} 场
+                </button>
+                <button
+                  disabled={!upcoming.length}
+                  onClick={() => open(<EventBook events={upcoming} series="即将举办" />)}
+                >
+                  即将举办 {upcoming.length}
+                </button>
+                <button
+                  disabled={!past.length}
+                  onClick={() => open(<EventBook events={past} series="往期活动" />)}
+                >
+                  往期 {past.length}
+                </button>
+              </>
+            )}
           </div>
         )}
       </aside>

@@ -8,6 +8,7 @@ export const contentRepository: ContentRepository = {
   getExplore: () => current().getExplore(),
   getProjects: () => current().getProjects(),
   getEvents: () => current().getEvents(),
+  getEventGuide: () => current().getEventGuide(),
   getEventById: (id) => current().getEventById(id),
   getProjectById: (id) => current().getProjectById(id),
 };
