@@ -65,7 +65,11 @@ for (const width of [1440, 390])
     await expect(page.locator('body')).not.toHaveClass(/arriving/);
     await expect(page.locator('#room')).toHaveText('前台');
     await expect(page.locator('#action')).toBeHidden();
-    await expect(page.locator('#place canvas[aria-label="DELTA SPACE"]')).toBeVisible();
+    const mark = page.locator('#place img[alt="DELTA SPACE"]');
+    await expect(mark).toBeVisible();
+    await expect(mark).toHaveAttribute('src', '../studio/logo.svg');
+    await expect(mark).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(mark).toHaveJSProperty('naturalWidth', 811);
     await expect(page.locator('#place svg')).toHaveCount(0);
     await expect(page.locator('#construction')).toHaveJSProperty('tagName', 'CANVAS');
     await expect(page.locator('#loading img, #loading .caption')).toHaveCount(0);
@@ -290,6 +294,7 @@ test('引擎还在下载时就能看到二维蓝图并跳过入场', async ({ pa
   const strip = page.locator('#construction');
   try {
     await expect(strip).toBeVisible();
+    await expect(page.locator('#loading .arrival-cool')).toHaveCSS('animation-name', 'arrival-drift');
     await expect(page.locator('#loading img, #loading .caption')).toHaveCount(0);
     await expect(strip).toHaveAccessibleName(/路演厅/);
     // A rendered canvas must contain both the blueprint and a coloured section.
