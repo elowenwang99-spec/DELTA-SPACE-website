@@ -51,6 +51,8 @@ test('同一张纪念票可以切换四种日期字样，刷新保留选择', as
 
 for (const width of [1440, 390])
   test('官网浏览 ' + width, async ({ page }) => {
+    // CI runs the 3D tour and every subsequent section in one browser journey.
+    if (process.env.CI) test.setTimeout(120_000);
     await page.setViewportSize({ width, height: 840 });
     await page.goto('/');
     await page.getByText('探索空间').click();
