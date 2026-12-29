@@ -168,5 +168,20 @@
     "cover": "/studio/BITES.webp",
     "category": "DELTA BITES",
     "artwork": "/studio/regular-bites.png"
+  },
+  {
+    "id": "roadshow",
+    "eventIds": ["ds-20261203-1400"],
+    "publicationStatus": "published",
+    "isDemo": false,
+    "views": [
+      "regular"
+    ],
+    "name": "迭代路演日",
+    "focus": "创业项目路演 · 每季度 2—3 期",
+    "question": "技术创新如何走向产业？",
+    "description": "我们邀请高校创新团队、科研成果转化团队及创业者分享项目与创业实践，与投资人、产业伙伴面对面交流，共同探讨技术创新的商业价值与产业落地的可能。",
+    "cover": "/media/events/guide/roadshow.webp",
+    "artwork": "/studio/regular-roadshow.png"
   }
 ]

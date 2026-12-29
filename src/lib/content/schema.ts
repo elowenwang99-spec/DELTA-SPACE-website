@@ -79,6 +79,8 @@ export const siteSchema = z.object({
 });
 export const eventSchema = z.object({
   slotOnly: z.boolean().optional(),
+  featured: z.boolean().optional(),
+  articles: z.array(webUrl).optional(),
   photos: z.array(asset).default([]),
   poster: asset.optional(),
   liveUrl: webUrl.optional(),

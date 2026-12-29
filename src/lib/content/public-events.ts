@@ -6,6 +6,8 @@ export function publicEvents(rows: EventItem[]): EventItem[] {
     .map((e) => ({
       id: e.id,
       slotOnly: e.slotOnly,
+      featured: !e.slotOnly && e.featured,
+      articles: e.slotOnly ? undefined : e.articles,
       displayTitle: e.slotOnly ? undefined : e.displayTitle,
       partner: e.slotOnly ? undefined : e.partner,
       registration: e.slotOnly ? undefined : e.registration,
