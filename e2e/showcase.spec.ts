@@ -31,3 +31,12 @@ test('关于空间一次大幅滚动只前进一屏', async ({page}) => {
   await page.waitForTimeout(1100);
   await expect(page.locator('#gate')).toBeInViewport({ratio:0.95});
 });
+test('品牌手册与空间使用',async({page})=>{
+ await page.goto('/#series');
+ await expect(page.getByText('Delta Group',{exact:false})).toHaveCount(0);
+ await expect(page.locator('a[href*="projects"]')).toHaveCount(0);
+ await page.getByRole('button',{name:'三大主题 IP'}).click();
+ await expect(page.getByText('迭代研究所',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'常态化活动'}).click();
+ await expect(page.getByText('爆米花客厅',{exact:true})).toBeVisible();
+});

@@ -5,38 +5,45 @@ import Link from 'next/link';
 import type { EventItem } from '@/lib/content/schema';
 import { Agenda } from './agenda';
 export function useEvents(initial: EventItem[]) {
+  const [sync,setSync]=useState('正在刷新排期…');
   const [rows, set] = useState(initial),
     [now, tick] = useState(0);
   useEffect(() => {
     const ctrl = new AbortController();
+    let serial=0;
     async function refresh() {
+      const request=++serial;
       tick(Date.now());
       if (document.hidden) return;
       try {
-        const res = await fetch((process.env.NEXT_PUBLIC_BASE_PATH || '') + '/events-feed.json?v=' + Math.floor(Date.now()/60000), {
+        const res = await fetch((process.env.NEXT_PUBLIC_BASE_PATH || '') + '/events-feed.json?v=' + Math.floor(Date.now()/15000), {
           cache: 'no-store',
           signal: ctrl.signal,
         });
         if (res.ok) {
           const data = await res.json();
-          if (Array.isArray(data)) set(data);
-        }
-      } catch {}
+          if (!Array.isArray(data)) throw Error();
+          if(request!==serial || ctrl.signal.aborted)return;
+          set(data);
+          setSync('最近刷新 · '+new Date().toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})+' 北京时间');
+        } else throw Error();
+      } catch {if(request===serial && !ctrl.signal.aborted)setSync('刷新失败，显示上次排期');}
     }
     void Promise.resolve().then(refresh);
-    const timer = setInterval(refresh, 60000);
+    window.addEventListener('refresh-calendar',refresh);
+    const timer = setInterval(refresh, 15000);
     document.addEventListener('visibilitychange', refresh);
     return () => {
-      ctrl.abort();
+      window.removeEventListener('refresh-calendar',refresh);ctrl.abort();
       clearInterval(timer);
       document.removeEventListener('visibilitychange', refresh);
     };
   }, []);
-  return rows.map((e): EventItem =>
+  return {sync,events:rows.map((e): EventItem =>
     e.status === 'upcoming' && Date.parse(e.endAt || e.startAt) < now
       ? { ...e, status: 'past' }
       : e,
-  );
+  )};
 }
 export function EventBody({ event: e }: { event: EventItem }) {
   return (
@@ -53,7 +60,7 @@ export function EventBody({ event: e }: { event: EventItem }) {
   );
 }
 export function EventView({ initial, id }: { initial: EventItem[]; id?: string }) {
-  const events = useEvents(initial),
+  const {events,sync} = useEvents(initial),
     event = events.find((e) => e.id === id && !e.slotOnly);
   return (
     <div className="ds event-view">
@@ -75,7 +82,7 @@ export function EventView({ initial, id }: { initial: EventItem[]; id?: string }
           <p>此活动已下架</p>
         )
       ) : (
-        <Agenda events={events} />
+        <Agenda sync={sync} events={events} />
       )}
     </div>
   );

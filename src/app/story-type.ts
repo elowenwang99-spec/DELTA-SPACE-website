@@ -58,7 +58,6 @@ export const storyType = {
     [1251, 767, 18, '#d3cfd0', 'Delta X 迭代未来'],
     [836, 332, 18, '#ffac70', '发起方'],
     [836, 691, 22, '#96caff', '联合运营'],
-    [836, 861, 18, 'white', '空间运营团队    /    Delta Group    ↗'],
   ],
   unfinished: [
     [836, 287, 30, 'white', '这个空间，或许永远'],

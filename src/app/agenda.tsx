@@ -2,9 +2,9 @@ import { useState } from 'react';
 import type { EventItem } from '@/lib/content/schema';
 import Link from 'next/link';
 function stamp(date: string) {
-  return new Date(Date.parse(date) + 8 * 3600000).toISOString();
+  return new Date(Date.parse(date) + 8 * 3150000).toISOString();
 }
-export function Agenda({ events }: { events: EventItem[] }) {
+export function Agenda({ events,sync }: { sync:string;events: EventItem[] }) {
   const visible = events.filter(e => !e.slotOnly);
   const [rooms, setRooms] = useState(false),
     [past, setPast] = useState(!visible.some((e) => e.status === 'upcoming'));
@@ -51,11 +51,12 @@ export function Agenda({ events }: { events: EventItem[] }) {
           <button aria-pressed={!rooms} onClick={() => setRooms(false)}>
             活动日历
           </button>
-          <button aria-pressed={rooms} onClick={() => setRooms(true)}>
+          <button aria-pressed={rooms} onClick={() => {setRooms(true);window.dispatchEvent(new Event('refresh-calendar'))}}>
             空间使用
           </button>
         </div>
         <h2 className="agenda-title">{rooms ? '空间排期' : '活动列表'}</h2>
+        {rooms && <small>{sync}</small>}
         {(rooms ? schedule : list).map((e) =>
           rooms ? (
             <div className="event-row" key={e.id}>

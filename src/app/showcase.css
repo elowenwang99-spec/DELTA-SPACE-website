@@ -1046,3 +1046,12 @@ html:has(.ds dialog[open]) {
 .event-view h1{font-size:clamp(28px,3.7vw,62px);line-height:1.25;margin:24px 0}
 .event-view article p{line-height:2;white-space:pre-line;margin:1em 0}
 .event-view article img{margin:1em auto}
+.series-tabs{display:flex;gap:4vw;justify-content:center;margin-bottom:6vh}
+.series-tabs button{font-size:clamp(14px,1.55vw,26px);padding-bottom:.6em;color:#aba9b5}
+.series-tabs button[aria-pressed=true]{color:white;border-bottom:2px solid #ff964a}
+.series-text{display:grid;grid-template-columns:repeat(3,1fr);gap:4vw;text-align:left;min-height:32vh}
+.series-text article{padding:3vh 0;border-top:1px solid #ffffff30}
+.series-text small{color:#ffb071;font-size:.8em}
+.series-text h3{margin:1em 0;font-size:1.5em}
+.series-text p{line-height:1.85;color:#cccbd5}
+@media(max-width:760px){.series-text{grid-template-columns:1fr;gap:0}.series-text article{padding:1.6vh 0}.series-text h3{margin:.45em 0}.series-tabs{margin-bottom:3vh;gap:3vw}}

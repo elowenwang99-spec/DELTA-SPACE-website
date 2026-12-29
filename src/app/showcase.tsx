@@ -9,11 +9,24 @@ import {useEvents} from "./event-view";
 import { Institution, StoryMotion, Titles } from "./story";
 import { storyType } from "./story-type";
 const brands = [
-  ["MARTINI", "三角特调", "思想碰撞与前沿雷达"],
-  ["BITES", "三角饭团", "小规模闭门深度研讨"],
-  ["BUILD", "三角工坊", "脑洞大开的创造力实验"],
-  ["DRIVE", "三角引擎", "创业与职业赋能"],
+  ["MARTINI", "三角特调", "开放分享与社交活动系列"],
+  ["BITES", "三角饭团", "小范围闭门研讨活动系列"],
+  ["BUILD", "三角工坊", "实践与创造活动系列"],
+  ["DRIVE", "三角引擎", "成员与项目成长支持系列"],
 ];
+const collections = [
+  ["四个 Delta 系列", "三大主题 IP", "常态化活动"],
+  [
+    ["迭代研究所","前沿研究 · 学科交叉 · AI for Science","一个好的研究问题是怎么被发现的？和不同学科的研究者一起，走近科学研究正在发生的现场。"],
+    ["迭代游乐园","游戏 · 创造力","我们研究游戏，也自己做游戏。从校园解谜到游戏创作，探索游戏与创造力的关系。"],
+    ["迭代合伙人","创业 · 商业 · 产业","和创业者、投资人和产业伙伴一起，讨论企业如何经营，市场中还有哪些值得探索的机会。"]
+  ],
+  [
+    ["DELTA SPACE 小酒馆","思想交流","聚焦人文社科、哲学思辨与技术变革下的社会议题。"],
+    ["爆米花客厅","开放讨论","每隔 2—3 周，邀请 8—10 位怀有共同好奇心的年轻人，讨论前沿产品、技术探索与创意议题。"],
+    ["DELTA BITES · 内邀","小范围闭门研讨","没有固定的主讲人，也没有台上台下。大家围绕同一个问题，交流各自的观察与判断。"]
+  ]
+] as const;
 const nav = [
   ["home", "首页"],
   ["space", "关于空间"],
@@ -28,7 +41,7 @@ function BrandDetail({
   events: EventItem[];
 }) {
   const [title, name, text] = brand;
-  const list = useEvents(events).filter((e) => !e.slotOnly&&e.category === "DELTA " + title);
+  const list = useEvents(events).events.filter((e) => !e.slotOnly&&e.category === "DELTA " + title);
   return (
     <>
       <Image
@@ -138,7 +151,8 @@ export default function Showcase({
   events:initial,
   contact,
 }: Props) {
-  const events=useEvents(initial);
+  const {events,sync}=useEvents(initial);
+  const [collection, choose] = useState(0);
   const [active, setActive] = useState("home");
   const [body, setBody] = useState<ReactNode>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -374,7 +388,8 @@ export default function Showcase({
         "series",
         "events",
         <>
-          <h2>活动系列</h2>
+          <div className="series-tabs">{collections[0].map((name,i)=><button key={name} aria-pressed={collection===i} onClick={()=>choose(i)}>{name}</button>)}</div>
+          {collection ? <div className="series-text">{collections[collection===1?1:2].map(([name,tag,text],i)=><article key={name}><small>0{i+1}　/　{tag}</small><h3>{name}</h3><p>{text}</p></article>)}</div> : (
           <div className="ds-brands">
             {brands.map(([en, cn, desc]) => (
               <button
@@ -393,7 +408,7 @@ export default function Showcase({
                 <p>{desc}</p>
               </button>
             ))}
-          </div>
+          </div>)}
 
         </>,
         "calendar",
@@ -402,7 +417,7 @@ export default function Showcase({
       {screen(
         "calendar",
         "events",
-        <Agenda events={events} />,
+        <Agenda sync={sync} events={events} />,
         "partners",
         "合作伙伴",
       )}
@@ -452,6 +467,9 @@ export default function Showcase({
                   open(
                     <>
                       <h2>我想办活动</h2>
+                      <p>内容合作｜加入 DELTA SPACE 发起的活动</p>
+                      <p>联合共创｜与 DELTA SPACE 共同发起活动</p>
+                      <p>活动协办｜在 DELTA SPACE 落地活动</p>
                       <p>
                         请添加小助手，告诉我们活动主题、希望举办的时间和预计参与人数。
                       </p>
