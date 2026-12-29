@@ -54,10 +54,9 @@ for (const width of [1440, 390])
     await page.setViewportSize({ width, height: 840 });
     await page.goto('/');
     await page.getByText('探索空间').click();
-    await expect(page.getByRole('link', { name: /DS 模拟器/ })).toHaveAttribute(
-      'href',
-      'https://visit-13f.ai-business953234.chatgpt.site/',
-    );
+    const simulator = page.getByRole('link', { name: /DS 模拟器/ });
+    await expect(simulator).toHaveAttribute('href', '/simulator/index.html');
+    await expect(simulator).toHaveAttribute('target', '_blank');
     await page.getByRole('link', { name: /空间导览/ }).click();
     await expect(page).toHaveURL(/\/tour\/index\.html/);
     await expect(page.locator('#view')).toBeVisible();

@@ -16,6 +16,14 @@ npm run content:pull -- /外部目录/feed.json 接受 calendar、master、proje
 
 ## 部署
 
+### GitHub Pages 官网与空间体验
+
+在本仓库维护 2D DS 模拟器（`public/simulator/index.html`）和 3D 空间导览（`public/tour/`）。两者共用 `public/tour/blueprint.js` 入场动画。官网入口统一在 `src/app/story.tsx` 定义，构建时会加上 Pages 路径前缀。推送到 `main` 后，Publish website 工作流会一并发布官网和两种体验，无需单独发布模拟器。
+
+模拟器的换装和收藏保存在当前浏览器的站点存储中。旧独立域名的存档不会自动同步到官网。
+
+### Node 服务
+
 单实例 Node 服务，.data 需可写持久卷，备份 SQLite 及签名密钥。npm run stats 查看匿名浏览和感兴趣人数。不要把测试数据库带入生产。配置 NEXT_PUBLIC_SITE_URL 为公开 HTTPS 根地址后重新构建，配置 GUIDE_URL、FORM_URL 指向合作指南和登记入口。分享图片需要系统中文字体。横向扩容前迁移到共享数据库，配置网关限流并验证微信内置浏览器。
 
 npm run content:rollback -- 版本号.json 恢复旧版的选集和顺序，字段和媒体使用当前授权，撤回项不会重现。拉取与回退须串行执行。

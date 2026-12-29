@@ -14,8 +14,9 @@ export function Institution({ kind }: { kind: keyof typeof institutions }) {
   return <span role="img" aria-label={institutions[kind]} className={'org-logo org-' + kind} />;
 }
 
-export const simulatorUrl = 'https://visit-13f.ai-business953234.chatgpt.site/';
-export const tourUrl = (process.env.NEXT_PUBLIC_BASE_PATH || '') + '/tour/index.html';
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
+export const simulatorUrl = basePath + '/simulator/index.html';
+export const tourUrl = basePath + '/tour/index.html';
 export function Titles({ id }: { id: keyof typeof storyType }) {
   const center = id === 'founders' || id === 'unfinished';
   return (
