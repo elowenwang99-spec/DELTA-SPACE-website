@@ -1,0 +1,8 @@
+.envelope{position:relative;display:block;aspect-ratio:1000/550;isolation:isolate;transform:rotate(-3deg);font-family:Nunito,nun,sans-serif;filter:drop-shadow(0 12px 4px #060c3359);-webkit-user-select:none;user-select:none}
+.envelope>svg{position:absolute;display:block;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.envBase{z-index:0}
+.envFlap{z-index:3;transform-origin:center top}
+.insert{position:absolute;display:block;top:18%;width:87%;left:6.5%;z-index:1;aspect-ratio:2.5;pointer-events:none}
+.insert img{display:block;width:100%;height:auto}
+.envPocket{z-index:2}
+.envWax{z-index:4;transform-origin:50% 52%}

@@ -1,0 +1,315 @@
+'use strict';
+const $=id=>document.getElementById(id);
+const query=new URLSearchParams(location.search), code=query.get('event');
+// Each URL has one delivery mode. An invalid address must never fall back to a draw.
+const eventById=new Map(events2026.map(e=>[e.id,e]));
+const partner=eventById.get(code)?.to?eventById.get(code):null;
+const addresses=['event','ticket','folder'].flatMap(key=>query.getAll(key));
+const ids=query.has('folder')?query.get('folder').split(','):query.getAll('ticket');
+const bundle=ids.map(id=>eventById.get(id));
+const invalid=addresses.length>1||(query.has('event')&&!partner)||
+  (query.has('folder')&&ids.length<2)||new Set(ids).size!==ids.length||bundle.some(e=>!e);
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+const asset=e=>'tickets/'+e.id+'.png?v=4';
+const brandAsset=e=>e.brands?'marks/'+e.id+'.png?v=4':'ds.svg';
+function setBrand(e){
+ const logo=$('logo');
+ logo.src=brandAsset(e);
+ logo.alt=e.brands?e.brands.join(' × '):'DELTA SPACE 迭代空间';
+ logo.classList.toggle('joined',Boolean(e.brands));
+}
+const month=e=>Number(e.date.slice(5,7));
+const readable=e=>'2026 年 '+month(e)+' 月'+(e.date.length===10?' '+Number(e.date.slice(-2))+' 日':'');
+
+const main=document.querySelector('main'),viewer=$('viewer'),detail=$('detail');
+const publicPool=events2026.filter(e=>!e.scheduled);
+let letter=partner||bundle[0]||null,opened=false,busy=false,filter=0,current=[],position=0,scrollYBefore=0;
+const key='ds:letter:2027';
+function getLetter(){
+ if(letter)return letter;
+ let id=null;
+ try{
+  id=localStorage.getItem(key);
+  if(!id)id=JSON.parse(localStorage.getItem('ds:post:2027:v1:all')||'[]')[0]?.id;
+ }catch{}
+ letter=publicPool.find(e=>e.id===id)||publicPool[Math.floor(Math.random()*publicPool.length)];
+ try{localStorage.setItem(key,letter.id)}catch{}
+ return letter;
+}
+function readImage(src){
+ return new Promise((resolve,reject)=>{
+  const im=new Image(),timeout=setTimeout(()=>reject(new Error('timeout')),16000);
+  im.onload=()=>{clearTimeout(timeout);resolve(im)};
+  im.onerror=()=>{clearTimeout(timeout);reject(new Error('image'))};
+  im.src=src;
+ });
+}
+// Only the active folder preloads. A slow secondary image must never block opening.
+const readyPapers=new Map();
+function preparePapers(){
+ if(bundle.length<2||motion.matches)return;
+ for(const e of bundle.slice(1)){
+  if(readyPapers.has(e.id))continue;
+  const item={};
+  item.loading=readImage('previews/'+e.id+'.webp?v=5').then(async im=>{
+   if(im.decode)await im.decode();
+   item.paper=im;
+  }).catch(()=>readyPapers.delete(e.id));
+  readyPapers.set(e.id,item);
+ }
+}
+async function openingPapers(){
+ if(bundle.length<2||motion.matches||document.hidden)return [];
+ let timer;
+ await Promise.race([
+  Promise.all([...readyPapers.values()].map(v=>v.loading)),
+  new Promise(resolve=>{timer=setTimeout(resolve,650)})
+ ]);
+ clearTimeout(timer);
+ return bundle.slice(1).map(e=>readyPapers.get(e.id)?.paper).filter(Boolean);
+}
+function showTicket(e){
+ letter=e;
+ setBrand(e);
+ const isNotice=!!e.scheduled;
+ $('ticket').src=asset(e);$('ticket').alt=readable(e)+'　'+e.title;
+ $('to').textContent=partner?e.salute:e.title;
+ $('memory').textContent=isNotice?e.caption:(partner?e.greeting:e.note).join('\n');
+ $('notice').hidden=!isNotice;
+ $('expand').setAttribute('aria-label',isNotice?'查看预告票':'查看完整纪念票');
+ $('result').setAttribute('aria-label',isNotice?'活动预告':'收到的纪念票');
+ $('save').textContent=isNotice?'保存预告票':location.protocol==='file:'&&!partner?'保存纪念票':'保存新年贺卡';
+ if(bundle.length>1){
+  const i=bundle.indexOf(e);
+  $('folder').hidden=false;
+  $('folderIndex').textContent=(i+1)+' / '+bundle.length;
+  $('backTicket').disabled=i===0;
+  $('forwardTicket').disabled=i===bundle.length-1;
+ }
+}
+async function stepFolder(delta){
+ if(!opened||busy||bundle.length<2||viewer.open||detail.open||main.hidden)return;
+ const next=bundle[bundle.indexOf(letter)+delta];
+ if(!next)return;
+ busy=true;
+ $('status').textContent='正在翻页…';
+ try{
+  const image=await readImage(asset(next));
+  if(image.decode)await image.decode();
+  showTicket(next);
+  $('status').textContent='';
+ }catch{$('status').textContent='这张票暂时打不开，请再试一次。'}
+ finally{busy=false}
+}
+async function displayLetter(e,paper,others,replay){
+ if(replay){
+  $('result').classList.remove('revealed');
+  $('intro').hidden=false;
+  main.scrollIntoView({block:'start',behavior:'instant'});
+ }
+ showTicket(e);
+ $('ticket').width=1200;$('ticket').height=480;
+ $('result').hidden=false;$('collection').hidden=false;
+ $('status').textContent='';
+ try{
+  await unseal(paper,motion,others);
+ }catch(err){console.warn('Opening without animation',err)}
+ opened=true;
+ $('intro').hidden=true;
+ $('result').classList.add('revealed');
+ if(document.activeElement===document.body||$('intro').contains(document.activeElement)){
+  $('expand').focus({preventScroll:true});
+ }
+ if($('collection').getBoundingClientRect().bottom>innerHeight){
+  $('collection').scrollIntoView({block:'end',behavior:motion.matches?'instant':'smooth'});
+ }
+}
+async function openLetter(replay=false){
+ if(busy||invalid||opened!==replay||main.hidden)return;
+ busy=true;
+ const e=replay?bundle[0]:getLetter();
+ preparePapers();
+ $('draw').disabled=$('letter').disabled=true;
+ $('letter').classList.add('waiting');
+ const slow=setTimeout(()=>$('status').textContent='信封正在打开…',1200);
+ try{
+  const paper=await readImage(asset(e));
+  if(paper.decode)await paper.decode().catch(()=>{});
+  const others=await openingPapers();
+  clearTimeout(slow);$('letter').classList.remove('waiting');
+  if(main.hidden)return;
+  await displayLetter(e,paper,others,replay);
+ }catch{$('status').textContent='没能打开这封信，请再点一次。'}
+ finally{
+  clearTimeout(slow);busy=false;$('letter').classList.remove('waiting');
+  $('draw').disabled=$('letter').disabled=false;
+ }
+}
+function paintAlbum(m){
+ filter=m;current=events2026.filter(e=>!m||month(e)===m);
+ const months=[...new Set(events2026.map(month))];
+ $('months').replaceChildren(...[0,...months].map(n=>{
+  const btn=document.createElement('button');btn.textContent=n?n+' 月':'全部';
+  btn.setAttribute('aria-pressed',String(n===filter));
+  btn.onclick=()=>{paintAlbum(n);$('months').children[[0,...months].indexOf(n)].focus({preventScroll:true});$('months').scrollIntoView({block:'start'})};
+  return btn;
+ }));
+ const fragment=document.createDocumentFragment();
+ for(const n of months){
+  const group=current.filter(e=>month(e)===n);if(!group.length)continue;
+  const h=document.createElement('h3');h.className='monthHead';h.textContent=n+' 月';
+  const count=document.createElement('small');count.textContent=group.length+' 张';h.append(count);
+  const grid=document.createElement('div');grid.className='cards';
+  for(const e of group){
+   const button=document.createElement('button'),im=new Image(1200,480);
+   button.dataset.id=e.id;
+   button.dataset.letter=String(letter?.id===e.id&&opened);
+   im.alt=readable(e)+'　'+e.title+(e.scheduled?' · 活动预告':'');
+   im.loading='lazy';im.decoding='async';im.src=asset(e);button.append(im);
+   button.onclick=()=>{turn(current.indexOf(e));detail.showModal();detail.scrollTop=0};
+   grid.append(button);
+  }
+  fragment.append(h,grid);
+ }
+ $('sheets').replaceChildren(fragment);
+}
+function turn(index){
+ if(index<0||index>=current.length)return;
+ position=index;
+ const e=current[index];
+ $('copyAddress').hidden=true;
+ $('copyAddress').value=$('copyStatus').textContent='';
+ $('progress').textContent=(filter?filter+' 月':'2026 票册')+'　'+(index+1)+' / '+current.length;
+ $('large').src=asset(e);$('large').alt=e.title;
+ $('eventDate').textContent=readable(e)+'　·　'+(e.scheduled?'活动预告':e.id);
+ $('eventTitle').textContent=e.title;$('caption').textContent=e.caption;
+ $('getTicket').href=asset(e);$('getTicket').download=e.id+'.png';
+ $('recap').hidden=!e.recap;if(e.recap)$('recap').href=e.recap;else $('recap').removeAttribute('href');
+ $('prev').disabled=index===0;$('next').disabled=index===current.length-1;
+ detail.scrollTop=0;
+}
+async function copyTicketLink(){
+ const e=current[position];
+ const link=new URL(location.href);
+ link.hash='';link.search='?ticket='+e.id;
+ try{
+  await navigator.clipboard.writeText(link.href);
+  if(current[position]!==e)return;
+  $('copyAddress').hidden=true;
+  $('copyStatus').textContent='已复制。对方拆开信就能看到这张票。';
+ }catch{
+  if(current[position]!==e)return;
+  const input=$('copyAddress');
+  input.value=link.href;input.hidden=false;
+  $('copyStatus').textContent='请长按下方链接复制。';
+  input.focus();input.select();input.setSelectionRange(0,input.value.length);
+ }
+}
+function route(){
+ const inAlbum=location.hash==='#album'&&!invalid;
+ if(detail.open)detail.close();
+ if(viewer.open)viewer.close();
+ main.hidden=inAlbum;$('album').hidden=!inAlbum;
+ if(inAlbum){
+  paintAlbum(0);
+  $('album').querySelector('h2').focus({preventScroll:true});
+  window.scrollTo(0,0);
+ }else{
+  window.scrollTo(0,scrollYBefore);
+ }
+}
+async function printCard(e){
+ const [bg,ds,ticket,qr]=await Promise.all([readImage('sunrise.png'),readImage(brandAsset(e)),readImage(asset(e)),readImage('open-qr.png'),document.fonts.ready]);
+ const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=1600;
+ const ctx=canvas.getContext('2d');
+ ctx.drawImage(bg,0,0,1200,1600);
+ if(e.brands)ctx.drawImage(ds,230,28,740,74);
+ else ctx.drawImage(ds,475,48,250,91);
+ ctx.drawImage(ticket,75,713,1050,420);
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ function line(txt,x,y,size,color,weight,max){
+  ctx.fillStyle=color;ctx.font=weight+' '+size+'px Nunito,"PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText(txt,x,y,max);
+ }
+ ctx.save();ctx.translate(626,232);ctx.transform(1,0,-.1,1,0,0);
+ line('新的一年，再见一面。',0,0,96,'#fff7df',950,1055);ctx.restore();
+ ctx.textAlign='left';
+ line(e.title,80,1225,48,'#ffcd8d',850,766);
+ line(e.note[0],80,1303,39,'#fff9eb',550,775);
+ line(e.note[1],80,1375,39,'#fff9eb',550,775);
+ ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(qr,890,1182,235,235);
+ line('杭州　 /　 迭代空间',85,1520,29,'#e1dafd',800,500);
+ ctx.textAlign='right';line('2027.01.01',1115,1520,31,'#ffcd8d',950,360);
+ return readImage(canvas.toDataURL('image/png'));
+}
+async function preview(full){
+ if(busy||!opened)return;
+ if(letter.scheduled)full=false;
+ busy=true;$('save').disabled=true;$('status').textContent=full?'正在展开贺卡…':'';
+ try{
+  if(location.protocol==='file:'&&!partner)full=false;
+  const im=await(!full?readImage(asset(letter)):partner?readImage('greetings/'+letter.id+'.png?v=4'):printCard(letter));
+  $('status').textContent='';
+  im.alt=letter.title+(letter.scheduled?' · 活动预告':full?' · 元旦贺卡':' · 纪念票');
+  $('heading').textContent=letter.scheduled?'活动预告':full?'新的一年，再见一面。':'活动纪念票';
+  $('body').replaceChildren(im);$('tip').textContent='长按图片保存，或下载原图。';
+  $('download').href=im.src;$('download').download=letter.id+(full?'-2027':'')+'.png';
+  viewer.showModal();viewer.scrollTop=0;
+ }catch{$('status').textContent='暂时打不开图片，请重试或长按票面保存。'}
+ finally{busy=false;$('save').disabled=false}
+}
+function init(){
+ if(invalid){$('intro').hidden=$('collection').hidden=true;$('unknown').hidden=false;return}
+ if(partner){
+  document.title='寄给 '+partner.to+' 的新年信 ｜ DELTA SPACE';
+  setBrand(partner);
+  $('salute').textContent=partner.salute.replace(/^给\s*/,'');
+ }else if(bundle.length){
+  if(bundle.length===1)setBrand(letter);
+  $('salute').textContent='迭代空间的朋友';
+  if(letter.scheduled){
+   $('salute').textContent='活动预告';
+   $('draw').textContent='查看预告票';
+   $('letter').setAttribute('aria-label','轻点火漆，查看预告票');
+  }
+ }
+ if(bundle.length>1){
+  if(!navigator.connection?.saveData)preparePapers();
+  $('replay').onclick=()=>openLetter(true);
+  $('backTicket').onclick=()=>stepFolder(-1);
+  $('forwardTicket').onclick=()=>stepFolder(1);
+  main.addEventListener('keydown',e=>{
+   if(e.key==='ArrowLeft')stepFolder(-1);
+   if(e.key==='ArrowRight')stepFolder(1);
+  });
+  swipe($('expand'),stepFolder);
+ }
+ $('copyTicket').hidden=location.protocol==='file:';
+ $('copyTicket').onclick=copyTicketLink;
+ $('draw').onclick=$('letter').onclick=()=>openLetter();
+ $('collection').onclick=e=>{if(busy){e.preventDefault();return}scrollYBefore=window.scrollY};
+ $('expand').onclick=()=>preview(false);
+ $('save').onclick=()=>preview(true);
+ $('close').onclick=()=>viewer.close();
+ $('closeDetail').onclick=()=>detail.close();
+ $('prev').onclick=()=>turn(position-1);$('next').onclick=()=>turn(position+1);
+ detail.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft')turn(position-1);if(e.key==='ArrowRight')turn(position+1);
+ });
+ swipe($('slide'),delta=>turn(position+delta));
+ for(const dlg of [viewer,detail])dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
+ window.addEventListener('hashchange',route);
+ route();
+}
+function swipe(el,onMove){
+ let touch;
+ el.addEventListener('touchstart',e=>{touch=e.touches.length===1?e.touches[0]:null},{passive:true});
+ el.addEventListener('touchend',e=>{
+  if(!touch||e.touches.length)return;
+  const dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY;
+  if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.35)onMove(dx<0?1:-1);
+  touch=null;
+ },{passive:true});
+}
+init();

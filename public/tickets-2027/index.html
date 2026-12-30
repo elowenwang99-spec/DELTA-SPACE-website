@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101949">
+<meta name="robots" content="noindex,nofollow">
+<title>新的一年，再见一面。｜DELTA SPACE 的新年信</title>
+<meta name="description" content="杭州寄出，元旦亲启。新的一年，再见一面。">
+<link rel="icon" href="ds.svg">
+<link rel="preload" href="sunrise.png" as="image">
+<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="envelope.css?v=3">
+<script src="envelope.js?v=3" defer></script>
+<script src="unseal.js?v=5" defer></script>
+<script src="events.js?v=4" defer></script>
+<script src="draw.js?v=5" defer></script>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><div class="horizon"></div><div class="stars"><i></i><i></i><i></i><i></i></div></div>
+<main>
+  <header>
+    <img id="logo" src="ds.svg" alt="DELTA SPACE 迭代空间">
+    <h1>新的一年，再见一面。</h1>
+  </header>
+  <div id="stage">
+  <section id="intro" aria-label="元旦来信">
+    <button class="envelope" id="letter" aria-label="轻点火漆，拆开新年信"></button>
+    <div class="introCopy"><h2 id="salute">来过迭代空间的朋友</h2><span>亲启</span></div>
+    <button id="draw" class="primary">拆开新年信</button>
+  </section>
+  <section id="result" hidden aria-label="收到的纪念票">
+    <button id="expand" aria-label="查看完整纪念票"><img id="ticket" alt=""></button>
+    <nav id="folder" hidden aria-label="信里的活动票夹">
+      <button id="backTicket">‹ 上一张</button>
+      <span id="folderIndex" aria-live="polite"></span>
+      <button id="replay" type="button" aria-label="从第一张重播拆信动画"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 1 1 1.6 7M3 4v6h6"/></svg>重播拆信</button>
+      <button id="forwardTicket">下一张 ›</button>
+    </nav>
+    <div class="thanks" aria-live="polite">
+      <p id="notice" hidden>活动预告</p>
+      <h2 id="to"></h2>
+      <p id="memory"></p>
+      <p class="signed">迭代空间 敬上</p>
+    </div>
+    <button class="primary" id="save">保存新年贺卡</button>
+  </section>
+  </div>
+  <a href="#album" id="collection" hidden><svg aria-hidden="true" width="22" height="20" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 5Q7 2 2 3v13q5-1 10 2 5-3 10-2V3q-5-1-10 2v13"/></svg>翻开 2026 活动票册 <strong>31 张</strong></a>
+  <section id="unknown" hidden><h2>没有找到这封信</h2><p>请向迭代空间核对专属链接。</p><a class="primary" href="./index.html">打开公共新年信</a></section>
+  <div id="status" role="status" aria-live="polite"></div>
+  <footer><span>杭州　/　迭代空间</span><span>2027.01.01</span></footer>
+</main>
+<section id="album" hidden aria-label="2026 活动票册">
+  <div class="shelfbar"><a href="#" id="return">回到新年信</a><img src="ds.svg" alt="DELTA SPACE"></div>
+  <div class="albumTitle">
+    <h2 tabindex="-1">2026 活动票册</h2>
+    <p>九月到十二月，31 张票。找找你来的那天。</p>
+  </div>
+  <nav id="months" aria-label="选择月份"></nav>
+  <div id="sheets"></div>
+  <a href="#" class="textBtn">回到新年信</a>
+</section>
+<dialog id="detail" aria-labelledby="eventTitle">
+  <div class="top"><span id="progress"></span><button id="closeDetail">返回票册</button></div>
+  <div id="slide">
+    <img id="large" alt="" width="1200" height="480">
+    <div class="detailInfo" aria-live="polite">
+      <p id="eventDate"></p><h2 id="eventTitle"></h2>
+      <p id="caption"></p>
+      <div class="links"><a id="recap" target="_blank" rel="noopener noreferrer">读活动原文</a><a id="getTicket" download>保存票面</a><button id="copyTicket">复制本场链接</button></div>
+      <p id="copyStatus" role="status"></p>
+      <input id="copyAddress" type="text" aria-label="本场拆信链接" readonly hidden>
+    </div>
+  </div>
+  <div class="turn"><button id="prev">上一张</button><button id="next">下一张</button></div>
+</dialog>
+<dialog id="viewer" aria-labelledby="heading">
+  <div class="top"><h2 id="heading"></h2><button id="close">关闭</button></div>
+  <div id="body"></div><p id="tip"></p>
+  <a download id="download">下载原图</a>
+</dialog>
+<noscript>请使用支持 JavaScript 的浏览器打开这封信。</noscript>
+</body></html>
