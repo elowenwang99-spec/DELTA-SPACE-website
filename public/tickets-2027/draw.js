@@ -4,19 +4,28 @@ const query=new URLSearchParams(location.search), code=query.get('event');
 // Each URL has one delivery mode. An invalid address must never fall back to a draw.
 const eventById=new Map(events2026.map(e=>[e.id,e]));
 const partner=eventById.get(code)?.to?eventById.get(code):null;
-const addresses=['event','ticket','folder'].flatMap(key=>query.getAll(key));
-const ids=query.has('folder')?query.get('folder').split(','):query.getAll('ticket');
+// A ticket can appear in more than one partner's letter. Never derive the
+// addressee from the current ticket when the reader turns the page.
+const slug=query.get('letter');
+const personal=slug && typeof partnerLetters!=='undefined' && Object.hasOwn(partnerLetters,slug)
+  ? partnerLetters[slug] : null;
+const recipient=personal||partner;
+const addresses=['event','ticket','folder','letter'].flatMap(key=>query.getAll(key));
+const ids=personal?.ids??(query.has('folder')?query.get('folder').split(','):query.getAll('ticket'));
 const bundle=ids.map(id=>eventById.get(id));
 const invalid=addresses.length>1||(query.has('event')&&!partner)||
+  (query.has('letter')&&(!personal||!ids.length||bundle.some(e=>e?.scheduled)))||
   (query.has('folder')&&ids.length<2)||new Set(ids).size!==ids.length||bundle.some(e=>!e);
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 const asset=e=>'tickets/'+e.id+'.png?v=4';
-const brandAsset=e=>e.brands?'marks/'+e.id+'.png?v=4':'ds.svg';
+// The ticket's own imprint is independent of the letterhead approved for its recipient.
+const brandAsset=e=>personal?(personal.mark||'ds.svg'):e.brands?'marks/'+e.id+'.png?v=4':'ds.svg';
 function setBrand(e){
  const logo=$('logo');
  logo.src=brandAsset(e);
- logo.alt=e.brands?e.brands.join(' × '):'DELTA SPACE 迭代空间';
- logo.classList.toggle('joined',Boolean(e.brands));
+ const brands=personal?(personal.mark?['DELTA SPACE',personal.to]:null):e.brands;
+ logo.alt=brands?brands.join(' × '):'DELTA SPACE 迭代空间';
+ logo.classList.toggle('joined',Boolean(brands));
 }
 const month=e=>Number(e.date.slice(5,7));
 const readable=e=>'2026 年 '+month(e)+' 月'+(e.date.length===10?' '+Number(e.date.slice(-2))+' 日':'');
@@ -73,8 +82,8 @@ function showTicket(e){
  setBrand(e);
  const isNotice=!!e.scheduled;
  $('ticket').src=asset(e);$('ticket').alt=readable(e)+'　'+e.title;
- $('to').textContent=partner?e.salute:e.title;
- $('memory').textContent=isNotice?e.caption:(partner?e.greeting:e.note).join('\n');
+ $('to').textContent=recipient?.salute??e.title;
+ $('memory').textContent=isNotice?e.caption:(recipient?.greeting??e.note).join('\n');
  $('notice').hidden=!isNotice;
  $('expand').setAttribute('aria-label',isNotice?'查看预告票':'查看完整纪念票');
  $('result').setAttribute('aria-label',isNotice?'活动预告':'收到的纪念票');
@@ -223,8 +232,11 @@ async function printCard(e){
  const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=1600;
  const ctx=canvas.getContext('2d');
  ctx.drawImage(bg,0,0,1200,1600);
- if(e.brands)ctx.drawImage(ds,230,28,740,74);
- else ctx.drawImage(ds,475,48,250,91);
+ if(brandAsset(e)!=='ds.svg'){
+  const scale=Math.min(740/ds.naturalWidth,74/ds.naturalHeight);
+  const w=ds.naturalWidth*scale,h=ds.naturalHeight*scale;
+  ctx.drawImage(ds,(1200-w)/2,65-h/2,w,h);
+ }else ctx.drawImage(ds,475,48,250,91);
  ctx.drawImage(ticket,75,713,1050,420);
  ctx.textAlign='center';ctx.textBaseline='middle';
  function line(txt,x,y,size,color,weight,max){
@@ -234,9 +246,10 @@ async function printCard(e){
  ctx.save();ctx.translate(626,232);ctx.transform(1,0,-.1,1,0,0);
  line('新的一年，再见一面。',0,0,96,'#fff7df',950,1055);ctx.restore();
  ctx.textAlign='left';
- line(e.title,80,1225,48,'#ffcd8d',850,766);
- line(e.note[0],80,1303,39,'#fff9eb',550,775);
- line(e.note[1],80,1375,39,'#fff9eb',550,775);
+ const note=recipient?.greeting??e.note;
+ line(recipient?.salute??e.title,80,1225,48,'#ffcd8d',850,766);
+ line(note[0],80,1303,39,'#fff9eb',550,775);
+ line(note[1],80,1375,39,'#fff9eb',550,775);
  ctx.imageSmoothingEnabled=false;
  ctx.drawImage(qr,890,1182,235,235);
  line('杭州　 /　 迭代空间',85,1520,29,'#e1dafd',800,500);
@@ -254,17 +267,17 @@ async function preview(full){
   im.alt=letter.title+(letter.scheduled?' · 活动预告':full?' · 元旦贺卡':' · 纪念票');
   $('heading').textContent=letter.scheduled?'活动预告':full?'新的一年，再见一面。':'活动纪念票';
   $('body').replaceChildren(im);$('tip').textContent='长按图片保存，或下载原图。';
-  $('download').href=im.src;$('download').download=letter.id+(full?'-2027':'')+'.png';
+  $('download').href=im.src;$('download').download=(full&&personal?slug+'-':'')+letter.id+(full?'-2027':'')+'.png';
   viewer.showModal();viewer.scrollTop=0;
  }catch{$('status').textContent='暂时打不开图片，请重试或长按票面保存。'}
  finally{busy=false;$('save').disabled=false}
 }
 function init(){
  if(invalid){$('intro').hidden=$('collection').hidden=true;$('unknown').hidden=false;return}
- if(partner){
-  document.title='寄给 '+partner.to+' 的新年信 ｜ DELTA SPACE';
-  setBrand(partner);
-  $('salute').textContent=partner.salute.replace(/^给\s*/,'');
+ if(recipient){
+  document.title='寄给 '+recipient.to+' 的新年信 ｜ DELTA SPACE';
+  setBrand(letter);
+  $('salute').textContent=recipient.salute.replace(/^给\s*/,'');
  }else if(bundle.length){
   if(bundle.length===1)setBrand(letter);
   $('salute').textContent='迭代空间的朋友';
