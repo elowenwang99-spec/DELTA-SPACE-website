@@ -164,11 +164,11 @@ export function Projects({
 }
 
 type Partner = Explore['partners'][number];
-function PartnerMark({ partner, name }: { partner: Partner; name: string }) {
+function PartnerMark({ partner, name, wall = false }: { partner: Partner; name: string; wall?: boolean }) {
   const image = (
     <Image
       unoptimized
-      src={partner.logo}
+      src={wall && partner.id === 'p2' ? '/media/datawhale-white.png' : partner.logo}
       alt={name}
       width={partner.id === 'p1' ? 440 : 220}
       height={partner.id === 'p1' ? 79 : 82}
@@ -177,7 +177,8 @@ function PartnerMark({ partner, name }: { partner: Partner; name: string }) {
   return partner.id === 'p1' ? <div className="tian-mark">{image}</div> : image;
 }
 const fullNames: Record<string, string> = {
-  p9: '国科长三角资本',
+  p7: '浙江大学未来企业家俱乐部',
+  p17: '帆软软件',
   p10: 'Delta X',
   p20: '求是 AI 联盟',
   p42: '浙江大学历史学院数智史学交叉实验室',
@@ -257,7 +258,7 @@ export function Partners({
               style={{ animationDelay: Math.min(i * 22, 330) + 'ms' }}
               onClick={() => open(<PartnerProfile partner={p} events={events} />)}
             >
-              <PartnerMark name={name} partner={p} />
+              <PartnerMark wall name={name} partner={p} />
             </button>
           );
         })}

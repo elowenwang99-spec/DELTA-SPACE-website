@@ -205,7 +205,7 @@
   background: #000;
   mix-blend-mode: screen;
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   align-content: center;
   min-height: clamp(336px, 50svh, 720px);
   border-top: 1px solid #ffffff2a;
@@ -451,7 +451,7 @@
     min-height: max(348px, calc(100svh - 338px));
   }
   .ds .ds-wall button {
-    height: max(43.5px, calc((100svh - 338px) / 7));
+    height: max(43.5px, calc((100svh - 338px) / 8));
   }
   .ds .ds-wall img {
     max-width: 90%;
@@ -503,7 +503,7 @@
     min-height: calc(100svh - 269px);
   }
   .ds .ds-wall button {
-    height: max(37px, calc((100svh - 269px) / 7));
+    height: max(37px, calc((100svh - 269px) / 8));
   }
 }
 @media (max-width: 365px) {
@@ -513,4 +513,24 @@
   .ds .echo-topics button {
     font-size: 13px;
   }
+}
+
+/* The white horizontal Datawhale mark sits in the middle of a tall artboard. */
+.ds .ds-wall [data-mark='p2'] img {
+  background: transparent;
+  filter: none;
+  height: auto;
+  aspect-ratio: 6.5;
+  scale: 1.72;
+  clip-path: inset(0 21%);
+  object-fit: cover;
+}
+.ds .ds-wall [data-mark='p44'] img {
+  background: black;
+  filter: grayscale(1);
+  max-width: 96%;
+}
+.partner-original [data-mark='p44'] { background: black; }
+@media (min-width: 1021px) {
+  .ds-wall button:nth-child(n+17) { left: calc(50% + .5vw); }
 }

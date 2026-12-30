@@ -179,7 +179,8 @@ for (const width of [1440, 390])
     const partners = page.locator('#partners');
     await expect(partners).toBeInViewport();
     await expect(partners.locator('.partner-filter,.ds-wall button > span')).toHaveCount(0);
-    await expect(partners.locator('.ds-wall img')).toHaveCount(21);
+    await expect(partners.locator('.ds-wall img')).toHaveCount(23);
+    expect(await partners.locator('.ds-wall button').evaluateAll(items => items.slice(0,8).map(el=>el.dataset.mark))).toEqual(['p7','p42','p23','p1','p17','p39','p2','p44']);
     await expect(partners.locator('[data-mark="p9"],[data-mark="p10"],[data-mark="p30"]')).toHaveCount(0);
     await expect(partners.locator('[data-mark="p19"] img')).toHaveCSS('filter',/grayscale/);
     await partners.getByRole('button', { name: '天册律师事务所' }).click();

@@ -379,6 +379,14 @@
       "group": "发起方",
       "publicationStatus": "published",
       "isDemo": false
+    },
+    {
+      "id": "p44",
+      "name": "问尔科技",
+      "logo": "/media/wondr.png",
+      "group": "产业企业",
+      "publicationStatus": "published",
+      "isDemo": false
     }
   ]
 }
