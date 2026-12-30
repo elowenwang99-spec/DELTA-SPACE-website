@@ -1,4 +1,5 @@
 'use client';
+import { activityForm, projectForm } from '@/lib/forms';
 import Image from 'next/image';
 import { useState, useRef, type ReactNode } from 'react';
 import type { Explore, EventItem, GuideEntry, ProjectItem } from '@/lib/content/schema';
@@ -233,45 +234,8 @@ export default function Showcase({ partners, events: initial, guide, projects, c
               或者只是认真听完一个还不成熟的想法。
             </p>
             <div className="ds-links">
-              <button
-                onClick={() =>
-                  open(
-                    <>
-                      <h2>我想办活动</h2>
-                      <p>请添加小助手，告诉我们活动主题、希望举办的时间和预计参与人数。</p>
-                      <Image
-                        unoptimized
-                        src="/studio/assistant.jpg"
-                        width={182}
-                        height={182}
-                        alt="小助手二维码"
-                      />
-                    </>,
-                  )
-                }
-              >
-                我想办活动 ↗
-              </button>
-              <button
-                onClick={() =>
-                  open(
-                    <>
-                      <h2>项目入驻咨询</h2>
-                      <p>扫码添加空间小助手，聊聊你的项目想为谁解决什么问题、目前做到了哪一步，以及希望获得哪些支持。</p>
-                      <p>如果已有作品或原型，也可以一起发来。</p>
-                      <Image
-                        unoptimized
-                        src="/studio/assistant.jpg"
-                        width={182}
-                        height={182}
-                        alt="小助手二维码"
-                      />
-                    </>,
-                  )
-                }
-              >
-                我想入驻项目 ↗
-              </button>
+              <a href={activityForm} target="_blank" rel="noopener noreferrer">我想办活动 ↗</a>
+              <a href={projectForm} target="_blank" rel="noopener noreferrer">我想入驻项目 ↗</a>
             </div>
           </div>
           <div className="ds-center">

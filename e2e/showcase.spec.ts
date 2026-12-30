@@ -192,11 +192,9 @@ for (const width of [1440, 390])
     const contact = page.locator('#contact');
     await expect(contact).toBeInViewport();
     await expect(contact.getByText(/合作伙伴|参与活动/)).toHaveCount(0);
-    await contact.getByRole('button', {name:/我想入驻项目/}).click();
-    const inquiry = page.getByRole('dialog');
-    await expect(inquiry.getByRole('heading')).toHaveText('项目入驻咨询');
-    await expect(inquiry.getByAltText('小助手二维码')).toBeVisible();
-    await page.keyboard.press('Escape');
+    await expect(contact.getByRole('link',{name:/我想办活动/})).toHaveAttribute('href','https://deltax-cn.feishu.cn/share/base/form/shrcnzb9jDo1xokJ67nnYOe5Byb');
+    await expect(contact.getByRole('link',{name:/我想入驻项目/})).toHaveAttribute('href','https://deltax-cn.feishu.cn/share/base/form/shrcnFZIAVpuiQHWpEn4aJJe2Af');
+    await expect(contact.getByAltText('小助手二维码')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 

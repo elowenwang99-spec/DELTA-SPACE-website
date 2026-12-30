@@ -1,3 +1,4 @@
+import { activityForm } from '@/lib/forms';
 export const dynamic = 'force-dynamic';
 import { contentRepository } from '@/lib/content/repository';
 import { DemoBadge } from '@/components/common/DemoBadge';
@@ -20,7 +21,7 @@ export default async function About() {
           <p>已经和团队聊过？直接登记活动资料。第一次来？先分享你的想法，我们一起讨论合作形式。</p>
           <div className="actions">
             <ActionLink href={process.env.GUIDE_URL || null}>活动合作指南</ActionLink>
-            <ActionLink href={process.env.FORM_URL || s.contactUrl}>活动合作登记</ActionLink>
+            <ActionLink href={activityForm}>填写活动预约表</ActionLink>
           </div>
         </section>
         <section id="contact">

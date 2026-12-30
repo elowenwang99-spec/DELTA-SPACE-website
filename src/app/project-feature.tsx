@@ -1,3 +1,4 @@
+import { projectForm } from '@/lib/forms';
 import Image from 'next/image';
 import { useRef, useState, type ReactNode } from 'react';
 import type { ProjectItem } from '@/lib/content/schema';
@@ -91,7 +92,7 @@ export function ProjectFeature({ project, profile: item, next }: FeatureProps) {
                 可以从一张草图、一个正在试用的原型，或一句用户的反馈讲起。我们想知道，你已经试了什么，下一步想和谁一起做。
               </p>
               <div className={styles.actions}>
-                <a href="#contact">联系空间小助手　→</a>
+                <External to={projectForm}>填写项目登记表</External>
               </div>
             </>
           ) : (
@@ -153,7 +154,7 @@ export function ProjectFeature({ project, profile: item, next }: FeatureProps) {
         ) : join ? (
           <>
             <span>带项目来聊聊</span>
-            <div>把这三段介绍和作品链接发给空间小助手</div>
+            <a href="#contact">联系空间小助手　→</a>
           </>
         ) : (
           <>
