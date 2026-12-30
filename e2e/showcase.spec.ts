@@ -189,7 +189,14 @@ for (const width of [1440, 390])
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page.locator('#group,.ds-people,a[href="#group"]')).toHaveCount(0);
     await partners.getByRole('link', { name: /联系合作/ }).click();
-    await expect(page.locator('#contact')).toBeInViewport();
+    const contact = page.locator('#contact');
+    await expect(contact).toBeInViewport();
+    await expect(contact.getByText(/合作伙伴|参与活动/)).toHaveCount(0);
+    await contact.getByRole('button', {name:/我想入驻项目/}).click();
+    const inquiry = page.getByRole('dialog');
+    await expect(inquiry.getByRole('heading')).toHaveText('项目入驻咨询');
+    await expect(inquiry.getByAltText('小助手二维码')).toBeVisible();
+    await page.keyboard.press('Escape');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 

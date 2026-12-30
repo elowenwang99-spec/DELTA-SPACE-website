@@ -252,8 +252,26 @@ export default function Showcase({ partners, events: initial, guide, projects, c
               >
                 我想办活动 ↗
               </button>
-              <a href="#partners">合作伙伴 ↗</a>
-              <a href="#calendar">参与活动 ↗</a>
+              <button
+                onClick={() =>
+                  open(
+                    <>
+                      <h2>项目入驻咨询</h2>
+                      <p>扫码添加空间小助手，聊聊你的项目想为谁解决什么问题、目前做到了哪一步，以及希望获得哪些支持。</p>
+                      <p>如果已有作品或原型，也可以一起发来。</p>
+                      <Image
+                        unoptimized
+                        src="/studio/assistant.jpg"
+                        width={182}
+                        height={182}
+                        alt="小助手二维码"
+                      />
+                    </>,
+                  )
+                }
+              >
+                我想入驻项目 ↗
+              </button>
             </div>
           </div>
           <div className="ds-center">
