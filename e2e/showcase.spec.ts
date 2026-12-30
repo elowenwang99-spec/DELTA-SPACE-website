@@ -178,26 +178,13 @@ for (const width of [1440, 390])
     await page.locator('.ds-top a[href="#partners"]').click();
     const partners = page.locator('#partners');
     await expect(partners).toBeInViewport();
-    await expect(partners.locator('.partner-filter,.ds-wall button > span')).toHaveCount(0);
+    await expect(partners.locator('.ds-wall :is(button,a,[tabindex],[role="button"])')).toHaveCount(0);
     await expect(partners.locator('.ds-wall img')).toHaveCount(23);
-    expect(await partners.locator('.ds-wall button').evaluateAll(items => items.slice(0,8).map(el=>el.dataset.mark))).toEqual(['p7','p42','p23','p1','p17','p39','p2','p44']);
+    expect(await partners.locator('.ds-wall [data-mark]').evaluateAll(items => items.slice(0,8).map(el=>el.dataset.mark))).toEqual(['p7','p42','p23','p1','p17','p39','p2','p44']);
     await expect(partners.locator('[data-mark="p9"],[data-mark="p10"],[data-mark="p30"]')).toHaveCount(0);
     await expect(partners.locator('[data-mark="p19"] img')).toHaveCSS('filter',/grayscale/);
-    await partners.getByRole('button', { name: '天册律师事务所' }).click();
-    await expect(page.locator('dialog .tian-mark')).toHaveCSS('overflow', 'hidden');
-    await page.keyboard.press('Escape');
-    await partners.getByRole('button', { name: '华为', exact: true }).click();
-    await expect(page.getByRole('dialog').getByRole('heading')).toHaveText('华为');
-    await expect(page.locator('.partner-activities')).toHaveCount(0);
-    await page.keyboard.press('Escape');
-    await expect(partners.locator('.ds-stage')).toHaveCSS('isolation', 'auto');
-    await partners.getByRole('button', { name: 'ITP', exact: true }).click();
-    await page
-      .locator('.partner-activities')
-      .getByRole('button', { name: /AI 奇妙夜/ })
-      .click();
-    await expect(page.locator('.ev-story h2')).toContainText('奇妙夜');
-    await page.keyboard.press('Escape');
+    await partners.locator('[data-mark="p19"] img').click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page.locator('#group,.ds-people,a[href="#group"]')).toHaveCount(0);
     await partners.getByRole('link', { name: /联系合作/ }).click();
     await expect(page.locator('#contact')).toBeInViewport();

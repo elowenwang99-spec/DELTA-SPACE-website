@@ -212,7 +212,7 @@
   border-bottom: 1px solid #ffffff2a;
   column-gap: 1vw;
 }
-.ds .ds-wall button {
+.ds .ds-wall > [data-mark] {
   height: clamp(84px, 12.5svh, 180px);
   position: relative;
   display: flex;
@@ -286,73 +286,23 @@
 .ds .ds-wall [data-mark='p15'] img {
   --weight: 2.35;
 }
-.ds .ds-wall button:is(:hover, :focus-visible) img {
-  opacity: 1;
-}
 /* The source lockup for 天册 has its anniversary graphic to the right.
-   Show just the wordmark in the list and in the original-colour detail. */
+   Show just the wordmark on the wall. */
 .tian-mark {
   margin: auto;
   width: 66%;
   aspect-ratio: 186 / 79;
   overflow: hidden;
 }
-.ds .ds-wall .tian-mark img,
-.ds dialog .partner-original .tian-mark img {
+.ds .ds-wall .tian-mark img {
   width: 236.56%;
   height: 100%;
   max-width: none;
   max-height: none;
   object-fit: fill;
 }
-.ds dialog .partner-original .tian-mark {
-  width: min(68%, 250px);
-}
 .partner-foot {
   margin-top: 2.5svh;
-}
-.partner-original > [data-mark] {
-  padding: 8%;
-  background: white;
-  border-radius: 6px;
-  margin: 1.5em 0;
-}
-.partner-original [data-mark='p38'] {
-  background: black;
-}
-.ds dialog .partner-original img {
-  height: min(25svh, 150px);
-  width: 100%;
-  object-fit: contain;
-}
-.ds dialog .partner-original a {
-  color: var(--gold);
-}
-.ds .partner-activities {
-  margin: 1.5em 0;
-}
-.ds .partner-activities h3 {
-  font-size: 0.95em;
-  margin-bottom: 0.8em;
-}
-.ds .partner-activities button {
-  display: flex;
-  align-items: center;
-  gap: 1em;
-  width: 100%;
-  text-align: left;
-  padding: 0.9em 0;
-  font-size: 0.9em;
-  border-radius: 0;
-  border-top: 1px solid #ffffff26;
-}
-.partner-activities time {
-  white-space: nowrap;
-  color: #bfc2d1;
-  font-size: 0.85em;
-}
-.partner-activities button span:last-child {
-  margin-left: auto;
 }
 @media (max-width: 1020px) and (min-width: 821px) {
   .exhibit-body {
@@ -365,7 +315,7 @@
     column-gap: 0.3em;
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .ds .ds-wall button {
+  .ds .ds-wall > [data-mark] {
     height: 9svh;
   }
 }
@@ -450,14 +400,11 @@
     column-gap: 2vw;
     min-height: max(348px, calc(100svh - 338px));
   }
-  .ds .ds-wall button {
+  .ds .ds-wall > [data-mark] {
     height: max(43.5px, calc((100svh - 338px) / 8));
   }
   .ds .ds-wall img {
     max-width: 90%;
-  }
-  .ds .ds-wall button:is(:hover, :focus-visible) img {
-    transform: none;
   }
   .ds-wall .tian-mark {
     width: 82%;
@@ -502,7 +449,7 @@
   .ds-wall {
     min-height: calc(100svh - 269px);
   }
-  .ds .ds-wall button {
+  .ds .ds-wall > [data-mark] {
     height: max(37px, calc((100svh - 269px) / 8));
   }
 }
@@ -530,7 +477,6 @@
   filter: grayscale(1);
   max-width: 96%;
 }
-.partner-original [data-mark='p44'] { background: black; }
 @media (min-width: 1021px) {
-  .ds-wall button:nth-child(n+17) { left: calc(50% + .5vw); }
+  .ds-wall > [data-mark]:nth-child(n+17) { left: calc(50% + .5vw); }
 }

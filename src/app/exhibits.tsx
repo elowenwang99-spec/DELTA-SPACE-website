@@ -1,8 +1,6 @@
 import Image from 'next/image';
 import { useState, type ReactNode } from 'react';
 import type { ProjectItem, Explore, EventItem } from '@/lib/content/schema';
-import { eventDay, eventName, scheduled } from '@/lib/content/event-view';
-import { EventStory } from './event-book';
 import { ProjectFeature } from './project-feature';
 
 // The curves illustrate the sample exchange. There is no recording or microphone.
@@ -164,12 +162,12 @@ export function Projects({
 }
 
 type Partner = Explore['partners'][number];
-function PartnerMark({ partner, name, wall = false }: { partner: Partner; name: string; wall?: boolean }) {
+function PartnerMark({ partner, name }: { partner: Partner; name: string }) {
   const image = (
     <Image
       unoptimized
-      src={wall && partner.id === 'p2' ? '/media/datawhale-white.png' : partner.logo}
-      alt={name}
+      src={partner.id === 'p2' ? '/media/datawhale-white.png' : partner.logo}
+      alt={name} draggable={false}
       width={partner.id === 'p1' ? 440 : 220}
       height={partner.id === 'p1' ? 79 : 82}
     />
@@ -184,64 +182,7 @@ const fullNames: Record<string, string> = {
   p42: '浙江大学历史学院数智史学交叉实验室',
 };
 
-function PartnerProfile({ partner, events }: { partner: Partner; events: EventItem[] }) {
-  const [selected, select] = useState<EventItem>();
-  const name = fullNames[partner.id] ?? partner.name;
-  const kind =
-    partner.id === 'p30' || partner.id === 'p10'
-      ? '联合运营方'
-      : partner.id === 'p9'
-        ? '空间发起方'
-        : partner.group;
-  // Only use explicitly credited collaborators, never infer a relationship from a title.
-  const related = events.filter(
-    (e) =>
-      !e.isDemo &&
-      scheduled(e) &&
-      e.partner?.split('、').some((value) => [partner.name, name].includes(value.trim())),
-  );
-  if (selected)
-    return (
-      <>
-        <button className="ev-back" onClick={() => select(undefined)}>
-          ← {name}
-        </button>
-        <EventStory event={selected} />
-      </>
-    );
-  return (
-    <div className="partner-original">
-      <small>{kind}</small>
-      <h2>{name}</h2>
-      <div data-mark={partner.id}>
-        <PartnerMark name={name} partner={partner} />
-      </div>
-      {related.length > 0 && (
-        <section className="partner-activities">
-          <h3>一起做过的活动</h3>
-          {related.map((e) => (
-            <button key={e.id} onClick={() => select(e)}>
-              <time dateTime={eventDay(e)}>{eventDay(e).replaceAll('-', '.')}</time>
-              <span>{eventName(e)}</span>
-              <span aria-hidden="true">↗</span>
-            </button>
-          ))}
-        </section>
-      )}
-      <a href="#contact">联系合作 ↗</a>
-    </div>
-  );
-}
-
-export function Partners({
-  partners,
-  events,
-  open,
-}: {
-  partners: Partner[];
-  events: EventItem[];
-  open: (value: ReactNode) => void;
-}) {
+export function Partners({ partners }: { partners: Partner[] }) {
   return (
     <div className="partner-directory">
       <div className="partner-head">
@@ -251,15 +192,13 @@ export function Partners({
         {partners.map((p, i) => {
           const name = fullNames[p.id] ?? p.name;
           return (
-            <button
+            <div
               key={p.id}
               data-mark={p.id}
-              aria-label={name}
               style={{ animationDelay: Math.min(i * 22, 330) + 'ms' }}
-              onClick={() => open(<PartnerProfile partner={p} events={events} />)}
             >
-              <PartnerMark wall name={name} partner={p} />
-            </button>
+              <PartnerMark name={name} partner={p} />
+            </div>
           );
         })}
       </div>
