@@ -163,7 +163,9 @@ for (const width of [1440, 390])
     const projects = page.locator('#projects');
     await expect(projects).toBeInViewport();
     await expect(projects).toContainText('Poco-AI');
-    await expect(projects).not.toContainText(/回声笔记|展示示例/);
+    await expect(projects).not.toContainText(/回声笔记|展示示例|启动日议程|闪电分享|都市快报|我当时为什么/);
+    await expect(projects.locator('figure img')).toHaveAttribute('src',/agentero-banner.webp$/);
+    await expect(projects.getByRole('link',{name:/GitHub/})).toHaveAttribute('href','https://github.com/poco-ai/Agentero');
     await projects.getByRole('button', { name: /看项目故事/ }).click();
     await expect(projects.getByRole('heading', { name: 'Agentero' })).toBeVisible();
     await expect(projects.getByRole('link', { name: /开源项目/ })).toHaveAttribute(

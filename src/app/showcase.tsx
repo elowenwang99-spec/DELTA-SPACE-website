@@ -217,7 +217,7 @@ export default function Showcase({ partners, events: initial, guide, projects, c
         'projects',
         '项目',
       )}
-      {screen('projects', 'projects', <Projects projects={projects} events={events} open={open} />)}
+      {screen('projects', 'projects', <Projects projects={projects} />)}
       {screen('partners', 'partners', <Partners partners={partners} />)}
       {screen(
         'contact',

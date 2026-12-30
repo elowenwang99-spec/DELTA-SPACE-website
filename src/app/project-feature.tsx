@@ -1,15 +1,11 @@
 import Image from 'next/image';
 import { useRef, useState, type ReactNode } from 'react';
-import type { ProjectItem, EventItem } from '@/lib/content/schema';
-import { eventDay } from '@/lib/content/event-view';
-import { EventStory } from './event-book';
+import type { ProjectItem } from '@/lib/content/schema';
 import styles from './project-feature.module.css';
 
 type FeatureProps = {
   project: ProjectItem;
   profile: NonNullable<ProjectItem['profile']>;
-  event?: EventItem;
-  open: (body: ReactNode) => void;
   next?: () => void;
 };
 type View = 'team' | 'story' | 'join';
@@ -22,7 +18,7 @@ function External({ to, children }: { to: string; children: ReactNode }) {
   );
 }
 
-export function ProjectFeature({ project, profile: item, event, open, next }: FeatureProps) {
+export function ProjectFeature({ project, profile: item, next }: FeatureProps) {
   const [view, select] = useState<View>('team');
   const panel = useRef<HTMLElement>(null);
   function show(target: View) {
@@ -77,7 +73,7 @@ export function ProjectFeature({ project, profile: item, event, open, next }: Fe
                 {project.name}
                 <Image unoptimized src={project.logo} width={190} height={190} alt="" />
               </h3>
-              <h4>{item.question}</h4>
+              <h4>{item.headline}</h4>
               <p>{project.tagline}</p>
               <div className={styles.actions}>
                 <button onClick={() => show('story')}>看项目故事　→</button>
@@ -132,15 +128,15 @@ export function ProjectFeature({ project, profile: item, event, open, next }: Fe
           <figure>
             <Image
               unoptimized
-              src={team ? item.portrait : item.workspace}
-              width={team ? 611 : 838}
-              height={team ? 391 : 320}
+              src={team ? item.banner : item.workspace}
+              width={team ? 2172 : 838}
+              height={team ? 724 : 320}
               alt={team ? item.caption : item.work + ' 论文阅读界面'}
             />
             <figcaption>
               <span>{team ? item.caption : item.annotation}</span>
               {team ? (
-                <External to={item.article}>{item.credit}</External>
+                <External to={item.source}>GitHub</External>
               ) : (
                 <External to={item.demo}>{item.work}</External>
               )}
@@ -151,14 +147,6 @@ export function ProjectFeature({ project, profile: item, event, open, next }: Fe
       <footer className={styles.foot}>
         {team ? (
           <>
-            {event && (
-              <>
-                <span>在 DELTA SPACE</span>
-                <button onClick={() => open(<EventStory event={event} />)}>
-                  {eventDay(event).replaceAll('-', '.')}　{item.eventLine}
-                </button>
-              </>
-            )}
             <External to={item.team}>认识团队</External>
             {next && <button onClick={next}>下一个项目 →</button>}
           </>
@@ -170,7 +158,6 @@ export function ProjectFeature({ project, profile: item, event, open, next }: Fe
         ) : (
           <>
             <span>继续了解</span>
-            <External to={item.article}>团队采访</External>
             <External to={item.more}>其他作品</External>
             <button onClick={() => show('join')}>带你的项目来聊聊　→</button>
           </>

@@ -1,6 +1,6 @@
 import Image from 'next/image';
-import { useState, type ReactNode } from 'react';
-import type { ProjectItem, Explore, EventItem } from '@/lib/content/schema';
+import { useState } from 'react';
+import type { ProjectItem, Explore } from '@/lib/content/schema';
 import { ProjectFeature } from './project-feature';
 
 // The curves illustrate the sample exchange. There is no recording or microphone.
@@ -110,15 +110,7 @@ function ProjectSpotlight({ item: p }: { item: ProjectItem }) {
   );
 }
 
-export function Projects({
-  projects,
-  events,
-  open,
-}: {
-  projects: ProjectItem[];
-  events: EventItem[];
-  open: (body: ReactNode) => void;
-}) {
+export function Projects({ projects }: { projects: ProjectItem[] }) {
   const [current, set] = useState(0);
   const selected = projects[current];
   if (selected?.profile)
@@ -127,8 +119,6 @@ export function Projects({
         key={selected.id}
         project={selected}
         profile={selected.profile}
-        event={events.find((e) => e.id === selected.profile?.eventId)}
-        open={open}
         next={projects.length > 1 ? () => set((current + 1) % projects.length) : undefined}
       />
     );
