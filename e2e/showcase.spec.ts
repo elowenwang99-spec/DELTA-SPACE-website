@@ -78,11 +78,15 @@ for (const width of [1440, 390])
     await page.getByRole('link', { name: /返回关于空间/ }).click();
     await expect(page.locator('#space')).toBeInViewport({ ratio: 0.95 });
     await page.getByRole('link', { name: '活动', exact: true }).click();
+    await expect(page.locator('#series')).toBeInViewport({ratio:0.5});
+    await page.mouse.move(12,405);
+    await page.mouse.wheel(0,await page.locator('#events').evaluate(el=>Math.round(el.getBoundingClientRect().top)));
+    await expect(page.locator('#events')).toBeInViewport({ratio:0.5});
     const reelCovers = page.locator('#events .ds-reel button[data-pos] img');
     await expect(reelCovers).toHaveCount(6);
-    expect(await reelCovers.evaluateAll(imgs => imgs.map(img => img.getAttribute('src')?.split('/').pop()))).toEqual(["ds-20261227-1300.webp","ds-20260916-1830.webp","ds-20261021-1900.webp","ds-20260921-1830.webp","ds-20261126-1400.webp","ds-20261101-1600.webp"]);
+    expect(await reelCovers.evaluateAll(imgs => imgs.map(img => img.getAttribute('src')?.split('/').pop()))).toEqual(["ds-20261227-1300.webp","ds-20261126-1400.webp","ds-20261101-1600.webp","ds-20261021-1900.webp","ds-20260921-1830.webp","ds-20260916-1830.webp"]);
     await expect(page.locator('#events .ev-name')).toContainText(/AI.*科举/);
-    await page.getByRole('button', { name: '下一场现场回顾' }).click();
+    await page.getByRole('button', { name: '上一场现场回顾' }).click();
     await expect(page.locator('#events .ev-name')).toContainText('小酒馆');
     await page.locator('#events .ds-reel [data-pos="0"]').click();
     await expect(page.getByRole('dialog').locator('.ev-album img')).toBeVisible();
@@ -95,13 +99,13 @@ for (const width of [1440, 390])
       ),
     ).toHaveCount(0);
     await page.mouse.move(12, 405);
-    for (const section of ['series', 'calendar']) {
+    for (const section of ['calendar']) {
       const target = page.locator('#' + section);
       const delta = await target.evaluate((el) => el.getBoundingClientRect().top);
       await page.mouse.wheel(0, Math.round(delta));
       await expect(target).toBeInViewport({ ratio: 0.5 });
       await expect(target).toHaveClass(/in-view/);
-      await expect(page).toHaveURL(/#events$/);
+      await expect(page).toHaveURL(/#series$/);
     }
     const calendar = page.locator('#calendar');
     await expect(calendar.locator('.ev-common-venue')).toHaveText(/DELTA SPACE/);
@@ -357,7 +361,11 @@ test('导览保留手册原图与三角饭团完整海报', async ({ page }) => 
   await page.goto('/#series');
   const guide = page.locator('#series');
   await guide.getByRole("button",{name:"主题 IP"}).click();
+  await guide.getByRole('button',{name:'放大查看迭代研究所'}).click();
+  await expect(page.locator('dialog')).not.toContainText('生产知识');
+  await page.keyboard.press('Escape');
   await guide.getByRole('button', { name: '放大查看迭代游乐园' }).click();
+  await expect(page.locator('dialog').getByText(/7:55.*见面会/)).toHaveCount(1);
   await expect(page.locator('dialog img')).toHaveAttribute('src', /ip-play.png/);
   await page.keyboard.press('Escape');
   await guide.getByRole('button',{name:'常态化活动'}).click();

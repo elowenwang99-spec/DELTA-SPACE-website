@@ -87,15 +87,15 @@ test('one public event can connect a topic or recurring column to its format', a
     ).map(({ view, entry }) => [view, entry.name]);
   assert.deepEqual(paths('ds-20261224-1900'), [
     ['themes', '迭代游乐园'],
-    ['series', '三角特调'],
+    ['series', '三角特调（Δ）'],
   ]);
   assert.deepEqual(paths('ds-20261021-1900'), [
     ['regular', '小酒馆'],
-    ['series', '三角特调'],
+    ['series', '三角特调（Δ）'],
   ]);
   assert.deepEqual(paths('ds-20261222-1930'), [
     ['regular', '爆米花客厅'],
-    ['series', '三角特调'],
+    ['series', '三角特调（Δ）'],
   ]);
   assert.deepEqual(paths('ds-20261126-1400'), [['series', '三角引擎']]);
   assert.deepEqual(guideConnections(entries, { ...events[0], publicationStatus: 'draft' }), []);

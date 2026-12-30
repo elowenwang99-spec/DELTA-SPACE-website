@@ -49,7 +49,7 @@ export function Titles({ id }: { id: keyof typeof storyType }) {
         </a>
       )}
       {id === 'potential' && (
-        <a className="film-more" href="#events">
+        <a className="film-more" href="#series">
           参与活动　↗
         </a>
       )}
@@ -62,7 +62,7 @@ export function Titles({ id }: { id: keyof typeof storyType }) {
       )}
       {id === 'unfinished' && (
         <div className="film-last">
-          <a href="#events">参与活动　↗</a>
+          <a href="#series">参与活动　↗</a>
           <a href="#contact">联系我们　↗</a>
         </div>
       )}

@@ -6,7 +6,7 @@
     "views": [
       "series"
     ],
-    "name": "三角特调",
+    "name": "三角特调（Δ）",
     "choice": "听分享",
     "focus": "开放分享",
     "question": "同一个问题，不同的人会怎么看？",
@@ -65,10 +65,6 @@
     "question": "研究者怎么找到一个好问题？",
     "description": "走进不同学科的研究现场，听研究者讲没写进论文的转折，也看看 AI 怎样参与提出假设、设计实验和理解意外的结果。",
     "cover": "/studio/ip-research.png",
-    "reading": {
-      "eventId": "ds-20261021-1900",
-      "title": "在 AI 时代，我们如何生产知识？"
-    },
     "artwork": "/studio/ip-research.png"
   },
   {
@@ -87,10 +83,6 @@
     "eventIds": [
       "ds-20261224-1900"
     ],
-    "reading": {
-      "eventId": "ds-20261224-1900",
-      "title": "《7:55》主创线下见面会"
-    },
     "artwork": "/studio/ip-play.png"
   },
   {
@@ -143,7 +135,7 @@
       "regular"
     ],
     "name": "爆米花客厅",
-    "focus": "新产品与新玩法",
+    "focus": "前沿产品、技术探索与创意议题",
     "question": "最近，你又发现了什么新玩法？",
     "description": "用一句话做个游戏，把访谈剪成播客，在屏幕里搭一座大观园。来看看别人怎么用新工具，也聊聊你自己的发现。",
     "cover": "/media/events/guide/popcorn.webp",
@@ -171,14 +163,16 @@
   },
   {
     "id": "roadshow",
-    "eventIds": ["ds-20261203-1400"],
+    "eventIds": [
+      "ds-20261203-1400"
+    ],
     "publicationStatus": "published",
     "isDemo": false,
     "views": [
       "regular"
     ],
     "name": "迭代路演日",
-    "focus": "创业项目路演 · 每季度 2—3 期",
+    "focus": "创业项目路演会",
     "question": "技术创新如何走向产业？",
     "description": "我们邀请高校创新团队、科研成果转化团队及创业者分享项目与创业实践，与投资人、产业伙伴面对面交流，共同探讨技术创新的商业价值与产业落地的可能。",
     "cover": "/media/events/guide/roadshow.webp",

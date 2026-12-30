@@ -72,7 +72,7 @@ export default function Showcase({ partners, events: initial, guide, projects, c
       <div className="ds-top">
         <a href="#home">{logo}</a>
         {nav.map(([id, name]) => (
-          <a key={id} aria-current={active === id ? 'location' : undefined} href={'#' + id}>
+          <a key={id} aria-current={active === id ? 'location' : undefined} href={id === 'events' ? '#series' : '#' + id}>
             {name}
           </a>
         ))}
@@ -86,7 +86,7 @@ export default function Showcase({ partners, events: initial, guide, projects, c
           <h1>让每个年轻人找到自己的增量</h1>
           <div className="ds-links">
             <a href="#space">探索空间</a>
-            <a href="#events">近期活动 ↗</a>
+            <a href="#series">近期活动 ↗</a>
           </div>
         </div>,
         'space',
@@ -176,7 +176,7 @@ export default function Showcase({ partners, events: initial, guide, projects, c
               你可以做出原型、组织小规模测试、发起共创活动，也可以参与工作坊、黑客松、路演或 Office
               Hour。
             </p>
-            <a href="#events">参与活动 ↗</a>
+            <a href="#series">参与活动 ↗</a>
           </div>
         </div>,
       )}
@@ -203,13 +203,13 @@ export default function Showcase({ partners, events: initial, guide, projects, c
             是被做出来的作品，是一次次发生的讨论，以及人与人之间逐渐建立的信任。
           </p>
           <div className="ds-links">
-            <a href="#events">参与活动 ↗</a>
+            <a href="#series">参与活动 ↗</a>
             <a href="#contact">联系我们 ↗</a>
           </div>
         </div>,
       )}
-      {screen('events', 'events', <Events open={open} events={events} dialogOpen={!!body} />)}
       {screen('series', 'events', <EventGuide entries={guide} events={events} open={open} />)}
+      {screen('events', 'events', <Events open={open} events={events} dialogOpen={!!body} />)}
       {screen(
         'calendar',
         'events',

@@ -43,7 +43,7 @@ export function Events({ events, open, dialogOpen }: EventsProps & { dialogOpen:
   const reel = ["ds-20261227-1300","ds-20260916-1830","ds-20261021-1900","ds-20260921-1830","ds-20261126-1400","ds-20261101-1600"].flatMap(id =>
     events.filter(e => e.id === id && e.featured && !e.slotOnly && !e.isDemo &&
       e.status !== 'cancelled' && e.photos.length)
-  );
+  ).sort((a,b) => Date.parse(b.startAt) - Date.parse(a.startAt));
   const count = reel.length;
   const [index, set] = useState(0);
   const [paused, pause] = useState(false);
