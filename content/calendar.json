@@ -198,7 +198,7 @@
     "title": "AI科举IP共创工作坊第一期",
     "category": "DELTA BUILD",
     "summary": "10 月 24 日（周六）14:00，浙江大学历史学院数智史学交叉实验室首期跨学科共创项目「AI 科举 IP 设计工作坊」将在 DELTA SPACE 迭代空间举行，带领浙大学子从真实科举史料出发，运用 AI 绘图、文案创作与提示词技巧，组队打造科举人物 IP。实验室产业顾问陈珂涵将现场指导史料搜集与 AIGC 创作，来自奥地利的浙大管理学院博士生 Gunnar Schritterr 则将分享中西考试选才制度的异同，为历史人物创作打开跨文化视角。",
-    "featured": true,
+    "featured": false,
     "articles": [
       "https://mp.weixin.qq.com/s/Qqy6obRWlQakMVzvDouSxQ"
     ],
@@ -349,7 +349,7 @@
     "title": "AI科举IP共创工作坊第二期",
     "category": "DELTA BUILD",
     "summary": "11 月 29 日（周日）13:30–17:00，浙江大学历史学院数智史学交叉实验室联合 DELTA SPACE 举办「AI 科举 IP 设计工作坊第二期」，以 Hack-house 共创形式，让千年科举故事遇见 AI 影像创作。杭州橙柠科技、浙江信创安全联合创始人顾虹艳，《一雪前耻》联合执导于秋石，以及实验室产业顾问、佳川宇慧创始人陈珂涵将现场指导，带领参与者从史料出发，完成故事撰写、脚本设计与 AIGC 交互探索，挖掘科举故事的当代表达。",
-    "featured": true,
+    "featured": false,
     "articles": [
       "https://mp.weixin.qq.com/s/zCab8wMOy1BFN9odZgxOXA",
       "https://mp.weixin.qq.com/s/R4bXKhkjbJ60GQeYD2pyFw"
