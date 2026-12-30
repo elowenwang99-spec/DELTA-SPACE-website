@@ -76,7 +76,7 @@ export function EventGuide({ entries, events, open }: EventsProps & { entries: G
       <div className={styles.head}>
         <h2>活动导览</h2>
         <button onClick={() => open(<EventBook events={events} />)}>
-          全部活动 {events.length} ↗
+          全部活动 ↗
         </button>
       </div>
       <div className={styles.switcher} data-view={view} role="group" aria-label="活动分类">

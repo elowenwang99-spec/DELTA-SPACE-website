@@ -215,7 +215,7 @@ export function Agenda({
               <button
                 key={date}
                 aria-pressed={date === active}
-                aria-label={date + (count ? (rooms ? ' · 有排期' : ' · ' + count + ' 场') : '')}
+                aria-label={date + (count ? (rooms ? ' · 有排期' : ' · 有活动') : '')}
                 data-dot={!!count}
                 data-multi={count > 1}
                 style={{ gridColumn: i === 0 ? start.getUTCDay() + 1 : undefined }}
@@ -245,19 +245,19 @@ export function Agenda({
                 <button
                   onClick={() => open(<EventBook events={monthList} series={num + ' 月活动'} />)}
                 >
-                  本月 {monthList.length} 场
+                  本月活动
                 </button>
                 <button
                   disabled={!upcoming.length}
                   onClick={() => open(<EventBook events={upcoming} series="即将举办" />)}
                 >
-                  即将举办 {upcoming.length}
+                  即将举办
                 </button>
                 <button
                   disabled={!past.length}
                   onClick={() => open(<EventBook events={past} series="往期活动" />)}
                 >
-                  往期 {past.length}
+                  往期
                 </button>
               </>
             )}

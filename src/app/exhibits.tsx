@@ -164,11 +164,42 @@ export function Projects({
 }
 
 type Partner = Explore['partners'][number];
-function PartnerMark({ partner, name }: { partner: Partner; name: string }) {
+// Only adapt the dark wall. Keep the published asset unchanged in the profile.
+function wallSource(img: HTMLImageElement, id: string) {
+  const canvas = document.createElement('canvas');
+  canvas.width = img.naturalWidth;
+  canvas.height = img.naturalHeight;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return img.src;
+  ctx.drawImage(img, 0, 0);
+  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const d = pixels.data;
+  const paper = d[3] === 255 && Math.min(d[0],d[1],d[2]) > 245;
+  for (let i=0; i<d.length; i+=4) {
+    if (!d[i+3]) continue;
+    const high = Math.max(d[i],d[i+1],d[i+2]);
+    const low = Math.min(d[i],d[i+1],d[i+2]);
+    if (id === 'p38') {
+      if (high < 15) d[i+3] = 0;
+      continue;
+    }
+    if (paper && low > 235) d[i+3] = 0;
+    else if (high-low < 18 && (paper || high < 96)) {
+      if (paper) d[i+3] *= (255-high)/255;
+      d[i] = d[i+1] = d[i+2] = 255;
+    }
+  }
+  ctx.putImageData(pixels,0,0);
+  return canvas.toDataURL();
+}
+
+function PartnerMark({ partner, name, wall=false }: { partner: Partner; name: string; wall?: boolean }) {
+  const [source,setSource]=useState(partner.logo);
   const image = (
     <Image
       unoptimized
-      src={partner.logo}
+      src={source}
+      onLoad={wall && source === partner.logo ? e=>setSource(wallSource(e.currentTarget,partner.id)) : undefined}
       alt={name}
       width={partner.id === 'p1' ? 440 : 220}
       height={partner.id === 'p1' ? 79 : 82}
@@ -257,7 +288,7 @@ export function Partners({
               style={{ animationDelay: Math.min(i * 22, 330) + 'ms' }}
               onClick={() => open(<PartnerProfile partner={p} events={events} />)}
             >
-              <PartnerMark name={name} partner={p} />
+              <PartnerMark wall name={name} partner={p} />
             </button>
           );
         })}

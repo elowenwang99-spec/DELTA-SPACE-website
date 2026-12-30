@@ -6,7 +6,7 @@ import './event-book.css';
 import './exhibits.css';
 
 const wall = [
-  19, 24, 15, 30, 17, 1, 39, 5, 6, 7, 9, 10, 12, 14, 16, 20, 23, 27, 31, 33, 34, 37, 42, 38,
+  19, 24, 15, 17, 1, 39, 5, 6, 7, 12, 14, 16, 20, 23, 27, 31, 33, 34, 37, 42, 38,
 ];
 export default async function Home({
   searchParams,

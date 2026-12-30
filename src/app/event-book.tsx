@@ -11,7 +11,6 @@ export type EventsProps = {
   events: EventItem[];
 };
 
-const padded = (value: number) => String(value).padStart(2, '0');
 
 function useSwipe(move: (direction: number) => void) {
   const start = useRef<{ x: number; y: number } | null>(null);
@@ -195,7 +194,7 @@ export function Events({ events, open, dialogOpen }: EventsProps & { dialogOpen:
               </div>
               <div className="ev-player">
                 <small>
-                  精选活动　{padded(current + 1)} / {padded(count)}
+                  精选活动
                 </small>
                 {count > 1 && (
                   <>
@@ -251,7 +250,7 @@ export function Events({ events, open, dialogOpen }: EventsProps & { dialogOpen:
         </>
       )}
       <button className="ev-all" onClick={() => open(<EventBook events={events} />)}>
-        全部活动　{events.length} ↗
+        全部活动 ↗
       </button>
     </div>
   );
@@ -295,7 +294,7 @@ export function EventBook({
       <div hidden={!!selected}>
         <div className="ev-heading">
           <h2>
-            {heading} <small>{collection.length}</small>
+            {heading}
           </h2>
 
         </div>
@@ -327,7 +326,7 @@ export function EventBook({
                 <span>
                   <small>
                     {eventDay(e).replaceAll('-', '.')} · {eventStatusLabels[e.status]}
-                    {e.photos.length ? ' · ' + e.photos.length + ' 张现场照' : ''}
+                    {e.photos.length ? ' · 现场照片' : ''}
                   </small>
                   <b>
                     {e.isDemo ? '示例 · ' : ''}
@@ -373,7 +372,7 @@ function Photos({ event: e }: { event: EventItem }) {
             ←
           </button>
           <small aria-live="polite">
-            现场照片　{padded(index + 1)} / {padded(count)}
+            现场照片
           </small>
           <button aria-label="下一张照片" onClick={() => move(1)}>
             →
