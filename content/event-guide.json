@@ -6,7 +6,7 @@
     "views": [
       "series"
     ],
-    "name": "三角特调（Δ）",
+    "name": "三角（Δ）特调",
     "choice": "听分享",
     "focus": "开放分享",
     "question": "同一个问题，不同的人会怎么看？",
@@ -25,7 +25,7 @@
     "views": [
       "series"
     ],
-    "name": "三角工坊",
+    "name": "三角（Δ）工坊",
     "choice": "做作品",
     "focus": "实践与创造",
     "question": "脑子里的点子，能做出来吗？",
@@ -44,7 +44,7 @@
     "views": [
       "series"
     ],
-    "name": "三角引擎",
+    "name": "三角（Δ）引擎",
     "choice": "聊项目",
     "focus": "项目成长交流",
     "question": "做出了原型，第一批用户在哪里？",
@@ -152,11 +152,11 @@
       "series",
       "regular"
     ],
-    "name": "三角饭团",
+    "name": "三角（Δ）饭团",
     "choice": "闭门研讨",
     "focus": "小范围闭门研讨",
     "question": "置身大厂，是怎么个事儿？",
-    "description": "这是三角饭团聊过的一个问题。每次只追问一件事，听有亲身经历的人讲讲，从他们的位置看过去，答案有什么不同。",
+    "description": "这是三角（Δ）饭团聊过的一个问题。每次只追问一件事，听有亲身经历的人讲讲，从他们的位置看过去，答案有什么不同。",
     "cover": "/studio/BITES.webp",
     "category": "DELTA BITES",
     "artwork": "/studio/regular-bites.png"

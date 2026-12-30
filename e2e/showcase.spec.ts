@@ -357,7 +357,7 @@ test('3D 导览在减少动态效果模式下直接进入', async ({ page }) => 
   await expect(page.locator('#room')).toHaveText('前台');
 });
 
-test('导览保留手册原图与三角饭团完整海报', async ({ page }) => {
+test('导览保留手册原图与三角（Δ）饭团完整海报', async ({ page }) => {
   await page.goto('/#series');
   const guide = page.locator('#series');
   await guide.getByRole("button",{name:"主题 IP"}).click();
@@ -369,7 +369,7 @@ test('导览保留手册原图与三角饭团完整海报', async ({ page }) => 
   await expect(page.locator('dialog img')).toHaveAttribute('src', /ip-play.png/);
   await page.keyboard.press('Escape');
   await guide.getByRole('button',{name:'常态化活动'}).click();
-  await guide.getByRole('button', { name: '放大查看三角饭团' }).click();
+  await guide.getByRole('button', { name: '放大查看三角（Δ）饭团' }).click();
   await expect(page.locator('dialog img')).toHaveAttribute('src', /regular-bites.png/);
 });
 test('活动导览切换到路演日并打开原图',async({page})=>{
