@@ -46,10 +46,10 @@
     ],
     "name": "三角（Δ）引擎",
     "choice": "聊项目",
-    "focus": "项目成长交流",
+    "focus": "成员与项目支持",
     "question": "做出了原型，第一批用户在哪里？",
     "description": "从验证需求、寻找队友，到第一次面对投资人。听创业者和行业伙伴讲他们走过的弯路，想清楚自己的项目下一步往哪走。",
-    "cover": "/studio/DRIVE.webp",
+    "cover": "/studio/guide/drive.webp",
     "category": "DELTA DRIVE"
   },
   {
@@ -64,8 +64,8 @@
     "focus": "前沿研究 · AI for Science",
     "question": "研究者怎么找到一个好问题？",
     "description": "走进不同学科的研究现场，听研究者讲没写进论文的转折，也看看 AI 怎样参与提出假设、设计实验和理解意外的结果。",
-    "cover": "/studio/ip-research.png",
-    "artwork": "/studio/ip-research.png"
+    "cover": "/studio/guide/ip-research.webp",
+    "artwork": "/studio/guide/ip-research.webp"
   },
   {
     "id": "play",
@@ -79,11 +79,11 @@
     "focus": "游戏与创造力实验",
     "question": "把赶早八做成游戏，会好玩吗？",
     "description": "把熟悉的校园日常变成解谜关卡，把一份职业里的选择做成模拟器。在这里，你可以是玩家，也可以是游戏的创作者。",
-    "cover": "/studio/ip-play.png",
+    "cover": "/studio/guide/ip-play.webp",
     "eventIds": [
       "ds-20261224-1900"
     ],
-    "artwork": "/studio/ip-play.png"
+    "artwork": "/studio/guide/ip-play.webp"
   },
   {
     "id": "founders",
@@ -97,12 +97,12 @@
     "focus": "产业与创业",
     "question": "一项技术，怎么走出实验室？",
     "description": "从企业的真实需求，到创业团队签下的第一份合同。和一线从业者一起看懂一个行业，也为正在做的项目寻找落地的机会。",
-    "cover": "/studio/ip-partners.png",
+    "cover": "/studio/guide/ip-partners.webp",
     "reading": {
       "eventId": "ds-20261126-1400",
       "title": "群映会 · 走进高校浙大专场"
     },
-    "artwork": "/studio/ip-partners.png"
+    "artwork": "/studio/guide/ip-partners.webp"
   },
   {
     "id": "salon",
@@ -125,7 +125,7 @@
       "eventId": "ds-20261217-1830",
       "title": "AI 时代的组织协作发生了什么变化？"
     },
-    "artwork": "/studio/regular-bar.png"
+    "artwork": "/studio/guide/regular-bar.webp"
   },
   {
     "id": "popcorn",
@@ -142,7 +142,7 @@
     "eventIds": [
       "ds-20261222-1930"
     ],
-    "artwork": "/studio/regular-popcorn.png"
+    "artwork": "/studio/guide/regular-popcorn.webp"
   },
   {
     "id": "bites",
@@ -159,7 +159,7 @@
     "description": "这是三角（Δ）饭团聊过的一个问题。每次只追问一件事，听有亲身经历的人讲讲，从他们的位置看过去，答案有什么不同。",
     "cover": "/studio/BITES.webp",
     "category": "DELTA BITES",
-    "artwork": "/studio/regular-bites.png"
+    "artwork": "/studio/guide/regular-bites.webp"
   },
   {
     "id": "roadshow",
@@ -176,6 +176,6 @@
     "question": "技术创新如何走向产业？",
     "description": "我们邀请高校创新团队、科研成果转化团队及创业者分享项目与创业实践，与投资人、产业伙伴面对面交流，共同探讨技术创新的商业价值与产业落地的可能。",
     "cover": "/media/events/guide/roadshow.webp",
-    "artwork": "/studio/regular-roadshow.png"
+    "artwork": "/studio/guide/regular-roadshow.webp"
   }
 ]

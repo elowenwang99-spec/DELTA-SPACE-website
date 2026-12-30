@@ -30,10 +30,11 @@ export function makeParticles(canvas: HTMLCanvasElement, reduced: MediaQueryList
     }
     last = now;
     draw ??= createArc(ctx);
-    const elapsed = (now - start) / 840;
+    const seconds = (now - start) / 840;
+    const elapsed = seconds + Math.min(seconds, 1.38);
     const time = reduced.matches
       ? 17
-      : 13.6 + elapsed + Math.max(0, 15.45 - 13.6 - elapsed) * clamp(mix * 5);
+      : 12.22 + elapsed + Math.max(0, 15.45 - 12.22 - elapsed) * clamp(mix * 5);
     if (isMobile) {
       ctx.resetTransform();
       ctx.clearRect(0, 0, 900, 560);

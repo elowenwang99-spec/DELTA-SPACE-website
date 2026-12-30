@@ -13,9 +13,6 @@ test('同一张纪念票可以切换四种日期字样，刷新保留选择', as
   await page.getByRole('button', { name: '对比原票' }).click();
   await expect(ticket).toHaveAttribute('src', /before\.png$/);
   await page.getByRole('button', { name: '回到试样' }).click();
-  await page.getByRole('link', { name: /收藏票册/ }).click();
-  await expect(page.locator('#DS-25 img')).toHaveAttribute('src', /georgia\.png$/);
-  await expect(page.locator('section img[src*="party-proof"]')).toHaveCount(1);
   await page.goto('/events/ds-20261218-1900');
   await expect(page.getByRole('link', { name: /保存纪念票/ })).toHaveAttribute(
     'href',
@@ -23,10 +20,9 @@ test('同一张纪念票可以切换四种日期字样，刷新保留选择', as
   );
   await page.goto('/#calendar');
   const cal = page.locator('#calendar');
-  await cal.getByRole('button', { name: /收藏票册/ }).click();
+  await cal.getByRole('button', { name: /全部活动/ }).click();
   const book = page.getByRole('dialog');
   const sample = book.getByRole('button', { name: /I Talk Party/ });
-  await expect(sample.locator('img')).toHaveAttribute('src', /georgia\.png/);
   await sample.click();
   await expect(book.locator('.ev-ticket img')).toHaveAttribute('src', /georgia\.png$/);
   await expect(book.getByRole('link', { name: /保存纪念票/ })).toHaveAttribute(
@@ -40,8 +36,6 @@ test('同一张纪念票可以切换四种日期字样，刷新保留选择', as
   await expect(page.locator('#proof')).toHaveAttribute('src', /duo-georgia\.png$/);
   await page.reload();
   await expect(page.locator('#save')).toHaveAttribute('href', /duo-georgia\.png$/);
-  await page.goto('/ticket-gallery.html');
-  await expect(page.locator('#DS-25 img')).toHaveAttribute('src', /duo-georgia\.png$/);
   await page.goto('/events/ds-20261218-1900');
   await expect(page.getByRole('link', { name: /保存纪念票/ })).toHaveAttribute(
     'href',
@@ -56,7 +50,7 @@ for (const width of [1440, 390])
     await page.setViewportSize({ width, height: 840 });
     await page.goto('/');
     await page.getByText('探索空间').click();
-    const simulator = page.getByRole('link', { name: /DS 模拟器/ });
+    const simulator = page.getByRole('link', { name: /DELTA SPACE 模拟器/ });
     await expect(simulator).toHaveAttribute('href', '/simulator/index.html');
     await expect(simulator).toHaveAttribute('target', '_blank');
     await page.getByRole('link', { name: /空间导览/ }).click();
@@ -84,10 +78,12 @@ for (const width of [1440, 390])
     await expect(page.locator('#events')).toBeInViewport({ratio:0.5});
     const reelCovers = page.locator('#events .ds-reel button[data-pos] img');
     await expect(reelCovers).toHaveCount(6);
-    expect(await reelCovers.evaluateAll(imgs => imgs.map(img => img.getAttribute('src')?.split('/').pop()))).toEqual(["ds-20261227-1300.webp","ds-20261126-1400.webp","ds-20261101-1600.webp","ds-20261021-1900.webp","ds-20260921-1830.webp","ds-20260916-1830.webp"]);
-    await expect(page.locator('#events .ev-name')).toContainText(/AI.*科举/);
+    expect(await reelCovers.evaluateAll(imgs => imgs.map(img => img.getAttribute('src')?.split('/').pop()))).toEqual(["ds-20260916-1830.webp","ds-20260921-1830.webp","ds-20261021-1900.webp","ds-20261101-1600.webp","ds-20261126-1400.webp","ds-20261227-1300.webp"]);
+    await page.locator(".ev-cues button").first().click();
+    await expect(page.locator('#events .ev-name')).toContainText('小酒馆 01');
+    await page.getByRole('button', { name: '下一场现场回顾' }).click();
+    await expect(page.locator('#events .ev-name')).toContainText('五源');
     await page.getByRole('button', { name: '上一场现场回顾' }).click();
-    await expect(page.locator('#events .ev-name')).toContainText('小酒馆');
     await page.locator('#events .ds-reel [data-pos="0"]').click();
     await expect(page.getByRole('dialog').locator('.ev-album img')).toBeVisible();
     await page.getByRole('button', { name: '下一张照片' }).click();
@@ -134,21 +130,11 @@ for (const width of [1440, 390])
     await page.keyboard.press('Escape');
     await page
       .locator('#calendar')
-      .getByText(/收藏票册/)
+      .getByText(/全部活动/)
       .click();
     const book = page.getByRole('dialog');
     await book.getByRole('button', { name: '11 月' }).click();
-    const covers = book.locator('.ev-shelf .ev-row');
-    await expect(covers.first()).toBeVisible();
-    await covers.first().click();
-    await expect(book.locator('a[download]')).toHaveAttribute('href', /v2\/tickets\/ds-202611/);
-    await book.getByRole('button', { name: /返回收藏票册/ }).click();
-    await expect(book.getByRole('button', { name: '11 月' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    await book.getByRole('button', { name: '看列表' }).click();
-    await expect(book.locator('.ev-shelf')).toHaveCount(0);
+    await expect(book.getByText('收藏票册')).toHaveCount(0);
     await expect(book.locator('.ev-row img:not([data-cohost])')).toHaveCount(0);
     await expect(book.locator('.ev-row [data-credit]')).toHaveCount(0);
     await page.keyboard.press('Escape');
@@ -171,6 +157,7 @@ for (const width of [1440, 390])
     await page.getByRole('button', { name: '空间使用' }).click();
     await calendar.getByRole('button', { name: /^2026-12-29/ }).click();
     await expect(calendar.locator('.ev-rooms')).toContainText('场地已占用');
+    await expect(calendar.locator('.ev-rooms .usage-block').first()).toBeVisible();
     await expect(calendar.locator('.ev-rooms a')).toHaveCount(0);
     await page.locator('.ds-top a[href="#projects"]').click();
     const projects = page.locator('#projects');
@@ -366,11 +353,11 @@ test('导览保留手册原图与三角（Δ）饭团完整海报', async ({ pag
   await page.keyboard.press('Escape');
   await guide.getByRole('button', { name: '放大查看迭代游乐园' }).click();
   await expect(page.locator('dialog').getByText(/7:55.*见面会/)).toHaveCount(1);
-  await expect(page.locator('dialog img')).toHaveAttribute('src', /ip-play.png/);
+  await expect(page.locator('dialog img')).toHaveAttribute('src', /ip-play.webp/);
   await page.keyboard.press('Escape');
   await guide.getByRole('button',{name:'常态化活动'}).click();
   await guide.getByRole('button', { name: '放大查看三角（Δ）饭团' }).click();
-  await expect(page.locator('dialog img')).toHaveAttribute('src', /regular-bites.png/);
+  await expect(page.locator('dialog img')).toHaveAttribute('src', /regular-bites.webp/);
 });
 test('活动导览切换到路演日并打开原图',async({page})=>{
  await page.goto('/#series');
@@ -379,5 +366,5 @@ test('活动导览切换到路演日并打开原图',async({page})=>{
  const tops=await page.locator("#series button img").evaluateAll(imgs=>imgs.map(img=>img.getBoundingClientRect().top));
  expect(Math.max(...tops)-Math.min(...tops)).toBeLessThan(2);
  await page.getByRole('button',{name:'放大查看迭代路演日'}).click();
- await expect(page.locator('dialog img')).toHaveAttribute('src',/regular-roadshow.png/);
+ await expect(page.locator('dialog img')).toHaveAttribute('src',/regular-roadshow.webp/);
 });

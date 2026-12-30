@@ -108,10 +108,10 @@ export default function Showcase({ partners, events: initial, guide, projects, c
               <br />
               只要你愿意开始认真解决一个问题，这里就有你的一席之地。
             </p>
-            <div className="ds-links">
+            <div className="ds-links space-links">
               <a href={tourUrl}>空间导览 ↗</a>
               <a href={simulatorUrl} target="_blank" rel="noopener noreferrer">
-                DS 模拟器 ↗
+                DELTA SPACE 模拟器 ↗
               </a>
             </div>
           </div>

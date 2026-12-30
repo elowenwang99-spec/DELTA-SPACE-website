@@ -1,3 +1,4 @@
+import { UsageBar } from './usage-bar';
 import { useState } from 'react';
 import type { EventItem } from '@/lib/content/schema';
 import Link from 'next/link';
@@ -66,16 +67,27 @@ export function EventList({ events, sync }: { sync: string; events: EventItem[] 
         </div>
         <h2 className="agenda-title">{rooms ? '空间排期' : '活动列表'}</h2>
         {rooms && <small>{sync}</small>}
-        {(rooms ? schedule : list).map((e) =>
-          rooms ? (
-            <div className="event-row" key={e.id}>
-              <small>
-                {stamp(e.startAt).slice(5, 16).replace('T', '　')}{' '}
-                {e.endAt && ' – ' + stamp(e.endAt).slice(5, 16).replace('T', '　')}
-              </small>
-              <h3>{e.slotOnly ? '场地已占用' : '场地已占用 · ' + e.title}</h3>
-            </div>
-          ) : (
+        {rooms &&
+          Array.from(
+            {
+              length: new Date(
+                Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 0),
+              ).getUTCDate(),
+            },
+            (_, i) => i + 1,
+          ).map((n) => {
+            const bookings = schedule.filter((e) => onDay(e, n));
+            if (!bookings.length || (day && day !== n)) return null;
+            const date = key + '-' + String(n).padStart(2, '0');
+            return (
+              <div className="event-row" key={date}>
+                <strong>{date}</strong>
+                <UsageBar date={date} bookings={bookings} />
+              </div>
+            );
+          })}
+        {!rooms &&
+          list.map((e) => (
             <Link className="event-row" key={e.id} href={'/events/' + e.id}>
               <small>
                 {stamp(e.startAt).slice(5, 16).replace('T', '　')}
@@ -84,8 +96,7 @@ export function EventList({ events, sync }: { sync: string; events: EventItem[] 
               <h3>{e.title}　↗</h3>
               <span>{e.location}</span>
             </Link>
-          ),
-        )}
+          ))}
         {!(rooms ? schedule : list).length && <p>{rooms ? '暂无场地使用记录' : '暂无公开活动'}</p>}
       </div>
       <aside>

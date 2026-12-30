@@ -56,10 +56,10 @@ const guideEntry = z.object({
   focus: text,
   question: text,
   description: text,
-  cover: z.union([asset, z.string().regex(/^\/studio\/(?:[A-Z]+\.webp|ip-[a-z]+\.png)$/)]),
+  cover: z.union([asset, z.string().regex(/^\/studio\/(?:[A-Z]+\.webp|ip-[a-z]+\.png|guide\/(?:drive|ip-[a-z]+)\.webp)$/)]),
   artwork: z
     .string()
-    .regex(/^\/studio\/(ip|regular)-[a-z]+\.png$/)
+    .regex(/^\/studio\/(?:guide\/(ip|regular)-[a-z]+\.webp|(ip|regular)-[a-z]+\.png)$/)
     .optional(),
   category: text.optional(),
   eventIds: z.array(id).default([]),

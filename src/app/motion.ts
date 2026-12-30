@@ -103,7 +103,7 @@ export function startFilm(
 
     // Keep one illustration between its two text blocks, including when the
     // phone layout places the two illustration slots closer together.
-    if (potential.bottom <= y || delta.top >= y + height) {
+    if (potential.bottom <= y || delta.center >= y + height * 0.72) {
       particles.hide();
     } else {
       const t = between(delta.center, potential.center);

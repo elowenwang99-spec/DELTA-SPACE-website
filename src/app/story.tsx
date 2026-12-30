@@ -45,7 +45,7 @@ export function Titles({ id }: { id: keyof typeof storyType }) {
       )}
       {id === 'space' && (
         <a className="film-simulator" href={simulatorUrl} target="_blank" rel="noopener noreferrer">
-          DS 模拟器　↗
+          DELTA SPACE 模拟器　↗
         </a>
       )}
       {id === 'potential' && (

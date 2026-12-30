@@ -1,0 +1,25 @@
+.usage-track {
+  position: relative;
+  height: 26px;
+  margin-top: 2.1em;
+  background:
+    repeating-linear-gradient(to right, #ffffff21 0 1px, transparent 1px calc(100% / 24)), #ffffff10;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.usage-block {
+  position: absolute;
+  inset-block: 0;
+  background: #ffcf4d;
+  min-width: 2px;
+}
+.usage-axis {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.65em 0 1.65em;
+  color: #cbcbd4;
+  font: 13px system-ui;
+}
+.ev-rooms .usage-axis + p {
+  color: #ffcf4d;
+}

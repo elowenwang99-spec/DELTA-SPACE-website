@@ -43,7 +43,7 @@ export function Events({ events, open, dialogOpen }: EventsProps & { dialogOpen:
   const reel = ["ds-20261227-1300","ds-20260916-1830","ds-20261021-1900","ds-20260921-1830","ds-20261126-1400","ds-20261101-1600"].flatMap(id =>
     events.filter(e => e.id === id && e.featured && !e.slotOnly && !e.isDemo &&
       e.status !== 'cancelled' && e.photos.length)
-  ).sort((a,b) => Date.parse(b.startAt) - Date.parse(a.startAt));
+  ).sort((a,b) => Date.parse(a.startAt) - Date.parse(b.startAt));
   const count = reel.length;
   const [index, set] = useState(0);
   const [paused, pause] = useState(false);
@@ -260,16 +260,13 @@ export function Events({ events, open, dialogOpen }: EventsProps & { dialogOpen:
 export function EventBook({
   events,
   series,
-  initialShelf = false,
 }: {
   events: EventItem[];
   series?: string;
-  initialShelf?: boolean;
 }) {
   const [selected, select] = useState<EventItem | null>(null);
   const [filter, set] = useState('全部');
-  const [shelf, showShelf] = useState(initialShelf);
-  const heading = shelf ? (series ? series + ' · 收藏票册' : '收藏票册') : (series ?? '全部活动');
+  const heading = series ?? '全部活动';
   const scroller = useRef<HTMLDivElement>(null);
   const selectedButton = useRef<HTMLButtonElement | null>(null);
   const scrollTop = useRef(0);
@@ -286,7 +283,7 @@ export function EventBook({
       selectedButton.current.focus({ preventScroll: true });
     }
   }, [selected]);
-  const collection = shelf ? events.filter((e) => e.poster) : events;
+  const collection = events;
   const shown = collection.filter(
     (e) =>
       filter === '全部' ||
@@ -300,15 +297,7 @@ export function EventBook({
           <h2>
             {heading} <small>{collection.length}</small>
           </h2>
-          <button
-            type="button"
-            onClick={() => {
-              if (!shelf && !shown.some((e) => e.poster)) set('全部');
-              showShelf(!shelf);
-            }}
-          >
-            {shelf ? '看列表' : '收藏票册'}
-          </button>
+
         </div>
         <div className="ev-filters">
           {['全部', ...months, ...(events.some((e) => e.photos.length) ? ['现场照片'] : [])].map(
@@ -324,24 +313,17 @@ export function EventBook({
           )}
         </div>
         {!shown.length && <p>暂无活动记录</p>}
-        <div className={shelf ? 'ev-shelf' : undefined}>
+        <div>
           {shown.map((e) => (
             <button
               className="ev-row"
               key={e.id}
-              aria-label={
-                shelf
-                  ? eventDay(e) + ' · ' + eventName(e) + ' · ' + eventStatusLabels[e.status]
-                  : undefined
-              }
               onClick={(evt) => {
                 selectedButton.current = evt.currentTarget;
                 scrollTop.current = evt.currentTarget.closest('dialog')?.scrollTop ?? 0;
                 select(e);
               }}
             >
-              {shelf && <EventTicket event={e} layout="shelf" />}
-              {(!shelf || !e.poster) && (
                 <span>
                   <small>
                     {eventDay(e).replaceAll('-', '.')} · {eventStatusLabels[e.status]}
@@ -352,8 +334,7 @@ export function EventBook({
                     {eventName(e)}
                   </b>
                 </span>
-              )}
-              {!shelf && <span aria-hidden="true">↗</span>}
+              <span aria-hidden="true">↗</span>
             </button>
           ))}
         </div>

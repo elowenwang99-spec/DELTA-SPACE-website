@@ -1,3 +1,4 @@
+import { UsageBar } from './usage-bar';
 import { useRef, useState } from 'react';
 import {
   atSpace,
@@ -5,7 +6,6 @@ import {
   eventTimeline,
   scheduled,
   startClock,
-  timeLabel,
   venueLabel,
 } from '@/lib/content/event-view';
 import { EventBook, EventStory, type EventsProps } from './event-book';
@@ -98,7 +98,7 @@ export function Agenda({
         <button
           aria-pressed={rooms}
           onClick={() => {
-            setRoomDate(roomDefault(month));
+            setRoomDate(active.length === 10 ? active : roomDefault(month));
             window.dispatchEvent(new Event('refresh-calendar'));
           }}
         >
@@ -106,21 +106,6 @@ export function Agenda({
         </button>
         <div className="ev-archives">
           <button onClick={() => open(<EventBook events={events} />)}>全部活动 ↗</button>
-          <button onClick={() => open(<EventBook events={events} initialShelf />)}>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 18"
-              width="21"
-              height="16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            >
-              <path d="M2 2h20v4a3 3 0 000 6v4H2v-4a3 3 0 000-6Z" />
-              <path strokeDasharray="2 2" d="M15 2v14" />
-            </svg>
-            收藏票册
-          </button>
         </div>
       </div>
       <div className="ev-agenda-body">
@@ -128,16 +113,7 @@ export function Agenda({
           <div className="ev-rooms" aria-live="polite">
             <h3>{roomDate}</h3>
             <small>{sync}</small>
-            {bookings.length ? (
-              bookings.map((event) => (
-                <div className="ev-booking" key={event.id}>
-                  <time>{timeLabel(event)}</time>
-                  <span>场地已占用{event.slotOnly ? '' : ' · ' + eventName(event)}</span>
-                </div>
-              ))
-            ) : (
-              <p>当日暂无公开排期</p>
-            )}
+            <UsageBar date={active} bookings={bookings} />
           </div>
         )}
         <ol
