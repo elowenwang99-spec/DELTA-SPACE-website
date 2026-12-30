@@ -5,6 +5,7 @@
     "displayTitle": "小酒馆 01 · 中国的大学，从 2010 年到现在",
     "poster": "/media/events/v2/tickets/ds-20260916-1830.png",
     "photos": [
+      "/media/events/featured/ds-20260916-1830.webp",
       "/media/events/salon-0.webp"
     ]
   },
@@ -30,7 +31,10 @@
     "title": "五源资本 Meetup 浙大专场：当一个年轻人决定创业",
     "poster": "/media/events/v2/tickets/ds-20260921-1830.png",
     "partner": "五源资本",
-    "summary": "DELTA SPACE 联合五源资本举办「当一个年轻人决定创业」Meetup，邀请五源资本合伙人孟醒、微分智飞创始人兼 CEO、浙大长聘副教授高飞，以及英灵殿科技创始人兼 CEO 张昊天 Odin，与浙大学子面对面交流。从早期投资的长期判断，到学生、研究者与创业者之间的身份转变，活动通过主题分享、圆桌对谈与现场 AMA，探讨如何把科研技术变成产品，在不确定中找到值得持续投入的方向。"
+    "summary": "DELTA SPACE 联合五源资本举办「当一个年轻人决定创业」Meetup，邀请五源资本合伙人孟醒、微分智飞创始人兼 CEO、浙大长聘副教授高飞，以及英灵殿科技创始人兼 CEO 张昊天 Odin，与浙大学子面对面交流。从早期投资的长期判断，到学生、研究者与创业者之间的身份转变，活动通过主题分享、圆桌对谈与现场 AMA，探讨如何把科研技术变成产品，在不确定中找到值得持续投入的方向。",
+    "photos": [
+      "/media/events/featured/ds-20260921-1830.webp"
+    ]
   },
   {
     "id": "ds-20260923-1330",
@@ -66,7 +70,10 @@
     "title": "DELTA SPACE小酒馆第二期",
     "displayTitle": "小酒馆 02 · 在 AI 时代，我们如何生产知识？",
     "poster": "/media/events/v2/tickets/ds-20261021-1900.png",
-    "summary": "DELTA SPACE 迭代空间举办小酒馆 No.2，围绕「在 AI 时代，我们如何生产知识？」展开跨学科对谈，邀请浙江大学社会学系百人计划研究员张博伦、建筑工程学院百人计划研究员王兴民分享科研实践，由 ZJU X-Lab 科研探索方向负责人陈俊元主持。从“获得答案”到“真正理解”，从发现好问题到探索是否趋同，活动结合嘉宾与参与者使用 AI 的真实经历，探讨 AI 如何改变学习、研究与知识创造。"
+    "summary": "DELTA SPACE 迭代空间举办小酒馆 No.2，围绕「在 AI 时代，我们如何生产知识？」展开跨学科对谈，邀请浙江大学社会学系百人计划研究员张博伦、建筑工程学院百人计划研究员王兴民分享科研实践，由 ZJU X-Lab 科研探索方向负责人陈俊元主持。从“获得答案”到“真正理解”，从发现好问题到探索是否趋同，活动结合嘉宾与参与者使用 AI 的真实经历，探讨 AI 如何改变学习、研究与知识创造。",
+    "photos": [
+      "/media/events/featured/ds-20261021-1900.webp"
+    ]
   },
   {
     "id": "ds-20261024-1400",
@@ -77,7 +84,10 @@
   {
     "id": "ds-20261101-1600",
     "title": "DELTA SPACE启动日",
-    "poster": "/media/events/v2/tickets/ds-20261101-1600.png"
+    "poster": "/media/events/v2/tickets/ds-20261101-1600.png",
+    "photos": [
+      "/media/events/featured/ds-20261101-1600.webp"
+    ]
   },
   {
     "id": "ds-20261114-1400",
@@ -109,7 +119,10 @@
     "id": "ds-20261126-1400",
     "title": "【硬核源创 潮起未来】群映会 · 走进高校系列 | 浙江大学站",
     "poster": "/media/events/v2/tickets/ds-20261126-1400.png",
-    "partner": "华映资本"
+    "partner": "华映资本",
+    "photos": [
+      "/media/events/featured/ds-20261126-1400.webp"
+    ]
   },
   {
     "id": "ds-20261126-1900",
@@ -181,5 +194,13 @@
     "id": "ds-20261227-1830",
     "title": "未企俱乐部年终趴",
     "poster": "/media/events/v2/tickets/ds-20261227-1830.png"
+  },
+  {
+    "id": "ds-20261227-1300",
+    "title": "AI科举IP工作坊第三期",
+    "displayTitle": "AI 科举 IP 共创工作坊（第三期）",
+    "photos": [
+      "/media/events/featured/ds-20261227-1300.webp"
+    ]
   }
 ]

@@ -20,7 +20,7 @@ test('tickets belong to public events and stay separate from documentary photos'
     assert.equal(event.poster, '/media/events/v2/tickets/' + event.id + '.png');
     assert.ok(!event.photos.includes(event.poster!));
   }
-  assert.equal(photoEvents(records).length, 6);
+  assert.equal(photoEvents(records).filter(e => e.photos[0].startsWith("/media/events/featured/")).length, 6);
   for (const e of records) {
     for (const path of [...e.photos, e.poster].filter(Boolean)) {
       assert.ok(existsSync('public' + path), String(path));

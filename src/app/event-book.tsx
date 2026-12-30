@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { action } from '@/lib/content/action';
 import type { EventItem } from '@/lib/content/schema';
 import { eventStatusLabels } from '@/lib/content/format';
-import { eventDay, eventName, photoEvents, timeLabel, venueLabel } from '@/lib/content/event-view';
+import { eventDay, eventName, timeLabel, venueLabel } from '@/lib/content/event-view';
 
 export type EventsProps = {
   open: (body: ReactNode) => void;
@@ -40,8 +40,10 @@ function useSwipe(move: (direction: number) => void) {
 }
 
 export function Events({ events, open, dialogOpen }: EventsProps & { dialogOpen: boolean }) {
-  const picks=events.filter(e=>e.featured && !e.slotOnly && !e.isDemo && e.status!=='cancelled');
-  const reel=picks.length?picks:photoEvents(events);
+  const reel = ["ds-20261227-1300","ds-20260916-1830","ds-20261021-1900","ds-20260921-1830","ds-20261126-1400","ds-20261101-1600"].flatMap(id =>
+    events.filter(e => e.id === id && e.featured && !e.slotOnly && !e.isDemo &&
+      e.status !== 'cancelled' && e.photos.length)
+  );
   const count = reel.length;
   const [index, set] = useState(0);
   const [paused, pause] = useState(false);
@@ -193,7 +195,7 @@ export function Events({ events, open, dialogOpen }: EventsProps & { dialogOpen:
               </div>
               <div className="ev-player">
                 <small>
-                  {picks.length?'推荐活动':'现场回顾'}　{padded(current + 1)} / {padded(count)}
+                  精选活动　{padded(current + 1)} / {padded(count)}
                 </small>
                 {count > 1 && (
                   <>

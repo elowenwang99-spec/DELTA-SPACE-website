@@ -78,13 +78,16 @@ for (const width of [1440, 390])
     await page.getByRole('link', { name: /返回关于空间/ }).click();
     await expect(page.locator('#space')).toBeInViewport({ ratio: 0.95 });
     await page.getByRole('link', { name: '活动', exact: true }).click();
-    await page.getByRole('button', { name: '下一场现场回顾' }).click();
-    await page.locator('.ev-cues button').nth(2).click();
+    const reelCovers = page.locator('#events .ds-reel button[data-pos] img');
+    await expect(reelCovers).toHaveCount(6);
+    expect(await reelCovers.evaluateAll(imgs => imgs.map(img => img.getAttribute('src')?.split('/').pop()))).toEqual(["ds-20261227-1300.webp","ds-20260916-1830.webp","ds-20261021-1900.webp","ds-20260921-1830.webp","ds-20261126-1400.webp","ds-20261101-1600.webp"]);
     await expect(page.locator('#events .ev-name')).toContainText(/AI.*科举/);
+    await page.getByRole('button', { name: '下一场现场回顾' }).click();
+    await expect(page.locator('#events .ev-name')).toContainText('小酒馆');
     await page.locator('#events .ds-reel [data-pos="0"]').click();
     await expect(page.getByRole('dialog').locator('.ev-album img')).toBeVisible();
     await page.getByRole('button', { name: '下一张照片' }).click();
-    await expect(page.locator('.ev-album small')).toContainText('02 / 04');
+    await expect(page.locator('.ev-album small')).toContainText('02 / 02');
     await page.keyboard.press('Escape');
     await expect(
       page.locator(
