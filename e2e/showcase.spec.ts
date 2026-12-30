@@ -181,7 +181,7 @@ for (const width of [1440, 390])
     await expect(partners.locator('.partner-filter,.ds-wall button > span')).toHaveCount(0);
     await expect(partners.locator('.ds-wall img')).toHaveCount(21);
     await expect(partners.locator('[data-mark="p9"],[data-mark="p10"],[data-mark="p30"]')).toHaveCount(0);
-    await expect(partners.locator('[data-mark="p19"] img')).toHaveCSS('filter','none');
+    await expect(partners.locator('[data-mark="p19"] img')).toHaveCSS('filter',/grayscale/);
     await partners.getByRole('button', { name: '天册律师事务所' }).click();
     await expect(page.locator('dialog .tian-mark')).toHaveCSS('overflow', 'hidden');
     await page.keyboard.press('Escape');

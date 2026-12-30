@@ -202,7 +202,8 @@
   isolation: auto;
 }
 .ds-wall {
-  background: transparent;
+  background: #000;
+  mix-blend-mode: screen;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   align-content: center;
@@ -232,13 +233,16 @@
   }
 }
 .ds .ds-wall img {
-
+  --weight: 1.7;
   max-width: var(--wm-width, 81%);
   width: 100%;
   height: 100%;
   max-height: var(--wm-height, 48%);
   object-fit: contain;
-  background: transparent;
+  background: #fff;
+  mix-blend-mode: normal;
+  filter: grayscale(1) invert(1) brightness(var(--weight)) contrast(1.18);
+  opacity: 0.86;
   transition:
     opacity 0.3s,
     transform 0.38s;
@@ -265,9 +269,25 @@
 .ds-wall [data-mark='p38'] {
   --wm-height: 53%;
 }
-.ds .ds-wall [data-mark='p6'] img { max-height: 72%; }
+.ds .ds-wall [data-mark='p6'] img {
+  background: black;
+  filter: grayscale(1) contrast(2.2);
+  max-height: 72%;
+}
+.ds .ds-wall [data-mark='p38'] img {
+  background: black;
+  filter: grayscale(1) contrast(1.2);
+}
+.ds .ds-wall [data-mark='p14'] img,
+.ds .ds-wall [data-mark='p37'] img {
+  --weight: 2.9;
+}
+.ds .ds-wall [data-mark='p31'] img,
+.ds .ds-wall [data-mark='p15'] img {
+  --weight: 2.35;
+}
 .ds .ds-wall button:is(:hover, :focus-visible) img {
-  transform: scale(1.05);
+  opacity: 1;
 }
 /* The source lockup for 天册 has its anniversary graphic to the right.
    Show just the wordmark in the list and in the original-colour detail. */
