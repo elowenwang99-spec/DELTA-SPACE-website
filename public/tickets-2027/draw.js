@@ -20,9 +20,10 @@ const invalid=addresses.length>1||(query.has('event')&&!partner)||
   (query.has('letter')&&(!personal||!ids.length||bundle.some(e=>e?.scheduled)))||
   (query.has('folder')&&ids.length<2)||new Set(ids).size!==ids.length||bundle.some(e=>!e);
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
-const asset=e=>'tickets/'+e.id+'.png?v=4';
+const imageVersion=(e,version)=>e.id==='DS-24'?'zhenfund-1':version;
+const asset=e=>'tickets/'+e.id+'.png?v='+imageVersion(e,4);
 // The ticket's own imprint is independent of the letterhead approved for its recipient.
-const brandAsset=e=>personal?(personal.mark||'ds.svg'):e.brands?'marks/'+e.id+'.png?v=4':'ds.svg';
+const brandAsset=e=>personal?(personal.mark ? personal.mark+(slug==='zhenfund'?'?v=2':'') : 'ds.svg'):e.brands?'marks/'+e.id+'.png?v='+imageVersion(e,4):'ds.svg';
 function setBrand(e){
  const logo=$('logo');
  logo.src=brandAsset(e);
@@ -77,7 +78,7 @@ function preparePapers(){
  for(const e of bundle.slice(1)){
   if(readyPapers.has(e.id))continue;
   const item={};
-  item.loading=readImage('previews/'+e.id+'.webp?v=5')
+  item.loading=readImage('previews/'+e.id+'.webp?v='+imageVersion(e,5))
    .catch(()=>readImage(asset(e)))
    .then(async im=>{
     if(im.decode)await im.decode().catch(()=>{});
