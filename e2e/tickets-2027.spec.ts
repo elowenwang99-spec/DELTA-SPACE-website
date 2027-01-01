@@ -23,6 +23,17 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
+test('阳澄湖创客大赛原二维码打开正式纪念票', async ({ page }) => {
+  await page.goto(pageUrl + '?ticket=DS-33');
+  await expect(page.locator('#draw')).toHaveText('拆开新年信');
+  await page.locator('#draw').click();
+  await expect(page.locator('#result')).toHaveClass(/revealed/);
+  await expect(page.locator('#notice')).toBeHidden();
+  await expect(page.locator('#ticket')).toHaveAttribute('src', /DS-33\.png/);
+  await expect(page.locator('#memory')).toContainText('这场比赛');
+  await expect(page.locator('#save')).toHaveText('保存新年贺卡');
+});
+
 test('通用信换掉旧版固定票，关闭重开后继续随机抽完整轮', async ({ page, context }) => {
   await page.goto(pageUrl);
   await page.evaluate(() => localStorage.setItem('ds:letter:2027', 'DS-01'));
@@ -40,14 +51,14 @@ test('通用信换掉旧版固定票，关闭重开后继续随机抽完整轮',
   const ticket = reopened.locator('#ticket');
   const again = reopened.getByRole('button', { name: '再拆一封' });
   const round = [initial, await ticket.getAttribute('src')];
-  while (round.length < 31) {
+  while (round.length < 32) {
     await again.click();
     await expect(again).toBeEnabled();
     round.push(await ticket.getAttribute('src'));
   }
-  expect(new Set(round.slice(0, 30)).size).toBe(30);
-  expect(round.join()).not.toContain('DS-33.png');
-  expect(round[30]).not.toBe(round[29]);
+  expect(new Set(round.slice(0, 31)).size).toBe(31);
+  expect(round.slice(0, 31).join()).toContain('DS-33.png');
+  expect(round[31]).not.toBe(round[30]);
 });
 
 test('通用信在浏览器禁用存储时仍能连续拆出不同的票', async ({ page }) => {
@@ -70,7 +81,7 @@ test('通用信在浏览器禁用存储时仍能连续拆出不同的票', async
 test('年度信封按时间收齐纪念票，翻票和票册不夹带预告、不影响通用抽票', async ({ page }) => {
   await page.goto(pageUrl + '?folder=all');
   await page.locator('#draw').click();
-  await expect(page.locator('#folderIndex')).toHaveText('1 / 30');
+  await expect(page.locator('#folderIndex')).toHaveText('1 / 31');
   await expect(page.locator('#again')).toBeHidden();
   await expect(page.locator('#ticket')).toHaveAttribute('src', /DS-01\.png/);
   await page.locator('#forwardTicket').click();
@@ -78,9 +89,9 @@ test('年度信封按时间收齐纪念票，翻票和票册不夹带预告、�
   await page.locator('#backTicket').click();
   await expect(page.locator('#ticket')).toHaveAttribute('src', /DS-01\.png/);
   await page.locator('#collection').click();
-  await expect(page.locator('#sheets button')).toHaveCount(30);
-  await expect(page.locator('#sheets button').last()).toHaveAttribute('data-id', 'DS-32');
-  await expect(page.locator('[data-id="DS-33"]')).toHaveCount(0);
+  await expect(page.locator('#sheets button')).toHaveCount(31);
+  await expect(page.locator('#sheets button').last()).toHaveAttribute('data-id', 'DS-33');
+  await expect(page.locator('[data-id="DS-33"]')).toHaveCount(1);
   expect(await page.evaluate(() => localStorage.getItem('ds:draw:2027:round'))).toBeNull();
 });
 
@@ -89,28 +100,28 @@ test('正常动效下年度信逐张出信，支持跳过、翻票、重播', as
   await page.goto(pageUrl + '?folder=all');
   await page.locator('#letter').click();
   const papers = page.locator('.unsealing .insert img');
-  await expect(papers).toHaveCount(30);
+  await expect(papers).toHaveCount(31);
   const sources = await papers.evaluateAll((images) =>
     images.map((img) => (img as HTMLImageElement).src.match(/DS-\d+/)?.[0]),
   );
-  expect(new Set(sources).size).toBe(30);
-  expect(sources).not.toContain('DS-33');
+  expect(new Set(sources).size).toBe(31);
+  expect(sources).toContain('DS-33');
   await page.locator('#skip').click();
   await expect(page.locator('#result')).toHaveClass(/revealed/);
   await page.locator('#forwardTicket').click();
-  await expect(page.locator('#folderIndex')).toHaveText('2 / 30');
+  await expect(page.locator('#folderIndex')).toHaveText('2 / 31');
   await expect(page.locator('.turning-paper')).toHaveCount(0);
   await page.locator('#replay').click();
-  await expect(papers).toHaveCount(30);
-  // At full spread each run has ten large faces, stacked vertically.
+  await expect(papers).toHaveCount(31);
+  // At full spread three runs show all 31 faces, stacked vertically.
   await expect.poll(() => papers.evaluateAll((images) => {
     const boxes = images.map((img) => img.getBoundingClientRect());
-    return boxes.length === 30 && boxes[0].left < boxes[20].left &&
-      boxes[20].left < boxes[10].left && boxes.every((b, i) =>
-        b.width > innerWidth * 0.6 && (i % 10 === 0 || b.top > boxes[i - 1].top + 20));
+    return boxes.length === 31 && boxes[0].left < boxes[22].left &&
+      boxes[22].left < boxes[11].left && boxes.every((b, i) =>
+        b.width > innerWidth * 0.6 && (i % 11 === 0 || b.top > boxes[i - 1].top + 20));
   }), { timeout: 10000, intervals: [150, 200] }).toBeTruthy();
   await expect(page.locator('#result')).toHaveClass(/revealed/, { timeout: 15000 });
-  await expect(page.locator('#folderIndex')).toHaveText('1 / 30');
+  await expect(page.locator('#folderIndex')).toHaveText('1 / 31');
   await expect(page.locator('#skip')).toBeHidden();
 });
 

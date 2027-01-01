@@ -20,7 +20,7 @@ const invalid=addresses.length>1||(query.has('event')&&!partner)||
   (query.has('letter')&&(!personal||!ids.length||bundle.some(e=>e?.scheduled)))||
   (query.has('folder')&&ids.length<2)||new Set(ids).size!==ids.length||bundle.some(e=>!e);
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
-const imageVersion=(e,version)=>e.id==='DS-24'?'zhenfund-1':version;
+const imageVersion=(e,version)=>e.id==='DS-24'?'zhenfund-1':e.id==='DS-33'?'recap-1':version;
 const asset=e=>'tickets/'+e.id+'.png?v='+imageVersion(e,4);
 // The ticket's own imprint is independent of the letterhead approved for its recipient.
 const brandAsset=e=>personal?(personal.mark ? personal.mark+(slug==='zhenfund'?'?v=2':'') : 'ds.svg'):e.brands?'marks/'+e.id+'.png?v='+imageVersion(e,4):'ds.svg';

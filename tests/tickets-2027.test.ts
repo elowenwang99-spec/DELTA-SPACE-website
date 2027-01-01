@@ -15,7 +15,7 @@ test('新年票夹只发布公开票和对应的动效预览', () => {
   assert.ok(!ids.includes('DS-19') && !ids.includes('DS-28'));
   assert.deepEqual(readdirSync(join(root, 'tickets')).sort(), ids.map((id) => id + '.png'));
   assert.deepEqual(readdirSync(join(root, 'previews')).sort(), ids.map((id) => id + '.webp'));
-  assert.deepEqual(tickets.filter((e) => e.scheduled).map((e) => e.id), ['DS-33']);
+  assert.deepEqual(tickets.filter((e) => e.scheduled).map((e) => e.id), []);
   const club = ['DS-08', 'DS-09', 'DS-13', 'DS-16', 'DS-18', 'DS-23', 'DS-32'];
   for (const id of club) assert.ok(ids.includes(id));
   assert.doesNotMatch(source, /feishu\.cn|收件人|internalOwner|file_token/);
