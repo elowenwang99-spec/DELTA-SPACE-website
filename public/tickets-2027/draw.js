@@ -11,7 +11,10 @@ const personal=slug && typeof partnerLetters!=='undefined' && Object.hasOwn(part
   ? partnerLetters[slug] : null;
 const recipient=personal||partner;
 const addresses=['event','ticket','folder','letter'].flatMap(key=>query.getAll(key));
-const ids=personal?.ids??(query.has('folder')?query.get('folder').split(','):query.getAll('ticket'));
+const publicPool=events2026.filter(e=>!e.scheduled);
+const annual=query.get('folder')==='all';
+const ids=annual?publicPool.map(e=>e.id):
+ personal?.ids??(query.has('folder')?query.get('folder').split(','):query.getAll('ticket'));
 const bundle=ids.map(id=>eventById.get(id));
 const invalid=addresses.length>1||(query.has('event')&&!partner)||
   (query.has('letter')&&(!personal||!ids.length||bundle.some(e=>e?.scheduled)))||
@@ -31,8 +34,8 @@ const month=e=>Number(e.date.slice(5,7));
 const readable=e=>'2026 年 '+month(e)+' 月'+(e.date.length===10?' '+Number(e.date.slice(-2))+' 日':'');
 
 const main=document.querySelector('main'),viewer=$('viewer'),detail=$('detail');
-const publicPool=events2026.filter(e=>!e.scheduled);
 const publicDraw=addresses.length===0;
+const albumEvents=annual?publicPool:events2026;
 let letter=partner||bundle[0]||null,opened=false,busy=false,filter=0,current=[],position=0,scrollYBefore=0;
 const roundKey='ds:draw:2027:round';
 let seen=[],memoryOnly=false;
@@ -67,28 +70,30 @@ function readImage(src){
   im.src=src;
  });
 }
-// Only the active folder preloads. A slow secondary image must never block opening.
+// Only the active folder preloads. Never drop a ticket just because it loaded late.
 const readyPapers=new Map();
 function preparePapers(){
  if(bundle.length<2||motion.matches)return;
  for(const e of bundle.slice(1)){
   if(readyPapers.has(e.id))continue;
   const item={};
-  item.loading=readImage('previews/'+e.id+'.webp?v=5').then(async im=>{
-   if(im.decode)await im.decode();
-   item.paper=im;
-  }).catch(()=>readyPapers.delete(e.id));
+  item.loading=readImage('previews/'+e.id+'.webp?v=5')
+   .catch(()=>readImage(asset(e)))
+   .then(async im=>{
+    if(im.decode)await im.decode().catch(()=>{});
+    im.dataset.month=month(e);
+    item.paper=im;
+   }).catch(()=>readyPapers.delete(e.id));
   readyPapers.set(e.id,item);
  }
 }
-async function openingPapers(){
+async function openingPapers(signal){
  if(bundle.length<2||motion.matches||document.hidden)return [];
- let timer;
  await Promise.race([
   Promise.all([...readyPapers.values()].map(v=>v.loading)),
-  new Promise(resolve=>{timer=setTimeout(resolve,650)})
+  new Promise(resolve=>signal.addEventListener('abort',resolve,{once:true}))
  ]);
- clearTimeout(timer);
+ if(signal.aborted)return [];
  return bundle.slice(1).map(e=>readyPapers.get(e.id)?.paper).filter(Boolean);
 }
 function showTicket(e){
@@ -110,21 +115,46 @@ function showTicket(e){
   $('forwardTicket').disabled=i===bundle.length-1;
  }
 }
+// Hold a copy of the old face above the new one while it slides off the stack.
+async function flipPaper(face,delta,replace){
+ if(motion.matches||document.hidden||!face.animate){replace();return}
+ const old=face.cloneNode(false);
+ old.removeAttribute('id');old.alt='';old.className='turning-paper';
+ old.setAttribute('aria-hidden','true');
+ face.after(old);
+ const direction=Math.sign(delta);
+ try{
+  replace();
+  const slide=old.animate([
+   {transform:'none'},
+   {transform:'translate3d('+(-direction*24)+'%,-12%,0) rotate('+(-direction*7)+'deg)',opacity:1,offset:.45},
+   {transform:'translate3d('+(-direction*85)+'%,8%,0) rotate('+(-direction*18)+'deg)',opacity:0}
+  ],{duration:350,easing:'cubic-bezier(.4,0,.32,1)',fill:'forwards'});
+  const rise=face.animate([
+   {transform:'translate3d('+(direction*8)+'%,6%,0) scale(.89) rotate('+(direction*3)+'deg)',opacity:.65},
+   {transform:'translate3d(0,-1.5%,0) scale(1.012)',opacity:1,offset:.76},
+   {transform:'none'}
+  ],{duration:430,easing:'cubic-bezier(.25,.6,.3,1)'});
+  await Promise.allSettled([slide.finished,rise.finished]);
+ }finally{old.remove()}
+}
 async function stepFolder(delta){
  if(!opened||busy||bundle.length<2||viewer.open||detail.open||main.hidden)return;
  const next=bundle[bundle.indexOf(letter)+delta];
  if(!next)return;
  busy=true;
- $('status').textContent='正在翻页…';
+ const slow=setTimeout(()=>$('status').textContent='正在翻页…',480);
  try{
   const image=await readImage(asset(next));
   if(image.decode)await image.decode();
-  showTicket(next);
+  clearTimeout(slow);
   $('status').textContent='';
+  if(main.hidden)return;
+  await flipPaper($('ticket'),delta,()=>showTicket(next));
  }catch{$('status').textContent='这张票暂时打不开，请再试一次。'}
- finally{busy=false}
+ finally{clearTimeout(slow);busy=false}
 }
-async function displayLetter(e,paper,others,replay){
+async function displayLetter(e,paper,others,replay,signal){
  if(replay){
   $('result').classList.remove('revealed');
   $('intro').hidden=false;
@@ -136,7 +166,7 @@ async function displayLetter(e,paper,others,replay){
  $('result').hidden=false;$('collection').hidden=false;
  $('status').textContent='';
  try{
-  await unseal(paper,motion,others);
+  if(!signal.aborted)await unseal(paper,motion,others,signal);
  }catch(err){console.warn('Opening without animation',err)}
  opened=true;
  $('intro').hidden=true;
@@ -152,6 +182,9 @@ async function openLetter(replay=false){
  if(busy||invalid||opened!==replay||main.hidden)return;
  busy=true;
  const e=publicDraw?drawPublicTicket():partner||bundle[0];
+ const opening=new AbortController();
+ $('skip').onclick=()=>opening.abort();
+ $('skip').hidden=motion.matches||bundle.length<2;
  preparePapers();
  $('draw').disabled=$('letter').disabled=$('again').disabled=true;
  $('letter').classList.add('waiting');
@@ -159,19 +192,21 @@ async function openLetter(replay=false){
  try{
   const paper=await readImage(asset(e));
   if(paper.decode)await paper.decode().catch(()=>{});
-  const others=await openingPapers();
+  const others=opening.signal.aborted?[]:await openingPapers(opening.signal);
   clearTimeout(slow);$('letter').classList.remove('waiting');
   if(main.hidden)return;
-  await displayLetter(e,paper,others,replay);
+  paper.dataset.month=month(e);
+  await displayLetter(e,paper,others,replay,opening.signal);
  }catch{$('status').textContent='没能打开这封信，请再点一次。'}
  finally{
+  $('skip').hidden=true;$('skip').onclick=null;
   clearTimeout(slow);busy=false;$('letter').classList.remove('waiting');
   $('draw').disabled=$('letter').disabled=$('again').disabled=false;
  }
 }
 function paintAlbum(m){
- filter=m;current=events2026.filter(e=>!m||month(e)===m);
- const months=[...new Set(events2026.map(month))];
+ filter=m;current=albumEvents.filter(e=>!m||month(e)===m);
+ const months=[...new Set(albumEvents.map(month))];
  $('months').replaceChildren(...[0,...months].map(n=>{
   const btn=document.createElement('button');btn.textContent=n?n+' 月':'全部';
   btn.setAttribute('aria-pressed',String(n===filter));
@@ -190,15 +225,27 @@ function paintAlbum(m){
    button.dataset.letter=String(letter?.id===e.id&&opened);
    im.alt=readable(e)+'　'+e.title+(e.scheduled?' · 活动预告':'');
    im.loading='lazy';im.decoding='async';im.src=asset(e);button.append(im);
-   button.onclick=()=>{turn(current.indexOf(e));detail.showModal();detail.scrollTop=0};
+   button.onclick=()=>{showDetail(current.indexOf(e));detail.showModal();detail.scrollTop=0};
    grid.append(button);
   }
   fragment.append(h,grid);
  }
  $('sheets').replaceChildren(fragment);
 }
-function turn(index){
- if(index<0||index>=current.length)return;
+let turning=false;
+async function turn(index){
+ if(turning||!detail.open||index<0||index>=current.length)return;
+ turning=true;
+ const next=current[index],original=current[position];
+ try{
+  const image=await readImage(asset(next));
+  if(image.decode)await image.decode();
+  if(!detail.open||current[position]!==original||current[index]!==next)return;
+  await flipPaper($('large'),index-position,()=>showDetail(index));
+ }catch{$('copyStatus').textContent='这张票暂时打不开，请再试一次。'}
+ finally{turning=false}
+}
+function showDetail(index){
  position=index;
  const e=current[index];
  $('copyAddress').hidden=true;
@@ -293,7 +340,12 @@ function init(){
   $('again').hidden=false;
   $('again').onclick=()=>openLetter(true);
  }
- if(recipient){
+ if(annual){
+  $('salute').textContent='一路同行的你';
+  $('draw').textContent='拆开这一年';
+  $('collection').querySelector('strong').textContent=bundle.length+' 张';
+  document.querySelector('.albumTitle p').textContent='从九月到十二月，我们把这一年的相遇都装进了信里。';
+ }else if(recipient){
   document.title='寄给 '+recipient.to+' 的新年信 ｜ DELTA SPACE';
   setBrand(letter);
   $('salute').textContent=recipient.salute.replace(/^给\s*/,'');

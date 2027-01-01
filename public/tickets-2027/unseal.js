@@ -58,77 +58,89 @@ function celebrate(bounds,preference){
  }
  requestAnimationFrame(draw);
 }
-// Keep every ticket between the back and front of the envelope. The printed
-// faces lift in sequence, then the back cards tuck underneath the first one.
-function fanTickets({play,letter,insert,origin,envelope,target}){
+// Each face rises out of the pocket in chronological order. Only the last
+// few stay visible behind the current one. The first is the landing card.
+function fanTickets({play,letter,insert,origin,envelope,target,sequence}){
  const cards=[...insert.children],last=cards.length-1;
- const start=490,flight=740,stagger=Math.min(212,1150/last);
- const full=start+last*stagger+flight,fold=full+280;
- const finish=fold+650;
- const cx=origin.left+origin.width/2;
- const headerBottom=document.querySelector('main h1').getBoundingClientRect().bottom;
- const top=Math.max(18,headerBottom+Math.min(44,innerHeight*.05));
- const pivot=target.top+target.height/2;
- const scale=Math.min(1, .8*target.width/origin.width,innerHeight*.2/origin.height);
- const w=origin.width*scale,h=origin.height*scale;
- const clearance=Math.min(40,h*.30);
- const lip=Math.min(innerHeight-envelope.height-22, pivot+h*(1.06+Math.min(last,6)*.15));
- const drop=lip-envelope.top;
- const space=lip-top-h-clearance;
- // Very short landscape windows use the original single-ticket opening.
- if(space<18||drop<0)return null;
- const stride=Math.min(h*.47,space/last);
- const upper=Math.max(top,Math.min(lip-clearance-h-last*stride,pivot-h*.68-last*stride*.5));
- const cy=origin.top+origin.height/2+drop;
- const homeX=target.left+target.width/2-cx,homeY=pivot-cy;
- const homeScale=target.width/origin.width;
- const slide='cubic-bezier(.25,.04,.23,1)';
+ const gap=last>10?232:last>3?360:475;
+ const start=460,flight=405,hold=last>10?270:410;
+ const fold=start+last*gap+flight+hold,finish=fold+630;
+ const midpoint=target.top+target.height/2;
+ const top=document.querySelector('main h1').getBoundingClientRect().bottom+22;
+ const scale=Math.min(1.04,.82*target.width/origin.width);
+ const h=origin.height*scale;
+ // Keep the stack clear of the title and let the envelope leave by the bottom edge.
+ const center=Math.max(top+h*.64,midpoint-h*.56);
+ const drop=Math.max(0,center+h*.65-envelope.top);
+ const dx=target.left+target.width/2-(origin.left+origin.width/2);
+ const dy=center-(origin.top+origin.height/2+drop);
+ const endY=midpoint-center+dy;
+ const endScale=target.width/origin.width;
+ const out='cubic-bezier(.18,.68,.28,1)';
+ const settle='cubic-bezier(.38,0,.22,1)';
  const clock=play(letter,[
-  {transform:'rotate(-3deg)',offset:0,easing:'ease-out'},
-  {transform:'rotate(0) translateY(-5px)',offset:200/finish,easing:'cubic-bezier(.36,0,.22,1)'},
-  {transform:'translateY('+drop+'px)',offset:760/finish},
+  {transform:'rotate(-3deg)',easing:out},
+  {transform:'translateY(-7px) rotate(1deg)',offset:175/finish,easing:settle},
+  {transform:'translateY('+drop+'px)',offset:690/finish},
   {transform:'translateY('+drop+'px)'}
  ],{duration:finish});
  for(const el of letter.querySelectorAll('.envFlap,.envBase,.envPocket')){
-  play(el,[{opacity:1},{opacity:0}],{delay:full-230,duration:435});
+  play(el,[{transform:'translateY(0)',opacity:1},{transform:'translateY(38px)',opacity:0}],
+    {delay:fold-150,duration:410,easing:settle});
  }
- const pose=(x,y,s,angle,pitch)=>'translate3d('+x+'px,'+y+'px,0) rotate('+angle+'deg) perspective(850px) rotateX('+pitch+'deg) scale('+s+')';
+ const pose=(x,y,s,roll,tilt=0)=>
+  'translate3d('+x+'px,'+y+'px,0) rotate('+roll+'deg) perspective(840px) rotateX('+tilt+'deg) scale('+s+')';
  cards.forEach((card,i)=>{
-  const pos=i/last,side=pos*2-1;
-  const x=homeX+side*w*.062;
-  const y=upper+h/2+i*stride-cy;
-  const roll=side*7.5;
-  const liftAt=start+i*stagger;
-  const foldAt=fold+(1-pos)*165;
   card.alt='';
-  card.style.zIndex=cards.length-i;
-  const frames=[];
-  // Delay the sideways movement until the corners have cleared the pocket.
-  // Sample the arc once so playback needs only compositor transforms.
-  for(let k=0;k<=26;k++){
-   const t=k/26;
-   const u=1-Math.pow(1-t,2.65)*(1+1.55*t);
-   const free=Math.min(1,Math.max(0,(-u*y-envelope.height*.34)/(h*.88)));
-   const curve=Math.sin(u*Math.PI);
-   const tilt=(i%2?1:-1)*curve;
-   const offsetX=(x*u+tilt*.077*w)*free;
-   const offsetY=y*u-h*.035*Math.sin(t*Math.PI*2.5)*Math.sin(t*Math.PI);
-   frames.push({
-    offset:(liftAt+t*flight)/finish,
-    transform:pose(offsetX,offsetY,1+(scale-1)*u,free*(roll*u+tilt*4),-11*curve)
-   });
+  card.style.zIndex=i+1;
+  const lift=start+i*gap;
+  const side=i%2?-1:1;
+  const roll=side*(i?4.1:1.5);
+  const x=dx+side*origin.width*(i ? .043 : .013);
+  const seat=pose(x,dy,scale,roll);
+  const frames=[
+   {offset:0,transform:pose(0,0,1,0),opacity:0},
+   {offset:lift/finish,transform:pose(0,0,1,0),opacity:0,easing:out},
+   {offset:(lift+55)/finish,transform:pose(0,dy*.27,1,side*1.8,-7),opacity:1,easing:out},
+   {offset:(lift+flight*.74)/finish,transform:pose(x,dy-h*.085,scale*1.018,roll*1.3,3),opacity:1,easing:settle},
+   {offset:(lift+flight)/finish,transform:seat,opacity:1}
+  ];
+  if(i===0){
+   frames.push(
+    {offset:fold/finish,transform:seat,opacity:1,easing:settle},
+    {offset:(finish-135)/finish,transform:pose(dx,endY-4,endScale*1.01,0),opacity:1,easing:out},
+    {offset:1,transform:pose(dx,endY,endScale,0),opacity:1}
+   );
+  }else{
+   const leave=Math.min(fold,lift+flight+gap*1.7);
+   frames.push(
+    {offset:leave/finish,transform:seat,opacity:1,easing:settle},
+    {offset:(leave+340)/finish,transform:pose(dx,dy+h*.17,scale*.88,0),opacity:0},
+    {offset:1,transform:pose(dx,dy+h*.17,scale*.88,0),opacity:0}
+   );
   }
-  frames.unshift({offset:0,transform:pose(0,0,1,0,0)});
-  frames.push({offset:foldAt/finish,transform:pose(x,y,scale,roll,0),easing:slide});
-  frames.push({offset:(finish-115)/finish,transform:pose(homeX,homeY-5,homeScale*(i ? .936 : 1.012),0,0),easing:'ease-out'});
-  frames.push({offset:1,transform:pose(homeX,homeY,homeScale*(i ? .92 : 1),0,0)});
   play(card,frames,{duration:finish});
-  if(i)play(card,[{opacity:1},{opacity:0}],{delay:finish-240,duration:180});
  });
- return clock;
+ const markerY=envelope.bottom+drop+25;
+ if(markerY+95<innerHeight){
+  sequence.style.top=(markerY-sequence.parentElement.getBoundingClientRect().top)+'px';
+  sequence.hidden=false;
+  play(sequence,[{opacity:0},{opacity:1,offset:.085},{opacity:1,offset:fold/finish},{opacity:0}],{duration:finish});
+ }
+ let active=-1;
+ function update(){
+  if(sequence.hidden)return;
+  const i=Math.min(last,Math.max(0,Math.floor((clock.currentTime-start-flight*.55)/gap)));
+  if(active===i)return;
+  active=i;
+  sequence.firstElementChild.textContent=cards[i].dataset.month+' 月';
+  sequence.lastElementChild.textContent=(i+1)+' / '+cards.length;
+  sequence.style.setProperty('--progress',(i+1)/cards.length);
+ }
+ return {clock,update};
 }
 // Both openings use the same seal, hinged flap and confetti.
-async function unseal(paper,preference,others=[]){
+async function unseal(paper,preference,others=[],signal){
  const letter=document.getElementById('letter');
  if(preference.matches||!letter.animate||document.hidden)return;
  const stage=document.getElementById('stage'),insert=letter.querySelector('.insert');
@@ -138,7 +150,8 @@ async function unseal(paper,preference,others=[]){
   animations.push(animation);
   return animation;
  };
- let frame,clock;
+ const sequence=document.getElementById('sequence');
+ let frame,clock,update;
  const skip=()=>animations.forEach(a=>a.finish());
  try{
   stage.classList.add('unsealing');
@@ -154,13 +167,13 @@ async function unseal(paper,preference,others=[]){
   const f=letter.querySelector('.envFlap');
   const wax=letter.querySelector('.envWax');
   const lift=Math.min(24,target.top*.08);
-  if(others.length)clock=fanTickets({play,letter,insert,origin,envelope,target});
+  if(others.length)({clock,update}=fanTickets({play,letter,insert,origin,envelope,target,sequence}));
   if(clock)stage.classList.add('cascade');
   else {
    insert.replaceChildren(paper);
    clock=play(letter,[
     {transform:'rotate(-3deg)',offset:0,easing:'ease-out'},
-    {transform:'rotate(0) translateY(-5px)',offset:.16},
+    {transform:'rotate(1.5deg) translateY(-7px)',offset:.16},
     {transform:'rotate(0) translateY(0)',offset:.4,easing:'cubic-bezier(.42,0,.56,1)'},
     {transform:'translateY('+drop+'px)',offset:.88},
     {transform:'translateY('+drop+'px)'}
@@ -168,7 +181,8 @@ async function unseal(paper,preference,others=[]){
    const destination='translate('+dx+'px,'+dy+'px) scale('+size+')';
    play(insert,[
     {transform:'none',offset:0},{transform:'translateY(0) scale(1)',offset:.4,easing:'cubic-bezier(.42,0,.56,1)'},
-    {transform:'translate('+dx+'px,'+(dy-lift)+'px) scale('+size+')',offset:.88,easing:'ease-out'},
+    {transform:'translate('+(dx-6)+'px,'+(dy*.69)+'px) scale('+(.96*size)+') rotate(-4deg)',offset:.64,easing:'cubic-bezier(.23,.65,.24,1)'},
+    {transform:'translate('+dx+'px,'+(dy-lift)+'px) scale('+(size*1.012)+') rotate(1deg)',offset:.86,easing:'ease-out'},
     {transform:destination}
    ]);
    for(const el of letter.querySelectorAll('.envFlap,.envBase,.envPocket'))play(el,[
@@ -191,20 +205,24 @@ async function unseal(paper,preference,others=[]){
    {transform:'rotateX(-174deg)',zIndex:0,offset:1}
   ]);
   document.addEventListener('visibilitychange',skip);
+  signal?.addEventListener('abort',skip,{once:true});
   window.addEventListener('orientationchange',skip);
   preference.addEventListener?.('change',skip);
   const sparkle=()=>{
-   if(clock.currentTime>=total*.52){celebrate(target,preference);return}
+   update?.();
+   if(clock.currentTime>=clock.effect.getTiming().duration-700){celebrate(target,preference);return}
    if(clock.playState==='running'||clock.pending)frame=requestAnimationFrame(sparkle);
   };
   frame=requestAnimationFrame(sparkle);
   await Promise.all(animations.map(a=>a.finished));
  }finally{
   document.removeEventListener('visibilitychange',skip);
+  signal?.removeEventListener('abort',skip);
   window.removeEventListener('orientationchange',skip);
   preference.removeEventListener?.('change',skip);
   cancelAnimationFrame(frame);
   animations.forEach(a=>a.cancel());insert.replaceChildren();
+  sequence.hidden=true;
   letter.style.transform='';stage.classList.remove('unsealing','cascade');
  }
 }

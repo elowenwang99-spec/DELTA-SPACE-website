@@ -9,13 +9,13 @@
 <meta name="description" content="杭州寄出，元旦亲启。新的一年，再见一面。">
 <link rel="icon" href="ds.svg">
 <link rel="preload" href="sunrise.png" as="image">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 <link rel="stylesheet" href="envelope.css?v=3">
 <script src="envelope.js?v=3" defer></script>
-<script src="unseal.js?v=5" defer></script>
+<script src="unseal.js?v=6" defer></script>
 <script src="events.js?v=4" defer></script>
 <script src="letters.js?v=1" defer></script>
-<script src="draw.js?v=7" defer></script>
+<script src="draw.js?v=8" defer></script>
 </head>
 <body>
 <div class="sky" aria-hidden="true"><div class="horizon"></div><div class="stars"><i></i><i></i><i></i><i></i></div></div>
@@ -25,6 +25,8 @@
     <h1>新的一年，再见一面。</h1>
   </header>
   <div id="stage">
+  <button id="skip" type="button" hidden>跳过动画 ›</button>
+  <div id="sequence" hidden aria-hidden="true"><span></span><i></i><span></span></div>
   <section id="intro" aria-label="元旦来信">
     <button class="envelope" id="letter" aria-label="轻点火漆，拆开新年信"></button>
     <div class="introCopy"><h2 id="salute">来过迭代空间的朋友</h2><span>亲启</span></div>
@@ -66,7 +68,7 @@
 <dialog id="detail" aria-labelledby="eventTitle">
   <div class="top"><span id="progress"></span><button id="closeDetail">返回票册</button></div>
   <div id="slide">
-    <img id="large" alt="" width="1200" height="480">
+    <div class="albumFace"><img id="large" alt="" width="1200" height="480"></div>
     <div class="detailInfo" aria-live="polite">
       <p id="eventDate"></p><h2 id="eventTitle"></h2>
       <p id="caption"></p>

@@ -67,6 +67,46 @@ test('通用信在浏览器禁用存储时仍能连续拆出不同的票', async
   await expect(ticket).not.toHaveAttribute('src', previous!);
 });
 
+test('年度信封按时间收齐纪念票，翻票和票册不夹带预告、不影响通用抽票', async ({ page }) => {
+  await page.goto(pageUrl + '?folder=all');
+  await page.locator('#draw').click();
+  await expect(page.locator('#folderIndex')).toHaveText('1 / 30');
+  await expect(page.locator('#again')).toBeHidden();
+  await expect(page.locator('#ticket')).toHaveAttribute('src', /DS-01\.png/);
+  await page.locator('#forwardTicket').click();
+  await expect(page.locator('#ticket')).toHaveAttribute('src', /DS-07\.png/);
+  await page.locator('#backTicket').click();
+  await expect(page.locator('#ticket')).toHaveAttribute('src', /DS-01\.png/);
+  await page.locator('#collection').click();
+  await expect(page.locator('#sheets button')).toHaveCount(30);
+  await expect(page.locator('#sheets button').last()).toHaveAttribute('data-id', 'DS-32');
+  await expect(page.locator('[data-id="DS-33"]')).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('ds:draw:2027:round'))).toBeNull();
+});
+
+test('正常动效下年度信逐张出信，支持跳过、翻票、重播', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(pageUrl + '?folder=all');
+  await page.locator('#letter').click();
+  const papers = page.locator('.unsealing .insert img');
+  await expect(papers).toHaveCount(30);
+  const sources = await papers.evaluateAll((images) =>
+    images.map((img) => (img as HTMLImageElement).src.match(/DS-\d+/)?.[0]),
+  );
+  expect(new Set(sources).size).toBe(30);
+  expect(sources).not.toContain('DS-33');
+  await page.locator('#skip').click();
+  await expect(page.locator('#result')).toHaveClass(/revealed/);
+  await page.locator('#forwardTicket').click();
+  await expect(page.locator('#folderIndex')).toHaveText('2 / 30');
+  await expect(page.locator('.turning-paper')).toHaveCount(0);
+  await page.locator('#replay').click();
+  await expect(papers).toHaveCount(30);
+  await expect(page.locator('#result')).toHaveClass(/revealed/, { timeout: 15000 });
+  await expect(page.locator('#folderIndex')).toHaveText('1 / 30');
+  await expect(page.locator('#skip')).toBeHidden();
+});
+
 test('同一张票按来信区分称呼和贺卡，翻票保留收件人', async ({ page }) => {
   await page.addInitScript(() => {
     const original = CanvasRenderingContext2D.prototype.fillText;
