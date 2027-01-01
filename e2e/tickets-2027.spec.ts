@@ -23,6 +23,50 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
+test('通用信换掉旧版固定票，关闭重开后继续随机抽完整轮', async ({ page, context }) => {
+  await page.goto(pageUrl);
+  await page.evaluate(() => localStorage.setItem('ds:letter:2027', 'DS-01'));
+  await page.reload();
+  await page.locator('#draw').click();
+  await expect(page.locator('#result')).toHaveClass(/revealed/);
+  const initial = await page.locator('#ticket').getAttribute('src');
+  expect(initial).not.toContain('DS-01.png');
+  await page.close();
+
+  const reopened = await context.newPage();
+  await reopened.goto(pageUrl);
+  await reopened.locator('#letter').click();
+  await expect(reopened.locator('#result')).toHaveClass(/revealed/);
+  const ticket = reopened.locator('#ticket');
+  const again = reopened.getByRole('button', { name: '再拆一封' });
+  const round = [initial, await ticket.getAttribute('src')];
+  while (round.length < 31) {
+    await again.click();
+    await expect(again).toBeEnabled();
+    round.push(await ticket.getAttribute('src'));
+  }
+  expect(new Set(round.slice(0, 30)).size).toBe(30);
+  expect(round.join()).not.toContain('DS-33.png');
+  expect(round[30]).not.toBe(round[29]);
+});
+
+test('通用信在浏览器禁用存储时仍能连续拆出不同的票', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new Error('storage blocked');
+      },
+    });
+  });
+  await page.goto(pageUrl);
+  await page.locator('#draw').click();
+  await expect(page.locator('#result')).toHaveClass(/revealed/);
+  const ticket = page.locator('#ticket');
+  const previous = await ticket.getAttribute('src');
+  await page.locator('#again').click();
+  await expect(ticket).not.toHaveAttribute('src', previous!);
+});
+
 test('同一张票按来信区分称呼和贺卡，翻票保留收件人', async ({ page }) => {
   await page.addInitScript(() => {
     const original = CanvasRenderingContext2D.prototype.fillText;
@@ -44,6 +88,7 @@ test('同一张票按来信区分称呼和贺卡，翻票保留收件人', async
     await expect(page.locator('#logo')).toHaveAttribute('src', mark);
     await page.locator('#draw').click();
     await expect(page.locator('#result')).toHaveClass(/revealed/);
+    await expect(page.locator('#again')).toBeHidden();
     if (name === 'second') {
       await expect(page.locator('#folderIndex')).toHaveText('1 / 7');
       await page.locator('#forwardTicket').click();
@@ -87,6 +132,7 @@ test('既有公众、专属、单场和多场地址保留各自的拆信方式',
     await page.locator('#draw').click();
     await expect(page.locator('#result')).toHaveClass(/revealed/);
     if (params) {
+      await expect(page.locator('#again')).toBeHidden();
       await expect(page.locator('#ticket')).toHaveAttribute('src', /DS-09\.png/);
       await expect(page.locator('#to')).toHaveText(
         params.includes('event') ? '给五源资本的朋友' : '当一个年轻人 · 决定创业',

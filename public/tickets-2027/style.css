@@ -34,10 +34,10 @@ section{width:100%;display:flex;align-items:center;flex-direction:column}
 #stage.cascade .insert img{border-radius:2.4% / 6%;box-shadow:0 5px 10px #080e3840,0 1px 2px #130e3833}
 #stage.unsealing #letter .envWax{transition:none}
 #stage.unsealing+#collection{pointer-events:none}
-#stage.unsealing #save,#stage.unsealing #folder,#stage.unsealing .thanks,#stage.unsealing+#collection{opacity:0}
+#stage.unsealing #save,#stage.unsealing #again,#stage.unsealing #folder,#stage.unsealing .thanks,#stage.unsealing+#collection{opacity:0}
 #stage.unsealing .introCopy,#stage.unsealing #draw{opacity:0;transition:opacity .17s}
-#result.revealed .thanks,#result.revealed #save,#stage:has(.revealed)+#collection{animation:ink-in .48s ease-out both}
-#result.revealed #save{animation-delay:.1s}
+#result.revealed .thanks,#result.revealed #save,#result.revealed #again,#stage:has(.revealed)+#collection{animation:ink-in .48s ease-out both}
+#result.revealed #save,#result.revealed #again{animation-delay:.1s}
 #stage:has(.revealed)+#collection{animation-delay:.16s}
 @keyframes ink-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 #letter:disabled,#draw:disabled{cursor:progress}
@@ -71,6 +71,8 @@ p{margin-top:7px;color:#f4f2ff;text-wrap:pretty}
 #collection{display:flex;align-items:center;gap:9px;font-size:1rem;font-weight:750;margin:20px 0 0;padding:9px 5px;line-height:1.25;color:#f5edff}
 #collection strong{font-size:.86rem;color:#ffce95;font-weight:800;border-left:1px solid #f0d5bd61;padding-left:10px}
 #collection:hover,.shelfbar a:hover{color:var(--peach)}
+#again{display:inline-flex;align-items:center;gap:7px;padding:0 16px;color:var(--peach);text-decoration:none;font-size:1rem}
+#stage:has(#again:not([hidden]))+#collection{margin-top:0}
 body:has(#album:not([hidden])) .sky{display:none}
 #album{min-height:100svh;padding:0 max(16px,env(safe-area-inset-left)) 40px;background:radial-gradient(ellipse 90% 400px at 50% 0%,#343977,#141f53 60%,var(--navy))}
 .shelfbar,.albumTitle,#months,#sheets{width:min(1100px,100%)}

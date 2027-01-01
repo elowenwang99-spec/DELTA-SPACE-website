@@ -32,18 +32,32 @@ const readable=e=>'2026 年 '+month(e)+' 月'+(e.date.length===10?' '+Number(e.d
 
 const main=document.querySelector('main'),viewer=$('viewer'),detail=$('detail');
 const publicPool=events2026.filter(e=>!e.scheduled);
+const publicDraw=addresses.length===0;
 let letter=partner||bundle[0]||null,opened=false,busy=false,filter=0,current=[],position=0,scrollYBefore=0;
-const key='ds:letter:2027';
-function getLetter(){
- if(letter)return letter;
- let id=null;
- try{
-  id=localStorage.getItem(key);
-  if(!id)id=JSON.parse(localStorage.getItem('ds:post:2027:v1:all')||'[]')[0]?.id;
- }catch{}
- letter=publicPool.find(e=>e.id===id)||publicPool[Math.floor(Math.random()*publicPool.length)];
- try{localStorage.setItem(key,letter.id)}catch{}
- return letter;
+const roundKey='ds:draw:2027:round';
+let seen=[],memoryOnly=false;
+function drawPublicTicket(){
+ let previous=letter?.id;
+ if(!memoryOnly){
+  try{
+   const saved=JSON.parse(localStorage.getItem(roundKey)||'[]');
+   if(Array.isArray(saved))seen=saved.filter(id=>eventById.has(id)&&!eventById.get(id).scheduled);
+   // On the first visit after the update, avoid the old pinned ticket too.
+   previous=seen.at(-1)||previous||localStorage.getItem('ds:letter:2027')||
+    JSON.parse(localStorage.getItem('ds:post:2027:v1:all')||'[]')?.[0]?.id;
+  }catch{} // Keep the in-page round if storage is blocked or malformed.
+ }
+ let choices=publicPool.filter(e=>!seen.includes(e.id));
+ if(!choices.length){
+  seen=[];
+  choices=publicPool;
+ }
+ if(choices.length>1)choices=choices.filter(e=>e.id!==previous);
+ return choices[Math.floor(Math.random()*choices.length)];
+}
+function rememberDraw(e){
+ seen.push(e.id);
+ try{localStorage.setItem(roundKey,JSON.stringify(seen))}catch{memoryOnly=true}
 }
 function readImage(src){
  return new Promise((resolve,reject)=>{
@@ -117,6 +131,7 @@ async function displayLetter(e,paper,others,replay){
   main.scrollIntoView({block:'start',behavior:'instant'});
  }
  showTicket(e);
+ if(publicDraw)rememberDraw(e);
  $('ticket').width=1200;$('ticket').height=480;
  $('result').hidden=false;$('collection').hidden=false;
  $('status').textContent='';
@@ -136,9 +151,9 @@ async function displayLetter(e,paper,others,replay){
 async function openLetter(replay=false){
  if(busy||invalid||opened!==replay||main.hidden)return;
  busy=true;
- const e=replay?bundle[0]:getLetter();
+ const e=publicDraw?drawPublicTicket():partner||bundle[0];
  preparePapers();
- $('draw').disabled=$('letter').disabled=true;
+ $('draw').disabled=$('letter').disabled=$('again').disabled=true;
  $('letter').classList.add('waiting');
  const slow=setTimeout(()=>$('status').textContent='信封正在打开…',1200);
  try{
@@ -151,7 +166,7 @@ async function openLetter(replay=false){
  }catch{$('status').textContent='没能打开这封信，请再点一次。'}
  finally{
   clearTimeout(slow);busy=false;$('letter').classList.remove('waiting');
-  $('draw').disabled=$('letter').disabled=false;
+  $('draw').disabled=$('letter').disabled=$('again').disabled=false;
  }
 }
 function paintAlbum(m){
@@ -274,6 +289,10 @@ async function preview(full){
 }
 function init(){
  if(invalid){$('intro').hidden=$('collection').hidden=true;$('unknown').hidden=false;return}
+ if(publicDraw){
+  $('again').hidden=false;
+  $('again').onclick=()=>openLetter(true);
+ }
  if(recipient){
   document.title='寄给 '+recipient.to+' 的新年信 ｜ DELTA SPACE';
   setBrand(letter);
