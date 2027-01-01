@@ -173,7 +173,7 @@ async function unseal(paper,preference,others=[],signal){
    insert.replaceChildren(paper);
    clock=play(letter,[
     {transform:'rotate(-3deg)',offset:0,easing:'ease-out'},
-    {transform:'rotate(1.5deg) translateY(-7px)',offset:.16},
+    {transform:'rotate(0) translateY(-5px)',offset:.16},
     {transform:'rotate(0) translateY(0)',offset:.4,easing:'cubic-bezier(.42,0,.56,1)'},
     {transform:'translateY('+drop+'px)',offset:.88},
     {transform:'translateY('+drop+'px)'}
@@ -181,8 +181,7 @@ async function unseal(paper,preference,others=[],signal){
    const destination='translate('+dx+'px,'+dy+'px) scale('+size+')';
    play(insert,[
     {transform:'none',offset:0},{transform:'translateY(0) scale(1)',offset:.4,easing:'cubic-bezier(.42,0,.56,1)'},
-    {transform:'translate('+(dx-6)+'px,'+(dy*.69)+'px) scale('+(.96*size)+') rotate(-4deg)',offset:.64,easing:'cubic-bezier(.23,.65,.24,1)'},
-    {transform:'translate('+dx+'px,'+(dy-lift)+'px) scale('+(size*1.012)+') rotate(1deg)',offset:.86,easing:'ease-out'},
+    {transform:'translate('+dx+'px,'+(dy-lift)+'px) scale('+size+')',offset:.88,easing:'ease-out'},
     {transform:destination}
    ]);
    for(const el of letter.querySelectorAll('.envFlap,.envBase,.envPocket'))play(el,[

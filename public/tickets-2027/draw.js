@@ -113,47 +113,98 @@ function showTicket(e){
   $('folderIndex').textContent=(i+1)+' / '+bundle.length;
   $('backTicket').disabled=i===0;
   $('forwardTicket').disabled=i===bundle.length-1;
+  warmNeighbours(bundle,i);
  }
 }
-// Hold a copy of the old face above the new one while it slides off the stack.
-async function flipPaper(face,delta,replace){
- if(motion.matches||document.hidden||!face.animate){replace();return}
+// Cache a small window of decoded full-size faces. During fast swipes the
+// already-decoded envelope preview can stand in for a slow network request.
+const faces=new Map();
+function loadFace(e){
+ if(faces.has(e))return faces.get(e);
+ const item={};
+ item.ready=readImage(asset(e)).then(async image=>{
+  if(image.decode)await image.decode().catch(()=>{});
+  item.image=image;
+  return image;
+ }).catch(err=>{
+  if(faces.get(e)===item)faces.delete(e);
+  throw err;
+ });
+ faces.set(e,item);
+ if(faces.size>4)faces.delete(faces.keys().next().value);
+ return item;
+}
+function warmNeighbours(list,i){
+ if(navigator.connection?.saveData)return;
+ for(const e of [list[i+1],list[i-1]])if(e)loadFace(e).ready.catch(()=>{});
+}
+
+// The turning sheet and its shadow are temporary. Keep the current ticket
+// intact underneath until the gesture passes the threshold.
+function liftPage(face,delta,below){
+ if(motion.matches||document.hidden||!face.animate||!below)return;
+ const layer=document.createElement('span'),leaf=document.createElement('span');
+ layer.className='turning-paper';
+ layer.setAttribute('aria-hidden','true');
+ layer.style.backgroundImage='url("'+below.src+'")';
  const old=face.cloneNode(false);
- old.removeAttribute('id');old.alt='';old.className='turning-paper';
- old.setAttribute('aria-hidden','true');
- face.after(old);
- const direction=Math.sign(delta);
- try{
-  replace();
-  const slide=old.animate([
-   {transform:'none'},
-   {transform:'translate3d('+(-direction*24)+'%,-12%,0) rotate('+(-direction*7)+'deg)',opacity:1,offset:.45},
-   {transform:'translate3d('+(-direction*85)+'%,8%,0) rotate('+(-direction*18)+'deg)',opacity:0}
-  ],{duration:350,easing:'cubic-bezier(.4,0,.32,1)',fill:'forwards'});
-  const rise=face.animate([
-   {transform:'translate3d('+(direction*8)+'%,6%,0) scale(.89) rotate('+(direction*3)+'deg)',opacity:.65},
-   {transform:'translate3d(0,-1.5%,0) scale(1.012)',opacity:1,offset:.76},
-   {transform:'none'}
-  ],{duration:430,easing:'cubic-bezier(.25,.6,.3,1)'});
-  await Promise.allSettled([slide.finished,rise.finished]);
- }finally{old.remove()}
+ old.removeAttribute('id');old.alt='';
+ leaf.append(old);layer.append(leaf);face.after(layer);
+ leaf.style.transformOrigin=delta>0?'left center':'right center';
+ // Keep the raised edge clear of the pager even in a wide desktop dialog.
+ const distance=Math.max(1400,face.clientWidth*6);
+ const pose=angle=>'perspective('+distance+'px) rotateY('+(-delta*angle)+'deg)';
+ const duration=350;
+ const anim=leaf.animate([
+  {transform:pose(0),opacity:1},
+  {transform:pose(40),opacity:1,offset:.44},
+  {transform:pose(77),opacity:1,offset:.84},
+  {transform:pose(91),opacity:0}
+ ],{duration,easing:'cubic-bezier(.32,.12,.3,1)',fill:'both'});
+ anim.pause();
+ return {
+  seek(t){anim.currentTime=duration*Math.min(.75,t)},
+  async end(commit){
+   try{
+    if(!commit&&!anim.currentTime)return;
+    anim.playbackRate=commit?1:-1.6;
+    anim.play();
+    await anim.finished;
+   }finally{layer.remove()}
+  }
+ };
 }
-async function stepFolder(delta){
- if(!opened||busy||bundle.length<2||viewer.open||detail.open||main.hidden)return;
- const next=bundle[bundle.indexOf(letter)+delta];
- if(!next)return;
- busy=true;
- const slow=setTimeout(()=>$('status').textContent='正在翻页…',480);
- try{
-  const image=await readImage(asset(next));
-  if(image.decode)await image.decode();
-  clearTimeout(slow);
-  $('status').textContent='';
-  if(main.hidden)return;
-  await flipPaper($('ticket'),delta,()=>showTicket(next));
- }catch{$('status').textContent='这张票暂时打不开，请再试一次。'}
- finally{clearTimeout(slow);busy=false}
+
+function pager(face,list,index,canMove,show,message){
+ let turning=false,queued=0;
+ const neighbour=d=>canMove()&&!turning?list()[index()+d]:null;
+ async function move(delta,drag){
+  if(turning){queued=delta;return drag?.end(false)}
+  const next=neighbour(delta);
+  if(!next)return drag?.end(false);
+  turning=true;
+  const slow=setTimeout(()=>message.textContent='正在翻页…',480);
+  try{
+   const image=await loadFace(next).ready;
+   if(!canMove()||list()[index()+delta]!==next)return drag?.end(false);
+   clearTimeout(slow);message.textContent='';
+   const flip=drag||liftPage(face,delta,image);
+   show(index()+delta);
+   await flip?.end(true);
+  }catch{
+   await drag?.end(false);
+   message.textContent='这张票暂时打不开，请再试一次。';
+  }finally{
+   clearTimeout(slow);turning=false;
+   const pending=queued;queued=0;
+   if(pending)move(pending);
+  }
+ }
+ return {move,neighbour,get turning(){return turning}};
 }
+const folderPager=pager($('ticket'),()=>bundle,()=>bundle.indexOf(letter),
+ ()=>opened&&!busy&&!viewer.open&&!detail.open&&!main.hidden,i=>showTicket(bundle[i]),$('status'));
+const albumPager=pager($('large'),()=>current,()=>position,()=>detail.open,showDetail,$('copyStatus'));
 async function displayLetter(e,paper,others,replay,signal){
  if(replay){
   $('result').classList.remove('revealed');
@@ -179,7 +230,7 @@ async function displayLetter(e,paper,others,replay,signal){
  }
 }
 async function openLetter(replay=false){
- if(busy||invalid||opened!==replay||main.hidden)return;
+ if(busy||folderPager.turning||invalid||opened!==replay||main.hidden)return;
  busy=true;
  const e=publicDraw?drawPublicTicket():partner||bundle[0];
  const opening=new AbortController();
@@ -232,21 +283,9 @@ function paintAlbum(m){
  }
  $('sheets').replaceChildren(fragment);
 }
-let turning=false;
-async function turn(index){
- if(turning||!detail.open||index<0||index>=current.length)return;
- turning=true;
- const next=current[index],original=current[position];
- try{
-  const image=await readImage(asset(next));
-  if(image.decode)await image.decode();
-  if(!detail.open||current[position]!==original||current[index]!==next)return;
-  await flipPaper($('large'),index-position,()=>showDetail(index));
- }catch{$('copyStatus').textContent='这张票暂时打不开，请再试一次。'}
- finally{turning=false}
-}
 function showDetail(index){
  position=index;
+ warmNeighbours(current,index);
  const e=current[index];
  $('copyAddress').hidden=true;
  $('copyAddress').value=$('copyStatus').textContent='';
@@ -319,7 +358,7 @@ async function printCard(e){
  return readImage(canvas.toDataURL('image/png'));
 }
 async function preview(full){
- if(busy||!opened)return;
+ if(busy||folderPager.turning||!opened)return;
  if(letter.scheduled)full=false;
  busy=true;$('save').disabled=true;$('status').textContent=full?'正在展开贺卡…':'';
  try{
@@ -361,13 +400,13 @@ function init(){
  if(bundle.length>1){
   if(!navigator.connection?.saveData)preparePapers();
   $('replay').onclick=()=>openLetter(true);
-  $('backTicket').onclick=()=>stepFolder(-1);
-  $('forwardTicket').onclick=()=>stepFolder(1);
+  $('backTicket').onclick=()=>folderPager.move(-1);
+  $('forwardTicket').onclick=()=>folderPager.move(1);
   main.addEventListener('keydown',e=>{
-   if(e.key==='ArrowLeft')stepFolder(-1);
-   if(e.key==='ArrowRight')stepFolder(1);
+   if(e.key==='ArrowLeft')folderPager.move(-1);
+   if(e.key==='ArrowRight')folderPager.move(1);
   });
-  swipe($('expand'),stepFolder);
+  swipe($('expand'),$('ticket'),folderPager);
  }
  $('copyTicket').hidden=location.protocol==='file:';
  $('copyTicket').onclick=copyTicketLink;
@@ -377,23 +416,42 @@ function init(){
  $('save').onclick=()=>preview(true);
  $('close').onclick=()=>viewer.close();
  $('closeDetail').onclick=()=>detail.close();
- $('prev').onclick=()=>turn(position-1);$('next').onclick=()=>turn(position+1);
+ $('prev').onclick=()=>albumPager.move(-1);$('next').onclick=()=>albumPager.move(1);
  detail.addEventListener('keydown',e=>{
-  if(e.key==='ArrowLeft')turn(position-1);if(e.key==='ArrowRight')turn(position+1);
+  if(e.key==='ArrowLeft')albumPager.move(-1);if(e.key==='ArrowRight')albumPager.move(1);
  });
- swipe($('slide'),delta=>turn(position+delta));
+ swipe($('slide'),$('large'),albumPager);
  for(const dlg of [viewer,detail])dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
  window.addEventListener('hashchange',route);
  route();
 }
-function swipe(el,onMove){
- let touch;
- el.addEventListener('touchstart',e=>{touch=e.touches.length===1?e.touches[0]:null},{passive:true});
+function swipe(el,face,book){
+ let touch,drag,direction;
+ const cancel=()=>{drag?.end(false);drag=touch=null};
+ el.addEventListener('touchstart',e=>{
+  cancel();
+  if(e.touches.length===1)touch=e.touches[0];
+ },{passive:true});
+ el.addEventListener('touchmove',e=>{
+  if(!touch)return;
+  const point=e.touches[0],dx=touch.clientX-point.clientX;
+  if(Math.abs(point.clientY-touch.clientY)>Math.abs(dx)+8)return cancel();
+  if(!drag&&Math.abs(dx)>8){
+   direction=Math.sign(dx);
+   const next=book.neighbour(direction);
+   if(next)drag=liftPage(face,direction,faces.get(next)?.image||readyPapers.get(next.id)?.paper);
+  }
+  drag?.seek(Math.max(0,dx*direction)/face.clientWidth);
+ },{passive:true});
+ el.addEventListener('touchcancel',cancel,{passive:true});
  el.addEventListener('touchend',e=>{
   if(!touch||e.touches.length)return;
-  const dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY;
-  if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.35)onMove(dx<0?1:-1);
-  touch=null;
- },{passive:true});
+  const dx=touch.clientX-e.changedTouches[0].clientX,dy=touch.clientY-e.changedTouches[0].clientY;
+  if(Math.abs(dx)<=42||Math.abs(dx)<=Math.abs(dy)*1.35||drag&&direction!==Math.sign(dx))return cancel();
+  if(e.cancelable)e.preventDefault();
+  book.move(Math.sign(dx),drag);
+  drag=touch=null;
+ });
 }
+
 init();

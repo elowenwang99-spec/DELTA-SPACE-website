@@ -107,6 +107,38 @@ test('正常动效下年度信逐张出信，支持跳过、翻票、重播', as
   await expect(page.locator('#skip')).toBeHidden();
 });
 
+test('合作方的相邻票提前加载，滑动跟手，轻划收回，连续翻页不卡在上一张', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const nextFace = page.waitForResponse(/tickets\/DS-09\.png/);
+  await page.goto(pageUrl + '?letter=second');
+  await page.locator('#draw').click();
+  await page.locator('#skip').click();
+  await expect(page.locator('#result')).toHaveClass(/revealed/);
+  expect((await nextFace).ok()).toBeTruthy();
+  const drag = async (type: string, x: number) =>
+    page.locator('#expand').evaluate((el, { type, x }) => {
+      const t = new Touch({ identifier: 1, target: el, clientX: x, clientY: 200 });
+      el.dispatchEvent(new TouchEvent(type, {
+        bubbles: true, touches: type === 'touchend' ? [] : [t], changedTouches: [t],
+      }));
+    }, { type, x });
+  await drag('touchstart', 220);
+  await drag('touchmove', 190);
+  await expect(page.locator('.turning-paper')).toBeVisible();
+  await drag('touchend', 190);
+  await expect(page.locator('.turning-paper')).toHaveCount(0);
+  await expect(page.locator('#folderIndex')).toHaveText('1 / 7');
+  await drag('touchstart', 220);
+  await drag('touchmove', 110);
+  await drag('touchend', 110);
+  await expect(page.locator('#folderIndex')).toHaveText('2 / 7');
+  await expect(page.locator('.turning-paper')).toHaveCount(0);
+  await page.locator('#forwardTicket').dblclick();
+  await expect(page.locator('#folderIndex')).toHaveText('4 / 7');
+  await expect(page.locator('#to')).toHaveText(second.salute);
+  await expect(page.locator('.turning-paper')).toHaveCount(0);
+});
+
 test('同一张票按来信区分称呼和贺卡，翻票保留收件人', async ({ page }) => {
   await page.addInitScript(() => {
     const original = CanvasRenderingContext2D.prototype.fillText;
