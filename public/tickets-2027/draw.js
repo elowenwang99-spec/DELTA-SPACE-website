@@ -7,7 +7,7 @@ const partner=eventById.get(code)?.to?eventById.get(code):null;
 // A ticket can appear in more than one partner's letter. Never derive the
 // addressee from the current ticket when the reader turns the page.
 const slug=query.get('letter');
-const personal=slug && typeof partnerLetters!=='undefined' && Object.hasOwn(partnerLetters,slug)
+const personal=slug && typeof partnerLetters!=='undefined' && Object.prototype.hasOwnProperty.call(partnerLetters,slug)
   ? partnerLetters[slug] : null;
 const recipient=personal||partner;
 const addresses=['event','ticket','folder','letter'].flatMap(key=>query.getAll(key));
@@ -47,7 +47,7 @@ function drawPublicTicket(){
    const saved=JSON.parse(localStorage.getItem(roundKey)||'[]');
    if(Array.isArray(saved))seen=saved.filter(id=>eventById.has(id)&&!eventById.get(id).scheduled);
    // On the first visit after the update, avoid the old pinned ticket too.
-   previous=seen.at(-1)||previous||localStorage.getItem('ds:letter:2027')||
+   previous=seen[seen.length-1]||previous||localStorage.getItem('ds:letter:2027')||
     JSON.parse(localStorage.getItem('ds:post:2027:v1:all')||'[]')?.[0]?.id;
   }catch{} // Keep the in-page round if storage is blocked or malformed.
  }
@@ -71,15 +71,30 @@ function readImage(src){
   im.src=src;
  });
 }
-// Only the active folder preloads. Never drop a ticket just because it loaded late.
+const previewAsset=e=>'previews/'+e.id+'.webp?v='+imageVersion(e,5);
+// Keep the same event when the full image is slow or unavailable.
+function ticketImage(e){
+ const full=readImage(asset(e));
+ return new Promise((resolve,reject)=>{
+  let started=false,failed=0;
+  const fail=err=>{if(++failed===2)reject(err)};
+  function smaller(){
+   if(started)return;
+   started=true;
+   readImage(previewAsset(e)).then(resolve,fail);
+  }
+  const timer=setTimeout(smaller,1800);
+  full.then(img=>{clearTimeout(timer);resolve(img)},err=>{clearTimeout(timer);fail(err);smaller()});
+ });
+}
+// Previews only affect the opening animation. Paging uses the entire folder.
 const readyPapers=new Map();
 function preparePapers(){
  if(bundle.length<2||motion.matches)return;
  for(const e of bundle.slice(1)){
   if(readyPapers.has(e.id))continue;
   const item={};
-  item.loading=readImage('previews/'+e.id+'.webp?v='+imageVersion(e,5))
-   .catch(()=>readImage(asset(e)))
+  item.loading=readImage(previewAsset(e))
    .then(async im=>{
     if(im.decode)await im.decode().catch(()=>{});
     item.paper=im;
@@ -91,16 +106,17 @@ async function openingPapers(signal){
  if(bundle.length<2||motion.matches||document.hidden)return [];
  await Promise.race([
   Promise.all([...readyPapers.values()].map(v=>v.loading)),
+  new Promise(resolve=>setTimeout(resolve,650)),
   new Promise(resolve=>signal.addEventListener('abort',resolve,{once:true}))
  ]);
  if(signal.aborted)return [];
  return bundle.slice(1).map(e=>readyPapers.get(e.id)?.paper).filter(Boolean);
 }
-function showTicket(e){
+function showTicket(e,image){
  letter=e;
  setBrand(e);
  const isNotice=!!e.scheduled;
- $('ticket').src=asset(e);$('ticket').alt=readable(e)+'　'+e.title;
+ $('ticket').src=image.src;$('ticket').alt=readable(e)+'　'+e.title;
  $('to').textContent=recipient?.salute??e.title;
  $('memory').textContent=isNotice?e.caption:(recipient?.greeting??e.note).join('\n');
  $('notice').hidden=!isNotice;
@@ -122,7 +138,7 @@ const faces=new Map();
 function loadFace(e){
  if(faces.has(e))return faces.get(e);
  const item={};
- item.ready=readImage(asset(e)).then(async image=>{
+ item.ready=ticketImage(e).then(async image=>{
   if(image.decode)await image.decode().catch(()=>{});
   item.image=image;
   return image;
@@ -223,7 +239,7 @@ function pager(face,list,index,canMove,show,message){
    if(start!==version||!canMove()||list()[index()+delta]!==next)return drag?.end(false);
    clearTimeout(slow);message.textContent='';
    const flip=drag||liftPage(face,delta,image);
-   show(index()+delta);
+   show(index()+delta,image);
    await flip?.end(true);
   }catch{
    await drag?.end(false);
@@ -241,7 +257,7 @@ function pager(face,list,index,canMove,show,message){
  return {move,neighbour,reset,get turning(){return turning}};
 }
 const folderPager=pager($('ticket'),()=>bundle,()=>bundle.indexOf(letter),
- ()=>opened&&!busy&&!viewer.open&&!detail.open&&!main.hidden,i=>showTicket(bundle[i]),$('status'));
+ ()=>opened&&!busy&&!viewer.open&&!detail.open&&!main.hidden,(i,img)=>showTicket(bundle[i],img),$('status'));
 const albumPager=pager($('large'),()=>current,()=>position,()=>detail.open,showDetail,$('copyStatus'));
 async function displayLetter(e,paper,others,replay,signal){
  if(replay){
@@ -249,13 +265,13 @@ async function displayLetter(e,paper,others,replay,signal){
   $('intro').hidden=false;
   main.scrollIntoView({block:'start',behavior:'instant'});
  }
- showTicket(e);
+ showTicket(e,paper);
  if(publicDraw)rememberDraw(e);
  $('ticket').width=1200;$('ticket').height=480;
  $('result').hidden=false;$('collection').hidden=false;
  $('status').textContent='';
  try{
-  if(!signal.aborted)await unseal(paper,motion,others,signal);
+  if(!signal.aborted && Element.prototype.replaceChildren)await unseal(paper,motion,others,signal);
  }catch(err){console.warn('Opening without animation',err)}
  opened=true;
  $('intro').hidden=true;
@@ -271,22 +287,27 @@ async function openLetter(replay=false){
  if(busy||folderPager.turning||invalid||opened!==replay||main.hidden)return;
  busy=true;
  const e=publicDraw?drawPublicTicket():partner||bundle[0];
- const opening=new AbortController();
+ const opening=typeof AbortController==='function'?new AbortController():{signal:{aborted:true}};
  $('skip').onclick=()=>opening.abort();
- $('skip').hidden=motion.matches||bundle.length<2;
- preparePapers();
+ $('skip').hidden=opening.signal.aborted||motion.matches||bundle.length<2;
+ const first=faces.get(e)?.ready||ticketImage(e);
+ if(!opening.signal.aborted&&!navigator.connection?.saveData)preparePapers();
  $('draw').disabled=$('letter').disabled=$('again').disabled=true;
  $('letter').classList.add('waiting');
- const slow=setTimeout(()=>$('status').textContent='信封正在打开…',1200);
+ const button=replay?(publicDraw?$('again'):$('replay')):$('draw');
+ const label=button.innerHTML;
+ button.textContent='正在拆信…';
+ const slow=setTimeout(()=>$('status').textContent='正在加载纪念票，请稍候。',1200);
  try{
-  const paper=await readImage(asset(e));
+  const paper=await first;
   if(paper.decode)await paper.decode().catch(()=>{});
   const others=opening.signal.aborted?[]:await openingPapers(opening.signal);
   clearTimeout(slow);$('letter').classList.remove('waiting');
   if(main.hidden)return;
   await displayLetter(e,paper,others,replay,opening.signal);
- }catch{$('status').textContent='没能打开这封信，请再点一次。'}
+ }catch{$('status').textContent='纪念票加载失败，请切换网络后再点一次。'}
  finally{
+  button.innerHTML=label;
   $('skip').hidden=true;$('skip').onclick=null;
   clearTimeout(slow);busy=false;$('letter').classList.remove('waiting');
   $('draw').disabled=$('letter').disabled=$('again').disabled=false;
@@ -401,7 +422,7 @@ async function preview(full){
  busy=true;$('save').disabled=true;$('status').textContent=full?'正在展开贺卡…':'';
  try{
   if(location.protocol==='file:'&&!partner)full=false;
-  const im=await(!full?readImage(asset(letter)):partner?readImage('greetings/'+letter.id+'.png?v=4'):printCard(letter));
+  const im=await(!full?ticketImage(letter):partner?readImage('greetings/'+letter.id+'.png?v=4'):printCard(letter));
   $('status').textContent='';
   im.alt=letter.title+(letter.scheduled?' · 活动预告':full?' · 元旦贺卡':' · 纪念票');
   $('heading').textContent=letter.scheduled?'活动预告':full?'新的一年，再见一面。':'活动纪念票';
@@ -436,7 +457,11 @@ function init(){
   }
  }
  if(bundle.length>1){
-  if(!navigator.connection?.saveData)preparePapers();
+  if(!navigator.connection?.saveData){
+   // Give the first ticket a head start over the other 29 requests.
+   loadFace(bundle[0]).ready.catch(()=>{});
+   preparePapers();
+  }
   $('replay').onclick=()=>openLetter(true);
   $('backTicket').onclick=()=>folderPager.move(-1);
   $('forwardTicket').onclick=()=>folderPager.move(1);
@@ -494,3 +519,4 @@ function swipe(el,face,book){
 }
 
 init();
+if(window.finishLetterBoot)window.finishLetterBoot();
