@@ -102,6 +102,13 @@ test('正常动效下年度信逐张出信，支持跳过、翻票、重播', as
   await expect(page.locator('.turning-paper')).toHaveCount(0);
   await page.locator('#replay').click();
   await expect(papers).toHaveCount(30);
+  // At full spread each run has ten large faces, stacked vertically.
+  await expect.poll(() => papers.evaluateAll((images) => {
+    const boxes = images.map((img) => img.getBoundingClientRect());
+    return boxes.length === 30 && boxes[0].left < boxes[20].left &&
+      boxes[20].left < boxes[10].left && boxes.every((b, i) =>
+        b.width > innerWidth * 0.6 && (i % 10 === 0 || b.top > boxes[i - 1].top + 20));
+  }), { timeout: 10000, intervals: [150, 200] }).toBeTruthy();
   await expect(page.locator('#result')).toHaveClass(/revealed/, { timeout: 15000 });
   await expect(page.locator('#folderIndex')).toHaveText('1 / 30');
   await expect(page.locator('#skip')).toBeHidden();
@@ -130,7 +137,17 @@ test('合作方的相邻票提前加载，滑动跟手，轻划收回，连续�
   await expect(page.locator('#folderIndex')).toHaveText('1 / 7');
   await drag('touchstart', 220);
   await drag('touchmove', 110);
-  await drag('touchend', 110);
+  const stack = page.locator('.turning-paper img');
+  await expect(stack).toHaveCount(2);
+  await expect(stack.first()).toHaveAttribute('src', /DS-08\./);
+  await expect(stack.last()).toHaveAttribute('src', /DS-09\./);
+  const front = () => stack.evaluateAll((cards) =>
+    Number(getComputedStyle(cards[0]).zIndex) > Number(getComputedStyle(cards[1]).zIndex),
+  );
+  expect(await front()).toBeTruthy();
+  await drag('touchmove', 10);
+  expect(await front()).toBeFalsy();
+  await drag('touchend', 10);
   await expect(page.locator('#folderIndex')).toHaveText('2 / 7');
   await expect(page.locator('.turning-paper')).toHaveCount(0);
   await page.locator('#forwardTicket').dblclick();

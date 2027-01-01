@@ -81,7 +81,6 @@ function preparePapers(){
    .catch(()=>readImage(asset(e)))
    .then(async im=>{
     if(im.decode)await im.decode().catch(()=>{});
-    im.dataset.month=month(e);
     item.paper=im;
    }).catch(()=>readyPapers.delete(e.id));
   readyPapers.set(e.id,item);
@@ -139,54 +138,88 @@ function warmNeighbours(list,i){
  for(const e of [list[i+1],list[i-1]])if(e)loadFace(e).ready.catch(()=>{});
 }
 
-// The turning sheet and its shadow are temporary. Keep the current ticket
-// intact underneath until the gesture passes the threshold.
+// Keep both ticket faces flat. The current one clears the next before
+// changing depth and sliding back underneath it. Both follow the same clock.
+const stacks=new WeakMap();
 function liftPage(face,delta,below){
  if(motion.matches||document.hidden||!face.animate||!below)return;
- const layer=document.createElement('span'),leaf=document.createElement('span');
+ stacks.get(face)?.remove();
+ const layer=document.createElement('span');
  layer.className='turning-paper';
  layer.setAttribute('aria-hidden','true');
- layer.style.backgroundImage='url("'+below.src+'")';
- const old=face.cloneNode(false);
- old.removeAttribute('id');old.alt='';
- leaf.append(old);layer.append(leaf);face.after(layer);
- leaf.style.transformOrigin=delta>0?'left center':'right center';
- // Keep the raised edge clear of the pager even in a wide desktop dialog.
- const distance=Math.max(1400,face.clientWidth*6);
- const pose=angle=>'perspective('+distance+'px) rotateY('+(-delta*angle)+'deg)';
- const duration=350;
- const anim=leaf.animate([
-  {transform:pose(0),opacity:1},
-  {transform:pose(40),opacity:1,offset:.44},
-  {transform:pose(77),opacity:1,offset:.84},
-  {transform:pose(91),opacity:0}
- ],{duration,easing:'cubic-bezier(.32,.12,.3,1)',fill:'both'});
- anim.pause();
- return {
-  seek(t){anim.currentTime=duration*Math.min(.75,t)},
+ const outgoing=face.cloneNode(false),incoming=below.cloneNode(false);
+ for(const card of [outgoing,incoming]){
+  card.removeAttribute('id');card.alt='';
+  layer.append(card);
+ }
+ const bounds=face.getBoundingClientRect();
+ const title=document.querySelector('main h1').getBoundingClientRect();
+ // In the detail dialog and short windows, pass side by side instead.
+ const tall=face.id==='ticket'&&bounds.top-Math.max(0,title.bottom)>bounds.height;
+ const pose=(x,y,scale,angle)=>'translate3d('+(delta*x)+'%,'+y+'%,0) rotate('+(delta*angle)+'deg) scale('+scale+')';
+ const rest=pose(0,0,1,0),behind=pose(0,2,.9,0);
+ const out=tall?pose(-8,-96,.89,-3):pose(-46,-5,.84,-4);
+ const up=tall?pose(5,3,.945,-2):pose(46,5,.88,3);
+ const duration=480;
+ const options={duration,fill:'both'};
+ const easeOut='cubic-bezier(.23,.7,.26,1)',easeIn='cubic-bezier(.48,.02,.55,.96)';
+ function track(card,front,from,apart,settle,to){
+  const first=front?2:1,last=front?1:2;
+  const animation=card.animate([
+   {transform:from,zIndex:first,offset:0,easing:easeIn},
+   {transform:apart,zIndex:first,offset:.49},
+   {transform:apart,zIndex:last,offset:.51,easing:easeOut},
+   {transform:settle,zIndex:last,offset:.87,easing:'ease-in-out'},
+   {transform:to,zIndex:last,offset:1}
+  ],options);
+  animation.pause();
+  return animation;
+ }
+ face.after(layer);
+ const moves=[
+  track(outgoing,true,rest,out,pose(-1,-4,.89,-1),behind),
+  track(incoming,false,behind,up,pose(-.3,-1.5,1.012,.4),rest)
+ ];
+ let ended=false;
+ const action={
+  remove(){
+   layer.remove();
+   if(stacks.get(face)===action)stacks.delete(face);
+   for(const move of moves)move.cancel();
+  },
+  seek(t){
+   for(const move of moves)move.currentTime=duration*Math.min(.79,t);
+  },
   async end(commit){
+   if(ended||!layer.isConnected)return;
+   ended=true;
    try{
-    if(!commit&&!anim.currentTime)return;
-    anim.playbackRate=commit?1:-1.6;
-    anim.play();
-    await anim.finished;
-   }finally{layer.remove()}
+    if(!commit&&!moves[0].currentTime)return;
+    for(const move of moves){
+     move.playbackRate=commit?1:-1.5;
+     move.play();
+    }
+    await Promise.allSettled(moves.map(move=>move.finished));
+   }finally{action.remove()}
   }
  };
+ stacks.set(face,action);
+ return action;
 }
 
 function pager(face,list,index,canMove,show,message){
- let turning=false,queued=0;
+ let turning=false,queued=0,version=0;
  const neighbour=d=>canMove()&&!turning?list()[index()+d]:null;
  async function move(delta,drag){
   if(turning){queued=delta;return drag?.end(false)}
   const next=neighbour(delta);
   if(!next)return drag?.end(false);
   turning=true;
+  const start=version;
   const slow=setTimeout(()=>message.textContent='正在翻页…',480);
   try{
    const image=await loadFace(next).ready;
-   if(!canMove()||list()[index()+delta]!==next)return drag?.end(false);
+   if(start!==version||!canMove()||list()[index()+delta]!==next)return drag?.end(false);
    clearTimeout(slow);message.textContent='';
    const flip=drag||liftPage(face,delta,image);
    show(index()+delta);
@@ -200,7 +233,11 @@ function pager(face,list,index,canMove,show,message){
    if(pending)move(pending);
   }
  }
- return {move,neighbour,get turning(){return turning}};
+ function reset(){
+  version++;queued=0;
+  stacks.get(face)?.remove();
+ }
+ return {move,neighbour,reset,get turning(){return turning}};
 }
 const folderPager=pager($('ticket'),()=>bundle,()=>bundle.indexOf(letter),
  ()=>opened&&!busy&&!viewer.open&&!detail.open&&!main.hidden,i=>showTicket(bundle[i]),$('status'));
@@ -246,7 +283,6 @@ async function openLetter(replay=false){
   const others=opening.signal.aborted?[]:await openingPapers(opening.signal);
   clearTimeout(slow);$('letter').classList.remove('waiting');
   if(main.hidden)return;
-  paper.dataset.month=month(e);
   await displayLetter(e,paper,others,replay,opening.signal);
  }catch{$('status').textContent='没能打开这封信，请再点一次。'}
  finally{
@@ -316,6 +352,7 @@ async function copyTicketLink(){
  }
 }
 function route(){
+ folderPager.reset();albumPager.reset();
  const inAlbum=location.hash==='#album'&&!invalid;
  if(detail.open)detail.close();
  if(viewer.open)viewer.close();
@@ -416,6 +453,7 @@ function init(){
  $('save').onclick=()=>preview(true);
  $('close').onclick=()=>viewer.close();
  $('closeDetail').onclick=()=>detail.close();
+ detail.addEventListener('close',albumPager.reset);
  $('prev').onclick=()=>albumPager.move(-1);$('next').onclick=()=>albumPager.move(1);
  detail.addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft')albumPager.move(-1);if(e.key==='ArrowRight')albumPager.move(1);

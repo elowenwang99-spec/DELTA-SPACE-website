@@ -19,10 +19,6 @@ h1{font-size:clamp(1.65rem,min(8vw,5.3svh),3.55rem);font-weight:950;letter-spaci
 section{width:100%;display:flex;align-items:center;flex-direction:column}
 #stage{width:100%;position:relative;display:grid;justify-items:center}
 #skip{position:fixed;z-index:8;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);min-height:44px;padding:6px 20px;border:1px solid #ffdfab70;border-radius:24px;background:#101843ee;color:#ffe4b9;font-size:.92rem;letter-spacing:.05em}
-#sequence{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:13px;color:var(--peach);font-weight:800;letter-spacing:.06em;white-space:nowrap;font-variant-numeric:tabular-nums}
-#sequence span{width:4.2em;text-align:right}#sequence span:last-child{text-align:left;color:#fff3d5}
-#sequence i{width:min(38vw,190px);height:2px;background:#fff3d536}
-#sequence i:before{content:"";display:block;height:100%;background:var(--peach);transform:scaleX(var(--progress,0));transform-origin:left;transition:transform .23s linear}
 #intro{padding-top:clamp(25px,4.4svh,55px)}
 #letter{width:min(82vw,43svh,410px);min-width:218px;touch-action:manipulation}
 #letter .envWax{transition:transform .22s}
@@ -59,10 +55,10 @@ p{margin-top:7px;color:#f4f2ff;text-wrap:pretty}
 #result{padding-top:clamp(6px,1.5svh,27px);max-width:540px}
 #expand{width:100%;box-shadow:0 14px 24px -8px #08102d61}
 #expand,.albumFace{position:relative;touch-action:pan-y pinch-zoom}
-.turning-paper{position:absolute;inset:0;z-index:1;pointer-events:none;background-size:100% 100%}
-.turning-paper>span,.turning-paper img{display:block;width:100%;height:100%}
-.turning-paper>span{position:relative;backface-visibility:hidden;box-shadow:0 8px 17px #04093266;will-change:transform}
-.turning-paper>span:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#10164121,transparent 18%,#fffefa27 67%,#ffffff48 83%,#0c103109);border-radius:3% / 7%}
+.turning-paper{position:absolute;inset:0;z-index:1;pointer-events:none;isolation:isolate}
+.turning-paper img{display:block;position:absolute;inset:0;width:100%;height:100%;border-radius:2.4% / 6%;box-shadow:0 8px 15px #04093255;will-change:transform}
+#expand:has(.turning-paper){box-shadow:none}
+#ticket:has(+.turning-paper),#large:has(+.turning-paper){visibility:hidden}
 #ticket{width:100%;height:auto;display:block}
 #folder{display:flex;align-items:center;justify-content:space-between;width:min(100%,365px);margin-top:13px;gap:6px}
 #folder button{min-height:44px;font-size:.94rem;font-weight:800;padding:0 8px;color:var(--peach)}
@@ -106,7 +102,7 @@ body:has(#album:not([hidden])) .sky{display:none}
 .cards button:focus-visible{scroll-margin-top:70px}
 .cards button[data-letter=true]:after{content:"信里的那张";position:absolute;bottom:5%;right:2%;font-size:.8rem;border-radius:4px;padding:2px 8px;background:#101842ee;color:var(--peach)}
 #album>.textBtn{margin:30px 0}
-#detail{width:min(95vw,730px);padding-bottom:16px}
+#detail{width:min(95vw,730px);padding-bottom:16px;overflow-x:hidden}
 #detail .top{color:var(--peach);font-weight:800}
 #slide{touch-action:pan-y pinch-zoom}
 #large{border-radius:6px}
